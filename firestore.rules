@@ -1,0 +1,274 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all access unless explicitly matched below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'pappaterbase@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidScore(val) {
+      return (val is int || val is float) && val >= 0 && val <= 100;
+    }
+
+    function isValidSavedPlate(data, userId, plateId) {
+      return data.keys().hasAll([
+        'id',
+        'ownerUid',
+        'indexNumber',
+        'title',
+        'creator',
+        'kind',
+        'source',
+        'sourceLabel',
+        'aspectRatio',
+        'palette',
+        'score',
+        'contrast',
+        'complexity',
+        'chroma',
+        'symmetry',
+        'tags',
+        'saved',
+        'curatedAt',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id',
+        'ownerUid',
+        'indexNumber',
+        'title',
+        'creator',
+        'kind',
+        'source',
+        'sourceLabel',
+        'sourceUrl',
+        'creditUrl',
+        'imageUrl',
+        'proceduralPreset',
+        'aspectRatio',
+        'palette',
+        'score',
+        'contrast',
+        'complexity',
+        'chroma',
+        'symmetry',
+        'tags',
+        'saved',
+        'curatedAt',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.id == plateId &&
+      isValidId(data.ownerUid) &&
+      data.ownerUid == userId &&
+      data.ownerUid == request.auth.uid &&
+      (data.indexNumber is int || data.indexNumber is float) &&
+      data.indexNumber >= 0 &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+      data.creator is string && data.creator.size() >= 1 && data.creator.size() <= 100 &&
+      data.kind is string && data.kind in ['still', 'motion', 'figure'] &&
+      data.source is string && data.source in [
+        'curated',
+        'openverse',
+        'flickr',
+        'met',
+        'cleveland',
+        'nasa',
+        'artic',
+        'internetarchive',
+        'pinterest',
+        'twitter',
+        'tumblr',
+        'reddit',
+        'local',
+        'url'
+      ] &&
+      data.sourceLabel is string && data.sourceLabel.size() >= 1 && data.sourceLabel.size() <= 60 &&
+      (!('sourceUrl' in data) || (data.sourceUrl is string && data.sourceUrl.size() <= 1000)) &&
+      (!('creditUrl' in data) || (data.creditUrl is string && data.creditUrl.size() <= 1000)) &&
+      (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 2000)) &&
+      (!('proceduralPreset' in data) || (data.proceduralPreset is string && data.proceduralPreset.size() <= 64)) &&
+      data.aspectRatio is string && data.aspectRatio.size() >= 1 && data.aspectRatio.size() <= 16 &&
+      data.palette is list && data.palette.size() <= 5 && (data.palette.size() == 0 || (data.palette[0] is string && data.palette[0].size() <= 16)) &&
+      isValidScore(data.score) &&
+      isValidScore(data.contrast) &&
+      isValidScore(data.complexity) &&
+      isValidScore(data.chroma) &&
+      isValidScore(data.symmetry) &&
+      data.tags is list && data.tags.size() <= 8 && (data.tags.size() == 0 || (data.tags[0] is string && data.tags[0].size() <= 40)) &&
+      data.saved is bool &&
+      data.curatedAt is string && data.curatedAt.size() >= 1 && data.curatedAt.size() <= 40 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidStreamPlate(data, plateId) {
+      return data.keys().hasAll([
+        'id',
+        'ownerUid',
+        'isPublic',
+        'indexNumber',
+        'title',
+        'creator',
+        'kind',
+        'source',
+        'sourceLabel',
+        'imageUrl',
+        'aspectRatio',
+        'palette',
+        'score',
+        'contrast',
+        'complexity',
+        'chroma',
+        'symmetry',
+        'tags',
+        'curatedAt',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id',
+        'ownerUid',
+        'isPublic',
+        'indexNumber',
+        'title',
+        'creator',
+        'kind',
+        'source',
+        'sourceLabel',
+        'sourceUrl',
+        'creditUrl',
+        'imageUrl',
+        'aspectRatio',
+        'palette',
+        'score',
+        'contrast',
+        'complexity',
+        'chroma',
+        'symmetry',
+        'tags',
+        'curatedAt',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.id == plateId &&
+      isValidId(data.ownerUid) &&
+      (data.ownerUid == request.auth.uid || isAdmin()) &&
+      data.isPublic == true &&
+      (data.indexNumber is int || data.indexNumber is float) &&
+      data.indexNumber >= 0 &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+      data.creator is string && data.creator.size() >= 1 && data.creator.size() <= 100 &&
+      data.kind is string && data.kind in ['still', 'motion', 'figure'] &&
+      data.source is string && data.source in [
+        'curated',
+        'openverse',
+        'flickr',
+        'met',
+        'cleveland',
+        'nasa',
+        'artic',
+        'internetarchive',
+        'pinterest',
+        'twitter',
+        'tumblr',
+        'reddit',
+        'local',
+        'url'
+      ] &&
+      data.sourceLabel is string && data.sourceLabel.size() >= 1 && data.sourceLabel.size() <= 60 &&
+      (!('sourceUrl' in data) || (data.sourceUrl is string && data.sourceUrl.size() <= 1000)) &&
+      (!('creditUrl' in data) || (data.creditUrl is string && data.creditUrl.size() <= 1000)) &&
+      data.imageUrl is string && data.imageUrl.size() >= 8 && data.imageUrl.size() <= 2000 &&
+      data.imageUrl.matches('^https?://.*') &&
+      data.aspectRatio is string && data.aspectRatio.size() >= 1 && data.aspectRatio.size() <= 16 &&
+      data.palette is list && data.palette.size() <= 5 && (data.palette.size() == 0 || (data.palette[0] is string && data.palette[0].size() <= 16)) &&
+      isValidScore(data.score) &&
+      isValidScore(data.contrast) &&
+      isValidScore(data.complexity) &&
+      isValidScore(data.chroma) &&
+      isValidScore(data.symmetry) &&
+      data.tags is list && data.tags.size() <= 8 && (data.tags.size() == 0 || (data.tags[0] is string && data.tags[0].size() <= 40)) &&
+      data.curatedAt is string && data.curatedAt.size() >= 1 && data.curatedAt.size() <= 40 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    match /users/{userId}/plates/{plateId} {
+      allow get: if isOwner(userId) && isValidId(plateId);
+      allow list: if isOwner(userId) && resource.data.ownerUid == request.auth.uid;
+
+      allow create: if isOwner(userId) &&
+        isValidId(plateId) &&
+        isValidSavedPlate(incoming(), userId, plateId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId) &&
+        isValidId(plateId) &&
+        isValidSavedPlate(incoming(), userId, plateId) &&
+        incoming().id == existing().id &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['saved', 'title', 'creator', 'creditUrl', 'tags', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(plateId);
+    }
+
+    match /streamPlates/{plateId} {
+      allow get: if isValidId(plateId) && existing().isPublic == true;
+      allow list: if resource.data.isPublic == true;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(plateId) &&
+        isValidStreamPlate(incoming(), plateId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(plateId) &&
+        isValidStreamPlate(incoming(), plateId) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'creator', 'creditUrl', 'tags', 'updatedAt']);
+
+      allow delete: if isAdmin() &&
+        isValidId(plateId);
+    }
+  }
+}

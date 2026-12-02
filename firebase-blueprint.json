@@ -1,0 +1,343 @@
+{
+  "entities": {
+    "SavedPlate": {
+      "title": "SavedPlate",
+      "description": "A user-curated visual plate (still image, motion GIF/loop, or scientific figure) stored in their personal Firestore vault.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Document identifier matching plateId."
+        },
+        "ownerUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Authenticated owner UID."
+        },
+        "indexNumber": {
+          "type": "number",
+          "description": "Sequential archival index number."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Plate title."
+        },
+        "creator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Creator or artist credit."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["still", "motion", "figure"],
+          "maxLength": 16,
+          "description": "Media classification."
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "curated",
+            "openverse",
+            "flickr",
+            "met",
+            "cleveland",
+            "nasa",
+            "artic",
+            "internetarchive",
+            "pinterest",
+            "twitter",
+            "tumblr",
+            "reddit",
+            "local",
+            "url"
+          ],
+          "maxLength": 24,
+          "description": "Origin source identifier."
+        },
+        "sourceLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Human-readable source label."
+        },
+        "sourceUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Original source link."
+        },
+        "creditUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Creator or post attribution URL."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Remote image or GIF URL."
+        },
+        "proceduralPreset": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Optional procedural visual preset identifier."
+        },
+        "aspectRatio": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16,
+          "description": "Display aspect ratio."
+        },
+        "palette": {
+          "type": "array",
+          "description": "Up to 5 extracted hex palette swatches."
+        },
+        "score": {
+          "type": "number",
+          "description": "Composite visual stimulation score (0-100)."
+        },
+        "contrast": {
+          "type": "number",
+          "description": "Contrast score (0-100)."
+        },
+        "complexity": {
+          "type": "number",
+          "description": "Edge complexity score (0-100)."
+        },
+        "chroma": {
+          "type": "number",
+          "description": "Chromatic tension score (0-100)."
+        },
+        "symmetry": {
+          "type": "number",
+          "description": "Compositional symmetry score (0-100)."
+        },
+        "tags": {
+          "type": "array",
+          "description": "Up to 8 subject tags."
+        },
+        "saved": {
+          "type": "boolean",
+          "description": "Whether the plate is bookmarked in the user vault."
+        },
+        "curatedAt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "ISO curation timestamp."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "indexNumber",
+        "title",
+        "creator",
+        "kind",
+        "source",
+        "sourceLabel",
+        "aspectRatio",
+        "palette",
+        "score",
+        "contrast",
+        "complexity",
+        "chroma",
+        "symmetry",
+        "tags",
+        "saved",
+        "curatedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StreamPlate": {
+      "title": "StreamPlate",
+      "description": "Shared stream catalog plate storing only external media URL pointers and metadata so the visual archive grows across time with minimal Firestore storage.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Document identifier matching plateId."
+        },
+        "ownerUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Curator UID that indexed this plate."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Always true for shared stream catalog plates."
+        },
+        "indexNumber": {
+          "type": "number",
+          "description": "Sequential archival index number."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Plate title."
+        },
+        "creator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Creator or artist credit."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["still", "motion", "figure"],
+          "maxLength": 16,
+          "description": "Media classification."
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "curated",
+            "openverse",
+            "flickr",
+            "met",
+            "cleveland",
+            "nasa",
+            "artic",
+            "internetarchive",
+            "pinterest",
+            "twitter",
+            "tumblr",
+            "reddit",
+            "local",
+            "url"
+          ],
+          "maxLength": 24,
+          "description": "Origin source identifier."
+        },
+        "sourceLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Human-readable source label."
+        },
+        "sourceUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Original source link."
+        },
+        "creditUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Creator attribution URL."
+        },
+        "imageUrl": {
+          "type": "string",
+          "pattern": "^https?://.*",
+          "maxLength": 2000,
+          "description": "External media URL pointer only (no binary payloads)."
+        },
+        "aspectRatio": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16,
+          "description": "Display aspect ratio."
+        },
+        "palette": {
+          "type": "array",
+          "description": "Up to 5 extracted hex palette swatches."
+        },
+        "score": {
+          "type": "number",
+          "description": "Composite visual stimulation score (0-100)."
+        },
+        "contrast": {
+          "type": "number",
+          "description": "Contrast score (0-100)."
+        },
+        "complexity": {
+          "type": "number",
+          "description": "Edge complexity score (0-100)."
+        },
+        "chroma": {
+          "type": "number",
+          "description": "Chromatic tension score (0-100)."
+        },
+        "symmetry": {
+          "type": "number",
+          "description": "Compositional symmetry score (0-100)."
+        },
+        "tags": {
+          "type": "array",
+          "description": "Up to 8 subject tags."
+        },
+        "curatedAt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "ISO curation timestamp."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "isPublic",
+        "indexNumber",
+        "title",
+        "creator",
+        "kind",
+        "source",
+        "sourceLabel",
+        "imageUrl",
+        "aspectRatio",
+        "palette",
+        "score",
+        "contrast",
+        "complexity",
+        "chroma",
+        "symmetry",
+        "tags",
+        "curatedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/plates/{plateId}": {
+      "schema": {
+        "$ref": "#/entities/SavedPlate"
+      },
+      "description": "Private user-owned saved plates synced across sessions."
+    },
+    "/streamPlates/{plateId}": {
+      "schema": {
+        "$ref": "#/entities/StreamPlate"
+      },
+      "description": "Growing catalog of curated URL-only visual plates readable by all visitors."
+    }
+  }
+}

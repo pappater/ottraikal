@@ -1,0 +1,692 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import {
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Copy,
+  Download,
+  Loader2,
+  Moon,
+  RefreshCw,
+  Search,
+  Sun,
+} from 'lucide-react';
+import { Header, type AppView } from './components/Header';
+import { LightboxModal } from './components/LightboxModal';
+import { MasonryStream } from './components/MasonryStream';
+import { ScraperPanel } from './components/ScraperPanel';
+import { TvMode } from './components/TvMode';
+import { SEED_ARCHIVE_ITEMS } from './data/seedArchive';
+import {
+  auth,
+  isStreamAdminUser,
+  signInWithGoogle,
+  signOutUser,
+} from './lib/firebase';
+import {
+  canStoreUrlInStreamCatalog,
+  createPlateInFirestore,
+  createStreamPlateInFirestore,
+  deletePlateFromFirestore,
+  deleteStreamPlateFromFirestore,
+  subscribeStreamPlates,
+  subscribeUserPlates,
+  updatePlateSavedInFirestore,
+} from './lib/firestoreVault';
+import {
+  canonicalMediaKey,
+  fetchLiveMotionBatch,
+  isDisallowedSourcePlate,
+  isIrritatingOrSpamAsset,
+  normalizedTitleKey,
+} from './services/scraper';
+import type { ArchiveItem, MediaKind } from './types/archive';
+
+const THEME_KEY = 'monolith_theme_v1';
+
+type MediaFilter = 'all' | MediaKind;
+
+function deduplicatePlates(list: ArchiveItem[]): ArchiveItem[] {
+  const seenIds = new Set<string>();
+  const seenUrls = new Set<string>();
+  const seenTitles = new Set<string>();
+  const result: ArchiveItem[] = [];
+
+  for (const item of list) {
+    if (!item?.id || seenIds.has(item.id)) continue;
+    if (!item.proceduralPreset && !item.imageUrl?.trim()) continue;
+    if (isDisallowedSourcePlate(item)) continue;
+    if (!item.proceduralPreset && isIrritatingOrSpamAsset(item)) continue;
+    const urlKey = canonicalMediaKey(item.imageUrl);
+    const titleKey = normalizedTitleKey(item.title);
+    if (urlKey && seenUrls.has(urlKey)) continue;
+    if (titleKey && seenTitles.has(titleKey)) continue;
+
+    seenIds.add(item.id);
+    if (urlKey) seenUrls.add(urlKey);
+    if (titleKey) seenTitles.add(titleKey);
+    result.push(item);
+  }
+  return result;
+}
+
+export default function App() {
+  const [items, setItems] = useState<ArchiveItem[]>(() => SEED_ARCHIVE_ITEMS);
+
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(THEME_KEY) === 'dark';
+    } catch {
+      return false;
+    }
+  });
+
+  const [user, setUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [firestoreError, setFirestoreError] = useState<Error | null>(null);
+  const [loadingMotion, setLoadingMotion] = useState(false);
+  const [streamRevision, setStreamRevision] = useState(0);
+  const [copiedSavedUrls, setCopiedSavedUrls] = useState(false);
+
+  const [activeView, setActiveView] = useState<AppView>('stream');
+  const [mediaFilter, setMediaFilter] = useState<MediaFilter>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [isTvOpen, setIsTvOpen] = useState(false);
+  const [isScraperOpen, setIsScraperOpen] = useState(false);
+  const scraperRef = useRef<HTMLElement | null>(null);
+  const streamLoadedRef = useRef(false);
+  const streamPlateIdsRef = useRef<Set<string>>(new Set());
+  const streamPlateKeysRef = useRef<Set<string>>(new Set());
+  const syncedToStreamRef = useRef<Set<string>>(new Set());
+
+  if (firestoreError) {
+    throw firestoreError;
+  }
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isDark) root.classList.add('dark');
+    else root.classList.remove('dark');
+    try {
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    } catch {
+      // Ignore storage errors
+    }
+  }, [isDark]);
+
+  // Listen to Firebase Auth state — Saved is strictly for signed-in users
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (nextUser) => {
+      setUser(nextUser);
+      setAuthReady(true);
+      if (!nextUser) {
+        setActiveView('stream');
+        setItems((prev) =>
+          prev.map((it) => (it.saved ? { ...it, saved: false } : it))
+        );
+      }
+    });
+    return () => unsub();
+  }, []);
+
+  // Subscribe to the shared, persistent URL-pointer catalog in Firestore (/streamPlates)
+  useEffect(() => {
+    const unsub = subscribeStreamPlates(
+      (cloudStreamPlates) => {
+        const cleanPlates = cloudStreamPlates.filter(
+          (sp) => !isDisallowedSourcePlate(sp) && !isIrritatingOrSpamAsset(sp)
+        );
+        streamPlateIdsRef.current = new Set(cleanPlates.map((sp) => sp.id));
+        streamPlateKeysRef.current = new Set(
+          cleanPlates.map((sp) => canonicalMediaKey(sp.imageUrl)).filter(Boolean)
+        );
+        streamLoadedRef.current = true;
+        setStreamRevision((r) => r + 1);
+
+        if (cleanPlates.length === 0) return;
+
+        setItems((prev) => {
+          const savedIds = new Set(prev.filter((it) => it.saved).map((it) => it.id));
+          const savedKeys = new Set(
+            prev
+              .filter((it) => it.saved)
+              .map((it) => canonicalMediaKey(it.imageUrl))
+              .filter(Boolean)
+          );
+          const hydrated = cleanPlates.map((sp) => ({
+            ...sp,
+            saved: savedIds.has(sp.id) || savedKeys.has(canonicalMediaKey(sp.imageUrl)),
+          }));
+          return deduplicatePlates([...hydrated, ...prev]);
+        });
+      },
+      (err) => {
+        setFirestoreError(err);
+      }
+    );
+    return () => unsub();
+  }, []);
+
+  // Subscribe to signed-in user's Firestore Saved vault
+  useEffect(() => {
+    if (!authReady || !user) return;
+    const unsub = subscribeUserPlates(
+      user.uid,
+      (cloudPlates) => {
+        if (cloudPlates.length === 0) return;
+        const cleanSaved = cloudPlates.filter((cp) => {
+          if (isDisallowedSourcePlate(cp)) {
+            void deletePlateFromFirestore(user.uid, cp.id).catch(() => {});
+            return false;
+          }
+          return true;
+        });
+        if (cleanSaved.length === 0) return;
+        setItems((prev) => {
+          const map = new Map<string, ArchiveItem>();
+          for (const it of prev) map.set(it.id, it);
+          for (const cp of cleanSaved) map.set(cp.id, cp);
+          return deduplicatePlates(Array.from(map.values()));
+        });
+      },
+      (err) => {
+        setFirestoreError(err);
+      }
+    );
+    return () => unsub();
+  }, [authReady, user]);
+
+  // Hydrate growing static curated-archive.json updated by GitHub Actions
+  useEffect(() => {
+    let cancelled = false;
+    fetch('./curated-archive.json')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((remoteItems: ArchiveItem[] | null) => {
+        if (cancelled || !Array.isArray(remoteItems) || remoteItems.length === 0) {
+          return;
+        }
+        const sanitized = remoteItems
+          .filter((r) => !isDisallowedSourcePlate(r) && !isIrritatingOrSpamAsset(r))
+          .map((r) => ({ ...r, saved: false }));
+        if (sanitized.length === 0) return;
+        setItems((prev) => deduplicatePlates([...sanitized, ...prev]));
+      })
+      .catch(() => {
+        // Optional static file may not exist yet
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Grow the persistent Firestore URL-pointer catalog over time when a curator is signed in
+  useEffect(() => {
+    if (!authReady || !user || !streamLoadedRef.current) return;
+
+    const unsynced = items
+      .filter((plate) => {
+        if (
+          isDisallowedSourcePlate(plate) ||
+          isIrritatingOrSpamAsset(plate) ||
+          !canStoreUrlInStreamCatalog(plate)
+        ) {
+          return false;
+        }
+        if (syncedToStreamRef.current.has(plate.id)) return false;
+        if (streamPlateIdsRef.current.has(plate.id)) return false;
+        const urlKey = canonicalMediaKey(plate.imageUrl);
+        if (urlKey && streamPlateKeysRef.current.has(urlKey)) return false;
+        return true;
+      })
+      .slice(0, 25);
+
+    if (unsynced.length === 0) return;
+
+    for (const plate of unsynced) {
+      syncedToStreamRef.current.add(plate.id);
+      void createStreamPlateInFirestore(user.uid, plate);
+    }
+  }, [authReady, user, items, streamRevision]);
+
+  const handleLoadMoreMotion = async () => {
+    if (loadingMotion) return;
+    setLoadingMotion(true);
+    try {
+      const nextIdx =
+        items.reduce((max, i) => Math.max(max, i.indexNumber), 0) + 1;
+      const freshMotion = await fetchLiveMotionBatch(items, nextIdx, 6);
+      if (freshMotion.length > 0) {
+        setItems((prev) => deduplicatePlates([...freshMotion, ...prev]));
+        if (user) {
+          for (const plate of freshMotion) {
+            if (canStoreUrlInStreamCatalog(plate)) {
+              syncedToStreamRef.current.add(plate.id);
+              void createStreamPlateInFirestore(user.uid, plate);
+            }
+          }
+        }
+      }
+    } finally {
+      setLoadingMotion(false);
+    }
+  };
+
+  const visibleItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const base = items.filter((item) => {
+      if (activeView === 'saved') {
+        if (!user || !item.saved) return false;
+      }
+      if (mediaFilter !== 'all' && item.kind !== mediaFilter) return false;
+      if (!q) return true;
+      return (
+        item.title.toLowerCase().includes(q) ||
+        item.creator.toLowerCase().includes(q) ||
+        item.sourceLabel.toLowerCase().includes(q) ||
+        item.tags.some((t) => t.toLowerCase().includes(q))
+      );
+    });
+
+    return [...base].sort((a, b) => b.indexNumber - a.indexNumber);
+  }, [items, activeView, user, mediaFilter, searchQuery]);
+
+  const selectedItem = useMemo(
+    () => items.find((i) => i.id === selectedId) ?? null,
+    [items, selectedId]
+  );
+
+  const handleSignIn = async () => {
+    setAuthError(null);
+    try {
+      await signInWithGoogle();
+    } catch (err) {
+      setAuthError(
+        err instanceof Error ? err.message : 'Unable to complete Google sign-in.'
+      );
+    }
+  };
+
+  const handleSignOut = async () => {
+    setAuthError(null);
+    try {
+      await signOutUser();
+    } catch {
+      // Ignore sign-out errors
+    }
+  };
+
+  const handleToggleSave = (id: string) => {
+    if (!user) {
+      void handleSignIn();
+      return;
+    }
+
+    const target = items.find((i) => i.id === id);
+    if (!target) return;
+    const nextSaved = !target.saved;
+
+    setItems((prev) =>
+      prev.map((item) =>
+        item.id === id ? { ...item, saved: nextSaved } : item
+      )
+    );
+
+    void updatePlateSavedInFirestore(user.uid, id, nextSaved).catch(() => {
+      void createPlateInFirestore(user.uid, { ...target, saved: nextSaved });
+    });
+  };
+
+  const isAdmin = isStreamAdminUser(user);
+
+  const handleRemoveItem = (id: string) => {
+    if (!isAdmin || !user) return;
+    setItems((prev) => prev.filter((item) => item.id !== id));
+    void deleteStreamPlateFromFirestore(id).catch((err) => {
+      setFirestoreError(err instanceof Error ? err : new Error(String(err)));
+    });
+    void deletePlateFromFirestore(user.uid, id).catch(() => {
+      // Ignore if not in admin's personal Saved vault
+    });
+  };
+
+  const handleExportSavedJson = () => {
+    if (!user) return;
+    const savedList = visibleItems.map((item) => ({
+      id: item.id,
+      indexNumber: item.indexNumber,
+      title: item.title,
+      creator: item.creator,
+      kind: item.kind,
+      source: item.source,
+      sourceLabel: item.sourceLabel,
+      imageUrl: item.imageUrl ?? null,
+      sourceUrl: item.sourceUrl ?? null,
+      creditUrl: item.creditUrl ?? null,
+      aspectRatio: item.aspectRatio,
+      palette: item.palette,
+      tags: item.tags,
+      metrics: item.metrics,
+      curatedAt: item.curatedAt,
+    }));
+    const blob = new Blob([`${JSON.stringify(savedList, null, 2)}\n`], {
+      type: 'application/json',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `monolith-saved-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleCopySavedUrls = async () => {
+    const lines = visibleItems
+      .filter((item) => Boolean(item.imageUrl))
+      .map(
+        (item) =>
+          `${item.imageUrl}  # ${item.title} (${item.creator})`
+      )
+      .join('\n');
+    if (!lines) return;
+    try {
+      await navigator.clipboard.writeText(lines);
+      setCopiedSavedUrls(true);
+      window.setTimeout(() => setCopiedSavedUrls(false), 1800);
+    } catch {
+      // Clipboard unavailable
+    }
+  };
+
+  const handleAddItems = (newItems: ArchiveItem[]) => {
+    setItems((prev) => deduplicatePlates([...newItems, ...prev]));
+
+    if (user) {
+      for (const plate of newItems) {
+        if (plate.saved) {
+          void createPlateInFirestore(user.uid, plate);
+        }
+        if (
+          canStoreUrlInStreamCatalog(plate) &&
+          !isDisallowedSourcePlate(plate) &&
+          !isIrritatingOrSpamAsset(plate)
+        ) {
+          syncedToStreamRef.current.add(plate.id);
+          void createStreamPlateInFirestore(user.uid, plate);
+        }
+      }
+    }
+  };
+
+  const handleCycleLightbox = (direction: -1 | 1) => {
+    if (!selectedItem || visibleItems.length === 0) return;
+    const idx = visibleItems.findIndex((i) => i.id === selectedItem.id);
+    if (idx === -1) return;
+    const nextIdx =
+      (idx + direction + visibleItems.length) % visibleItems.length;
+    setSelectedId(visibleItems[nextIdx].id);
+  };
+
+  const handleOpenScraperBelow = () => {
+    setIsScraperOpen(true);
+    window.requestAnimationFrame(() => {
+      scraperRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-neutral-50 text-neutral-950 dark:bg-[#08080A] dark:text-neutral-100">
+      <Header
+        activeView={activeView}
+        user={user}
+        authReady={authReady}
+        onNavigate={(view) => {
+          if (view === 'saved' && !user) return;
+          setActiveView(view);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onOpenTv={() => setIsTvOpen(true)}
+        onOpenScraper={handleOpenScraperBelow}
+        onSignIn={handleSignIn}
+        onSignOut={handleSignOut}
+      />
+
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-8 pt-5 pb-16">
+        {authError && (
+          <div className="mb-4 px-4 py-2.5 text-xs border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 flex items-center justify-between gap-4">
+            <span>{authError}</span>
+            <button
+              type="button"
+              onClick={() => setAuthError(null)}
+              className="underline cursor-pointer"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+
+        {/* Whisper-quiet minimalist toolbar */}
+        <div className="pb-6 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-5 text-xs font-medium overflow-x-auto">
+            {(
+              [
+                { id: 'all', label: 'All' },
+                { id: 'still', label: 'Stills' },
+                { id: 'motion', label: 'Motion' },
+                { id: 'figure', label: 'Figures' },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setMediaFilter(tab.id)}
+                className={`py-1 border-b transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  mediaFilter === tab.id
+                    ? 'text-neutral-950 dark:text-neutral-50 border-neutral-950 dark:border-neutral-50'
+                    : 'text-neutral-500 dark:text-neutral-400 border-transparent hover:text-neutral-950 dark:hover:text-neutral-100'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+
+            <span className="h-3.5 w-px bg-neutral-300 dark:bg-neutral-800 md:hidden" />
+
+            <button
+              type="button"
+              onClick={() => setIsTvOpen(true)}
+              className="md:hidden py-1 whitespace-nowrap shrink-0 text-neutral-500 dark:text-neutral-400 cursor-pointer"
+            >
+              TV
+            </button>
+
+            {user && (
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveView((v) => (v === 'saved' ? 'stream' : 'saved'))
+                }
+                className={`md:hidden py-1 whitespace-nowrap shrink-0 cursor-pointer ${
+                  activeView === 'saved'
+                    ? 'text-rose-600 font-semibold'
+                    : 'text-neutral-500 dark:text-neutral-400'
+                }`}
+              >
+                Saved
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-3 ml-auto">
+            <div className="relative w-36 sm:w-48">
+              <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Filter..."
+                aria-label="Filter stream"
+                className="w-full pl-8 pr-2.5 py-1 text-xs bg-transparent border-b border-neutral-200 dark:border-neutral-800 text-neutral-950 dark:text-neutral-100 focus:outline-none focus:border-neutral-900 dark:focus:border-neutral-300"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsDark((prev) => !prev)}
+              aria-label={isDark ? 'Switch to Light gallery' : 'Switch to Darkroom'}
+              title={isDark ? 'Light gallery' : 'Darkroom'}
+              className="p-1.5 text-neutral-500 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer"
+            >
+              {isDark ? (
+                <Sun className="w-4 h-4" />
+              ) : (
+                <Moon className="w-4 h-4" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Saved Export & Reuse Bar (signed-in users) */}
+        {activeView === 'saved' && user && visibleItems.length > 0 && (
+          <div className="pb-5 flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-500 dark:text-neutral-400">
+            <span className="font-mono">
+              {visibleItems.length} saved {visibleItems.length === 1 ? 'plate' : 'plates'}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleCopySavedUrls}
+                className="px-3 py-1.5 border border-neutral-300 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-neutral-950 dark:hover:border-neutral-200 transition-colors flex items-center gap-1.5 cursor-pointer"
+              >
+                {copiedSavedUrls ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-600" /> Copied URLs
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" /> Copy URLs
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={handleExportSavedJson}
+                className="px-3 py-1.5 border border-neutral-300 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-neutral-950 dark:hover:border-neutral-200 transition-colors flex items-center gap-1.5 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" /> Export JSON
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Pure Visual Masonry Stream */}
+        <MasonryStream
+          items={visibleItems}
+          isSignedIn={Boolean(user)}
+          onSelect={(item) => setSelectedId(item.id)}
+          onToggleSave={handleToggleSave}
+          onRequireSignIn={handleSignIn}
+          emptyMessage={
+            activeView === 'saved'
+              ? 'Bookmark any plate from the stream to save it to your account.'
+              : 'No plates match this filter.'
+          }
+        />
+
+        {/* Quiet stream footer action to load fresh non-repeating motion */}
+        {activeView === 'stream' && (
+          <div className="mt-10 flex justify-center">
+            <button
+              type="button"
+              onClick={handleLoadMoreMotion}
+              disabled={loadingMotion}
+              className="px-4 py-2 text-xs font-medium border border-neutral-300 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-neutral-950 dark:hover:border-neutral-200 transition-colors flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+            >
+              {loadingMotion ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <RefreshCw className="w-3.5 h-3.5" />
+              )}
+              {loadingMotion ? 'Loading unique motion...' : 'Load fresh motion items'}
+            </button>
+          </div>
+        )}
+
+        {/* Optional Scraper Section Down Below */}
+        <section
+          ref={scraperRef}
+          id="scraper-section"
+          className="mt-14 pt-8 border-t border-neutral-200 dark:border-neutral-800"
+        >
+          <div className="flex items-center justify-between gap-4">
+            <button
+              type="button"
+              onClick={() => setIsScraperOpen((prev) => !prev)}
+              aria-expanded={isScraperOpen}
+              className="flex items-center gap-2 text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-neutral-100 transition-colors cursor-pointer"
+            >
+              {isScraperOpen ? (
+                <ChevronUp className="w-4 h-4" />
+              ) : (
+                <ChevronDown className="w-4 h-4" />
+              )}
+              <span>
+                {isScraperOpen
+                  ? 'Hide Optional Visual Scraper'
+                  : 'Optional: Scrape & Import Visuals'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsTvOpen(true)}
+              className="text-xs text-neutral-500 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-neutral-100 cursor-pointer"
+            >
+              Launch TV Mode
+            </button>
+          </div>
+
+          {isScraperOpen && (
+            <div className="mt-8">
+              <ScraperPanel
+                existingItems={items}
+                isSignedIn={Boolean(user)}
+                onAddItems={handleAddItems}
+                onInspectItem={(item) => {
+                  handleAddItems([item]);
+                  setSelectedId(item.id);
+                }}
+              />
+            </div>
+          )}
+        </section>
+      </main>
+
+      <LightboxModal
+        item={selectedItem}
+        isSignedIn={Boolean(user)}
+        canDelete={isAdmin}
+        onClose={() => setSelectedId(null)}
+        onPrev={() => handleCycleLightbox(-1)}
+        onNext={() => handleCycleLightbox(1)}
+        onToggleSave={handleToggleSave}
+        onRequireSignIn={handleSignIn}
+        onRemove={handleRemoveItem}
+      />
+
+      {isTvOpen && (
+        <TvMode
+          items={items}
+          isSignedIn={Boolean(user)}
+          onRequireSignIn={handleSignIn}
+          onExit={() => setIsTvOpen(false)}
+          onToggleSave={handleToggleSave}
+        />
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,633 @@
+[
+  {
+    "id": "auto-curated-1796237323430-0",
+    "indexNumber": 37,
+    "title": "Archival Plate #410185",
+    "creator": "archive0101",
+    "kind": "still",
+    "source": "curated",
+    "sourceLabel": "Visual Archive",
+    "sourceUrl": "https://archillect.com/410185",
+    "creditUrl": "http://archive0101.tumblr.com/post/170611901349",
+    "imageUrl": "https://66.media.tumblr.com/b751fc9bf45b7db604e73ea50b2655e8/tumblr_p29objZoc41ql2abro1_1280.jpg",
+    "aspectRatio": "1/1",
+    "width": 643,
+    "height": 660,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 85,
+      "contrast": 80,
+      "complexity": 93,
+      "chroma": 77,
+      "symmetry": 88,
+      "method": "heuristic"
+    },
+    "tags": [
+      "surreal",
+      "editorial"
+    ],
+    "curatedAt": "2026-12-02T18:48:43.430Z",
+    "saved": false
+  },
+  {
+    "id": "auto-tumblr-1796237324381-1",
+    "indexNumber": 38,
+    "title": "Editorial Plate #9632",
+    "creator": "pappater.tumblr.com",
+    "kind": "still",
+    "source": "tumblr",
+    "sourceLabel": "Tumblr Visual Feed",
+    "sourceUrl": "https://pappater.tumblr.com/post/736499450048069632",
+    "creditUrl": "https://pappater.tumblr.com/post/736499450048069632",
+    "imageUrl": "https://64.media.tumblr.com/077574597ca8320035b625b3a5920de5/a722b24864dc5d02-c8/s500x750/c4a92f5154982f0915667ba192a0a0e990ccead7.jpg",
+    "aspectRatio": "3/4",
+    "width": 474,
+    "height": 581,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 78,
+      "contrast": 79,
+      "complexity": 75,
+      "chroma": 75,
+      "symmetry": 87,
+      "method": "heuristic"
+    },
+    "tags": [
+      "editorial",
+      "surreal"
+    ],
+    "curatedAt": "2026-12-02T18:48:44.382Z",
+    "saved": false
+  },
+  {
+    "id": "auto-curated-1796237325887-2",
+    "indexNumber": 39,
+    "title": "Archival Plate #121418",
+    "creator": "softwaring",
+    "kind": "still",
+    "source": "curated",
+    "sourceLabel": "Visual Archive",
+    "sourceUrl": "https://archillect.com/121418",
+    "creditUrl": "http://softwaring.tumblr.com/post/102720726424",
+    "imageUrl": "https://66.media.tumblr.com/8df0cb11f09852697da962aa171f4672/tumblr_nf3n41ziiq1rnqolfo1_1280.jpg",
+    "aspectRatio": "4/3",
+    "width": 1280,
+    "height": 853,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 82,
+      "contrast": 82,
+      "complexity": 92,
+      "chroma": 73,
+      "symmetry": 72,
+      "method": "heuristic"
+    },
+    "tags": [
+      "architecture",
+      "shadow"
+    ],
+    "curatedAt": "2026-12-02T18:48:45.887Z",
+    "saved": false
+  },
+  {
+    "id": "auto-tumblr-1796237327118-3",
+    "indexNumber": 40,
+    "title": "Editorial Plate #8176",
+    "creator": "pappater.tumblr.com",
+    "kind": "still",
+    "source": "tumblr",
+    "sourceLabel": "Tumblr Visual Feed",
+    "sourceUrl": "https://pappater.tumblr.com/post/796240952085938176",
+    "creditUrl": "https://pappater.tumblr.com/post/796240952085938176",
+    "imageUrl": "https://64.media.tumblr.com/63111f8b9ff5ddccff0e8d0a0de22da6/832bda0cc4934d98-60/s1280x1920/277dd2aefd56eed4b25716161d263703a30c4c3c.jpg",
+    "aspectRatio": "3/4",
+    "width": 1280,
+    "height": 1810,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 79,
+      "contrast": 77,
+      "complexity": 76,
+      "chroma": 83,
+      "symmetry": 87,
+      "method": "heuristic"
+    },
+    "tags": [
+      "editorial",
+      "surreal"
+    ],
+    "curatedAt": "2026-12-02T18:48:47.118Z",
+    "saved": false
+  },
+  {
+    "id": "auto-tumblr-1796237327808-4",
+    "indexNumber": 41,
+    "title": "Editorial Plate #7632",
+    "creator": "pappater.tumblr.com",
+    "kind": "still",
+    "source": "tumblr",
+    "sourceLabel": "Tumblr Visual Feed",
+    "sourceUrl": "https://pappater.tumblr.com/post/816910228274757632",
+    "creditUrl": "https://pappater.tumblr.com/post/816910228274757632",
+    "imageUrl": "https://64.media.tumblr.com/c8049672c526f9d15e5c9dfbd7cc7d2f/75f0e2b32a4d360e-b0/s400x600/3743640e31ed4b480a26b48f6cd471b61908caf2.jpg",
+    "aspectRatio": "3/4",
+    "width": 300,
+    "height": 459,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 80,
+      "contrast": 84,
+      "complexity": 78,
+      "chroma": 80,
+      "symmetry": 75,
+      "method": "heuristic"
+    },
+    "tags": [
+      "editorial",
+      "surreal"
+    ],
+    "curatedAt": "2026-12-02T18:48:47.808Z",
+    "saved": false
+  },
+  {
+    "id": "auto-curated-1796237328388-5",
+    "indexNumber": 42,
+    "title": "Kinetic Visual Loop _500",
+    "creator": "Curated Motion Archive",
+    "kind": "motion",
+    "source": "curated",
+    "sourceLabel": "Visual Archive",
+    "sourceUrl": "https://archillect.com/tv",
+    "creditUrl": "https://archillect.com/tv",
+    "imageUrl": "https://66.media.tumblr.com/171c16d9fed65dac87b849ecc680bf6c/tumblr_oo06p5WE991tcg4xno1_500.gif",
+    "aspectRatio": "4/3",
+    "width": 500,
+    "height": 375,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 86,
+      "contrast": 85,
+      "complexity": 79,
+      "chroma": 80,
+      "symmetry": 74,
+      "method": "heuristic"
+    },
+    "tags": [
+      "motion",
+      "kinetic",
+      "minimalism"
+    ],
+    "curatedAt": "2026-12-02T18:48:48.388Z",
+    "saved": false
+  },
+  {
+    "id": "auto-tumblr-1796237329915-6",
+    "indexNumber": 43,
+    "title": "Editorial Plate #0160",
+    "creator": "pappater.tumblr.com",
+    "kind": "still",
+    "source": "tumblr",
+    "sourceLabel": "Tumblr Visual Feed",
+    "sourceUrl": "https://pappater.tumblr.com/post/739268008157020160",
+    "creditUrl": "https://pappater.tumblr.com/post/739268008157020160",
+    "imageUrl": "https://64.media.tumblr.com/8a6edf304586471fec1460cdf670d696/ef00b3e34b2ba217-c0/s1280x1920/91623739591ef611d9c041ba3486d0a15009c9da.jpg",
+    "aspectRatio": "3/4",
+    "width": 1280,
+    "height": 1707,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 84,
+      "contrast": 88,
+      "complexity": 72,
+      "chroma": 93,
+      "symmetry": 87,
+      "method": "heuristic"
+    },
+    "tags": [
+      "editorial",
+      "surreal"
+    ],
+    "curatedAt": "2026-12-02T18:48:49.915Z",
+    "saved": false
+  },
+  {
+    "id": "auto-curated-1796237330417-7",
+    "indexNumber": 44,
+    "title": "Archival Plate #410179",
+    "creator": "jongasca.com",
+    "kind": "still",
+    "source": "curated",
+    "sourceLabel": "Visual Archive",
+    "sourceUrl": "https://archillect.com/410179",
+    "creditUrl": "http://www.jongasca.com/post/613300483889790976",
+    "imageUrl": "https://66.media.tumblr.com/6a917a1f330b0d041ab6d3a11df15456/tumblr_q7k8u8sbTP1vjcdk5o1_1280.jpg",
+    "aspectRatio": "3/4",
+    "width": 1280,
+    "height": 1707,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 78,
+      "contrast": 74,
+      "complexity": 75,
+      "chroma": 84,
+      "symmetry": 82,
+      "method": "heuristic"
+    },
+    "tags": [
+      "surreal",
+      "editorial"
+    ],
+    "curatedAt": "2026-12-02T18:48:50.417Z",
+    "saved": false
+  },
+  {
+    "id": "auto-curated-1796236773902-0",
+    "indexNumber": 29,
+    "title": "Archival Plate #410166",
+    "creator": "tamazo2",
+    "kind": "still",
+    "source": "curated",
+    "sourceLabel": "Visual Archive",
+    "sourceUrl": "https://archillect.com/410166",
+    "creditUrl": "http://tamazo2.tumblr.com/post/628566418658574336",
+    "imageUrl": "https://66.media.tumblr.com/c04d0fd9f343c481de07be38bbf71d2f/6eaac8925a98efec-ad/s1280x1920/cf7b0dc7b08ae040f92d225b72c75ac5dbda6cc4.jpg",
+    "aspectRatio": "3/4",
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 82,
+      "contrast": 90,
+      "complexity": 84,
+      "chroma": 73,
+      "symmetry": 74,
+      "method": "heuristic"
+    },
+    "tags": [
+      "minimalism",
+      "monochrome"
+    ],
+    "curatedAt": "2026-12-02T18:39:33.903Z",
+    "saved": false
+  },
+  {
+    "id": "auto-tumblr-1796236774609-1",
+    "indexNumber": 30,
+    "title": "Editorial Plate #8720",
+    "creator": "pappater.tumblr.com",
+    "kind": "still",
+    "source": "tumblr",
+    "sourceLabel": "Tumblr Visual Feed",
+    "sourceUrl": "https://pappater.tumblr.com/post/700152760855838720",
+    "creditUrl": "https://pappater.tumblr.com/post/700152760855838720",
+    "imageUrl": "https://64.media.tumblr.com/48f149f988aa33b82a1969170c0d81b8/52ac6962ca940de8-5b/s1280x1920/cc3e5b8ac854e09c713a47d64c33995764ea4b88.jpg",
+    "aspectRatio": "3/4",
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 82,
+      "contrast": 93,
+      "complexity": 75,
+      "chroma": 74,
+      "symmetry": 79,
+      "method": "heuristic"
+    },
+    "tags": [
+      "editorial",
+      "surreal"
+    ],
+    "curatedAt": "2026-12-02T18:39:34.609Z",
+    "saved": false
+  },
+  {
+    "id": "auto-curated-1796236774658-2",
+    "indexNumber": 31,
+    "title": "Kinetic Visual Loop _540",
+    "creator": "Curated Motion Archive",
+    "kind": "motion",
+    "source": "curated",
+    "sourceLabel": "Visual Archive",
+    "sourceUrl": "https://archillect.com/tv",
+    "creditUrl": "https://archillect.com/tv",
+    "imageUrl": "https://66.media.tumblr.com/bbec1908eeeaa0dd7bdc25a082abd5c2/tumblr_nolgcqx1Dg1r1vtcmo1_r1_540.gif",
+    "aspectRatio": "4/3",
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 83,
+      "contrast": 77,
+      "complexity": 80,
+      "chroma": 72,
+      "symmetry": 82,
+      "method": "heuristic"
+    },
+    "tags": [
+      "motion",
+      "kinetic",
+      "minimalism"
+    ],
+    "curatedAt": "2026-12-02T18:39:34.658Z",
+    "saved": false
+  },
+  {
+    "id": "auto-curated-1796236774708-3",
+    "indexNumber": 32,
+    "title": "Archival Plate #410178",
+    "creator": "tobebuild",
+    "kind": "still",
+    "source": "curated",
+    "sourceLabel": "Visual Archive",
+    "sourceUrl": "https://archillect.com/410178",
+    "creditUrl": "http://tobebuild.tumblr.com/post/158642837936",
+    "imageUrl": "https://66.media.tumblr.com/0eb9668659bdf98f718b4d9b1a60eef2/tumblr_omwqdv6EKf1vpr5lvo1_1280.jpg",
+    "aspectRatio": "3/4",
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 87,
+      "contrast": 85,
+      "complexity": 89,
+      "chroma": 87,
+      "symmetry": 89,
+      "method": "heuristic"
+    },
+    "tags": [
+      "minimalism",
+      "monochrome"
+    ],
+    "curatedAt": "2026-12-02T18:39:34.708Z",
+    "saved": false
+  },
+  {
+    "id": "auto-tumblr-1796236775290-4",
+    "indexNumber": 33,
+    "title": "Editorial Plate #9184",
+    "creator": "pappater.tumblr.com",
+    "kind": "still",
+    "source": "tumblr",
+    "sourceLabel": "Tumblr Visual Feed",
+    "sourceUrl": "https://pappater.tumblr.com/post/796240937182429184",
+    "creditUrl": "https://pappater.tumblr.com/post/796240937182429184",
+    "imageUrl": "https://64.media.tumblr.com/d37177f84087ba9d5f4e59d6e13fddfc/a5a350a9a7a9cba1-3e/s500x750/3701e9d0592658f8ad6e1a1067ecdd1e47bc8afb.jpg",
+    "aspectRatio": "1/1",
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 86,
+      "contrast": 90,
+      "complexity": 81,
+      "chroma": 84,
+      "symmetry": 90,
+      "method": "heuristic"
+    },
+    "tags": [
+      "editorial",
+      "surreal"
+    ],
+    "curatedAt": "2026-12-02T18:39:35.290Z",
+    "saved": false
+  },
+  {
+    "id": "auto-curated-1796236775555-5",
+    "indexNumber": 34,
+    "title": "Archival Plate #410164",
+    "creator": "mirayama",
+    "kind": "motion",
+    "source": "curated",
+    "sourceLabel": "Visual Archive",
+    "sourceUrl": "https://archillect.com/410164",
+    "creditUrl": "http://mirayama.tumblr.com/post/655791068312453120",
+    "imageUrl": "https://66.media.tumblr.com/3c1c16ee3b29662d997f432cac320ef1/tumblr_nj3kbxu32l1u78x0oo1_500.gif",
+    "aspectRatio": "4/3",
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 86,
+      "contrast": 78,
+      "complexity": 83,
+      "chroma": 92,
+      "symmetry": 72,
+      "method": "heuristic"
+    },
+    "tags": [
+      "motion",
+      "sculpture",
+      "contrast"
+    ],
+    "curatedAt": "2026-12-02T18:39:35.555Z",
+    "saved": false
+  },
+  {
+    "id": "auto-tumblr-1796236776291-6",
+    "indexNumber": 35,
+    "title": "Editorial Plate #3808",
+    "creator": "pappater.tumblr.com",
+    "kind": "still",
+    "source": "tumblr",
+    "sourceLabel": "Tumblr Visual Feed",
+    "sourceUrl": "https://pappater.tumblr.com/post/796240928300023808",
+    "creditUrl": "https://pappater.tumblr.com/post/796240928300023808",
+    "imageUrl": "https://64.media.tumblr.com/a2ce5d44d8fb7ba3475a3b1561183010/a483f00f232cf7f9-e6/s1280x1920/e0bfb8d10ad882bb05a4ba99c1170ee60426ea0c.jpg",
+    "aspectRatio": "3/4",
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 79,
+      "contrast": 83,
+      "complexity": 73,
+      "chroma": 76,
+      "symmetry": 89,
+      "method": "heuristic"
+    },
+    "tags": [
+      "editorial",
+      "surreal"
+    ],
+    "curatedAt": "2026-12-02T18:39:36.291Z",
+    "saved": false
+  },
+  {
+    "id": "auto-curated-1796236776499-7",
+    "indexNumber": 36,
+    "title": "Archival Plate #410181",
+    "creator": "vexierbild",
+    "kind": "still",
+    "source": "curated",
+    "sourceLabel": "Visual Archive",
+    "sourceUrl": "https://archillect.com/410181",
+    "creditUrl": "http://vexierbild.tumblr.com/post/156620937643",
+    "imageUrl": "https://66.media.tumblr.com/e9a3f798a2900b6edd6abfc2bbd97732/tumblr_nl6ug7t77U1qkfe85o1_540.jpg",
+    "aspectRatio": "3/4",
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 84,
+      "contrast": 93,
+      "complexity": 83,
+      "chroma": 72,
+      "symmetry": 79,
+      "method": "heuristic"
+    },
+    "tags": [
+      "avant-garde",
+      "photography"
+    ],
+    "curatedAt": "2026-12-02T18:39:36.499Z",
+    "saved": false
+  },
+  {
+    "id": "auto-tumblr-1796236339808-0",
+    "indexNumber": 23,
+    "title": "Tumblr Visual Plate #2592",
+    "creator": "pappater.tumblr.com",
+    "kind": "still",
+    "source": "tumblr",
+    "sourceLabel": "Tumblr Visual Feed",
+    "sourceUrl": "https://pappater.tumblr.com/post/699211556035182592",
+    "creditUrl": "https://pappater.tumblr.com/post/699211556035182592",
+    "imageUrl": "https://64.media.tumblr.com/abd5360eb48b1f01e895fb1e2f5b66bd/5d04520b4875cf7a-80/s540x810/3f3a0085a8467caf2b9a0090c4ad7fdb81365d2d.jpg",
+    "aspectRatio": "3/4",
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 86,
+      "contrast": 91,
+      "complexity": 85,
+      "chroma": 89,
+      "symmetry": 72,
+      "method": "heuristic"
+    },
+    "tags": [
+      "tumblr",
+      "kinetic sculpture"
+    ],
+    "curatedAt": "2026-12-02T18:32:19.808Z",
+    "saved": false
+  },
+  {
+    "id": "auto-tumblr-1796236339809-5",
+    "indexNumber": 28,
+    "title": "Tumblr Visual Plate #7200",
+    "creator": "pappater.tumblr.com",
+    "kind": "still",
+    "source": "tumblr",
+    "sourceLabel": "Tumblr Visual Feed",
+    "sourceUrl": "https://pappater.tumblr.com/post/699211247547187200",
+    "creditUrl": "https://pappater.tumblr.com/post/699211247547187200",
+    "imageUrl": "https://64.media.tumblr.com/73f85221f90fb4507f7edacb94ca6c28/13acb034f90e6127-09/s640x960/ceeaa22b171156c3bee3f5e3a087943e3d2bde70.jpg",
+    "aspectRatio": "3/4",
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 82,
+      "contrast": 84,
+      "complexity": 79,
+      "chroma": 88,
+      "symmetry": 74,
+      "method": "heuristic"
+    },
+    "tags": [
+      "tumblr",
+      "kinetic sculpture"
+    ],
+    "curatedAt": "2026-12-02T18:32:19.809Z",
+    "saved": false
+  }
+]

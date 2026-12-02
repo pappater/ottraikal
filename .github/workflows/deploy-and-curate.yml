@@ -1,0 +1,69 @@
+name: Autonomous Curate & Deploy to GitHub Pages
+
+on:
+  push:
+    branches: ['main']
+  schedule:
+    # Runs automatically every 5 minutes for free on public GitHub repositories
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'pages'
+  cancel-in-progress: true
+
+jobs:
+  curate-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Run zero-cost autonomous visual scraper on schedule
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          PINTEREST_BOARD_RSS: ${{ vars.PINTEREST_BOARD_RSS }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          node scripts/curate.mjs
+          if [ -n "$(git status --porcelain public/curated-archive.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add public/curated-archive.json
+            git commit -m "chore(archive): curate new high-stimulation plates"
+            git pull --rebase origin main || true
+            git push
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static site for GitHub Pages
+        run: npm run build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: curate-and-build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
