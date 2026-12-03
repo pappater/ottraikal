@@ -2,18 +2,19 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
   Check,
-  ChevronDown,
-  ChevronUp,
   Copy,
   Download,
   Moon,
   Search,
   Sun,
+  X,
 } from 'lucide-react';
 import { Header, type AppView } from './components/Header';
 import { LightboxModal } from './components/LightboxModal';
 import { MasonryStream } from './components/MasonryStream';
+import { PenScribbleWebGL } from './components/PenScribbleWebGL';
 import { ScraperPanel } from './components/ScraperPanel';
+import { ScribbleStudio } from './components/ScribbleStudio';
 import { TvMode } from './components/TvMode';
 import { SEED_ARCHIVE_ITEMS } from './data/seedArchive';
 import gistConfig from './config/gist-config.json';
@@ -69,16 +70,31 @@ function deduplicatePlates(list: ArchiveItem[]): ArchiveItem[] {
   return result;
 }
 
+type ThemePreference = 'system' | 'light' | 'dark';
+
+function getSystemDarkPreference(): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
 export default function App() {
   const [items, setItems] = useState<ArchiveItem[]>(() => SEED_ARCHIVE_ITEMS);
+  const [isInitialHydrating, setIsInitialHydrating] = useState(true);
 
-  const [isDark, setIsDark] = useState<boolean>(() => {
+  const [themePreference, setThemePreference] = useState<ThemePreference>(() => {
     try {
-      return localStorage.getItem(THEME_KEY) === 'dark';
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'dark' || saved === 'light') return saved;
     } catch {
-      return false;
+      // Ignore storage errors
     }
+    return 'system';
   });
+
+  const [systemDark, setSystemDark] = useState<boolean>(getSystemDarkPreference);
+
+  const isDark =
+    themePreference === 'system' ? systemDark : themePreference === 'dark';
 
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -92,6 +108,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isTvOpen, setIsTvOpen] = useState(false);
+  const [isScribbleOpen, setIsScribbleOpen] = useState(false);
   const [isScraperOpen, setIsScraperOpen] = useState(false);
   const scraperRef = useRef<HTMLElement | null>(null);
   const streamLoadedRef = useRef(false);
@@ -103,16 +120,29 @@ export default function App() {
     throw firestoreError;
   }
 
+  // Follow OS theme changes dynamically when set to system default
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
   useEffect(() => {
     const root = document.documentElement;
     if (isDark) root.classList.add('dark');
     else root.classList.remove('dark');
     try {
-      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      if (themePreference === 'system') {
+        localStorage.removeItem(THEME_KEY);
+      } else {
+        localStorage.setItem(THEME_KEY, themePreference);
+      }
     } catch {
       // Ignore storage errors
     }
-  }, [isDark]);
+  }, [isDark, themePreference]);
 
   // Listen to Firebase Auth state — Saved is strictly for signed-in users
   useEffect(() => {
@@ -349,7 +379,15 @@ export default function App() {
       }
     };
 
-    void fetchLatestArchive();
+    const safetyTimer = window.setTimeout(() => {
+      if (!cancelled) setIsInitialHydrating(false);
+    }, 850);
+
+    void fetchLatestArchive().finally(() => {
+      window.clearTimeout(safetyTimer);
+      if (!cancelled) setIsInitialHydrating(false);
+    });
+
     const intervalId = window.setInterval(() => {
       void fetchLatestArchive();
     }, 300000);
@@ -363,6 +401,7 @@ export default function App() {
 
     return () => {
       cancelled = true;
+      window.clearTimeout(safetyTimer);
       window.clearInterval(intervalId);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
@@ -589,13 +628,14 @@ export default function App() {
           setActiveView(view);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
+        onOpenScribble={() => setIsScribbleOpen(true)}
         onOpenTv={() => setIsTvOpen(true)}
         onOpenScraper={handleOpenScraperBelow}
         onSignIn={handleSignIn}
         onSignOut={handleSignOut}
       />
 
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-8 pt-5 pb-16">
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-8 pt-20 pb-16">
         {authError && (
           <div className="mb-4 px-4 py-2.5 text-xs border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 flex items-center justify-between gap-4">
             <span>{authError}</span>
@@ -662,6 +702,15 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-3 ml-auto">
+            <span className="text-xs font-mono text-neutral-500 dark:text-neutral-400 tabular-nums whitespace-nowrap">
+              {visibleItems.length !== items.length
+                ? `${visibleItems.length} / ${items.length}`
+                : items.length}{' '}
+              {items.length === 1 ? 'plate' : 'plates'}
+            </span>
+
+            <span className="h-3.5 w-px bg-neutral-300 dark:bg-neutral-800 hidden sm:inline-block" />
+
             <div className="relative w-36 sm:w-48">
               <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
@@ -676,7 +725,9 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => setIsDark((prev) => !prev)}
+              onClick={() =>
+                setThemePreference(isDark ? 'light' : 'dark')
+              }
               aria-label={isDark ? 'Switch to Light gallery' : 'Switch to Darkroom'}
               title={isDark ? 'Light gallery' : 'Darkroom'}
               className="p-1.5 text-neutral-500 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer"
@@ -726,6 +777,7 @@ export default function App() {
         {/* Pure Visual Masonry Stream */}
         <MasonryStream
           items={visibleItems}
+          isLoading={isInitialHydrating}
           isSignedIn={Boolean(user)}
           onSelect={(item) => setSelectedId(item.id)}
           onToggleSave={handleToggleSave}
@@ -738,55 +790,68 @@ export default function App() {
           }
         />
 
-        {/* Optional Scraper Section Down Below */}
-        <section
-          ref={scraperRef}
-          id="scraper-section"
-          className="mt-14 pt-8 border-t border-neutral-200 dark:border-neutral-800"
-        >
-          <div className="flex items-center justify-between gap-4">
-            <button
-              type="button"
-              onClick={() => setIsScraperOpen((prev) => !prev)}
-              aria-expanded={isScraperOpen}
-              className="flex items-center gap-2 text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-neutral-100 transition-colors cursor-pointer"
-            >
-              {isScraperOpen ? (
-                <ChevronUp className="w-4 h-4" />
-              ) : (
-                <ChevronDown className="w-4 h-4" />
-              )}
-              <span>
-                {isScraperOpen
-                  ? 'Hide Optional Visual Scraper'
-                  : 'Optional: Scrape & Import Visuals'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsTvOpen(true)}
-              className="text-xs text-neutral-500 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-neutral-100 cursor-pointer"
-            >
-              Launch TV Mode
-            </button>
-          </div>
-
-          {isScraperOpen && (
-            <div className="mt-8">
-              <ScraperPanel
-                existingItems={items}
-                isSignedIn={Boolean(user)}
-                onAddItems={handleAddItems}
-                onInspectItem={(item) => {
-                  handleAddItems([item]);
-                  setSelectedId(item.id);
-                }}
-              />
+        {/* On-demand Scraper Drawer (hidden by default from bottom of stream) */}
+        {isScraperOpen && (
+          <section
+            ref={scraperRef}
+            id="scraper-section"
+            className="mt-14 pt-8 border-t border-neutral-200 dark:border-neutral-800"
+          >
+            <div className="flex items-center justify-between gap-4 mb-6">
+              <h2 className="font-display text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                Import & Visual Discovery
+              </h2>
+              <button
+                type="button"
+                onClick={() => setIsScraperOpen(false)}
+                className="flex items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-neutral-100 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span>Close</span>
+              </button>
             </div>
-          )}
-        </section>
+
+            <ScraperPanel
+              existingItems={items}
+              isSignedIn={Boolean(user)}
+              onAddItems={handleAddItems}
+              onInspectItem={(item) => {
+                handleAddItems([item]);
+                setSelectedId(item.id);
+              }}
+            />
+          </section>
+        )}
       </main>
+
+      {/* Bottom WebGL Artistic Pen-Scribble Graphic */}
+      <footer className="mt-8">
+        <button
+          type="button"
+          onClick={() => setIsScribbleOpen(true)}
+          aria-label="Open Scribble Studio"
+          title="Click to open Scribble Studio"
+          className="block w-full text-left cursor-pointer group focus-visible:outline-2 focus-visible:outline-rose-600"
+        >
+          <PenScribbleWebGL isDark={isDark} />
+        </button>
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-neutral-500 dark:text-neutral-500">
+          <button
+            type="button"
+            onClick={() => setIsScribbleOpen(true)}
+            className="hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors cursor-pointer"
+          >
+            ஒற்றைக்கல் · Ottraikal — Open Scribble Studio
+          </button>
+          <span>{items.length} curated plates</span>
+        </div>
+      </footer>
+
+      <ScribbleStudio
+        isOpen={isScribbleOpen}
+        isDark={isDark}
+        onClose={() => setIsScribbleOpen(false)}
+      />
 
       <LightboxModal
         item={selectedItem}

@@ -7,6 +7,7 @@ interface HeaderProps {
   user: User | null;
   authReady: boolean;
   onNavigate: (view: AppView) => void;
+  onOpenScribble: () => void;
   onOpenTv: () => void;
   onOpenScraper: () => void;
   onSignIn: () => void;
@@ -18,20 +19,22 @@ export function Header({
   user,
   authReady,
   onNavigate,
+  onOpenScribble,
   onOpenTv,
   onOpenScraper,
   onSignIn,
   onSignOut,
 }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-40 border-b border-neutral-200/80 dark:border-neutral-800/80 bg-neutral-50/90 dark:bg-[#08080A]/90 backdrop-blur-md">
+    <header className="fixed top-0 inset-x-0 z-40 border-b border-neutral-200/80 dark:border-neutral-800/80 bg-neutral-50/90 dark:bg-[#08080A]/90 backdrop-blur-md">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-8">
-        {/* Zone 1: Single text element wordmark */}
+        {/* Zone 1: Floating top-left wordmark — opens Scribble Studio */}
         <button
           type="button"
-          onClick={() => onNavigate('stream')}
-          className="flex items-baseline gap-2 font-display tracking-tight text-neutral-950 dark:text-neutral-50 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose-600"
-          aria-label="ஒற்றைக்கல் Ottraikal home"
+          onClick={onOpenScribble}
+          title="Open Scribble Studio"
+          className="flex items-baseline gap-2 font-display tracking-tight text-neutral-950 dark:text-neutral-50 hover:text-rose-600 dark:hover:text-rose-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose-600"
+          aria-label="ஒற்றைக்கல் Ottraikal — open Scribble Studio"
         >
           <span className="text-base sm:text-lg font-bold">ஒற்றைக்கல்</span>
           <span className="text-xs sm:text-sm font-medium text-neutral-500 dark:text-neutral-400">

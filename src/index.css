@@ -30,3 +30,113 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+.cinema-grade {
+  filter: contrast(1.13) saturate(0.82) sepia(0.09) brightness(0.97);
+}
+
+@keyframes cinema-gate-drift {
+  0% {
+    transform: scale(1.03) translate3d(0%, 0%, 0);
+  }
+  33% {
+    transform: scale(1.055) translate3d(-0.35%, 0.25%, 0);
+  }
+  66% {
+    transform: scale(1.045) translate3d(0.3%, -0.25%, 0);
+  }
+  100% {
+    transform: scale(1.03) translate3d(0%, 0%, 0);
+  }
+}
+
+@keyframes cinema-flicker {
+  0%, 100% {
+    opacity: 0.22;
+  }
+  18% {
+    opacity: 0.36;
+  }
+  37% {
+    opacity: 0.16;
+  }
+  58% {
+    opacity: 0.42;
+  }
+  79% {
+    opacity: 0.20;
+  }
+}
+
+@keyframes cinema-grain-shift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-3%, 2%, 0);
+  }
+  40% {
+    transform: translate3d(2%, -3%, 0);
+  }
+  60% {
+    transform: translate3d(-2%, -2%, 0);
+  }
+  80% {
+    transform: translate3d(3%, 3%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cinema-scratch {
+  0% {
+    left: 14%;
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.22;
+  }
+  18% {
+    left: 14.6%;
+    opacity: 0.08;
+  }
+  25% {
+    opacity: 0;
+  }
+  60% {
+    left: 72%;
+    opacity: 0;
+  }
+  66% {
+    opacity: 0.26;
+  }
+  76% {
+    left: 71.4%;
+    opacity: 0.1;
+  }
+  82%, 100% {
+    opacity: 0;
+  }
+}
+
+.cinema-gate-drift {
+  animation: cinema-gate-drift 11s ease-in-out infinite;
+  will-change: transform;
+}
+
+.cinema-flicker {
+  animation: cinema-flicker 0.42s steps(2, end) infinite;
+}
+
+.cinema-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  mix-blend-mode: overlay;
+  animation: cinema-grain-shift 0.48s steps(5, end) infinite;
+}
+
+.cinema-scratch {
+  animation: cinema-scratch 7.5s linear infinite;
+}
+

@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import type { ArchiveItem } from '../types/archive';
+import { CinemaFilterOverlay } from './CinemaFilterOverlay';
 import { ProceduralVisual } from './ProceduralVisual';
 
 interface LightboxModalProps {
@@ -93,11 +94,49 @@ export function LightboxModal({
         </button>
 
         {/* Left: High-res artwork stage */}
-        <div className="lg:col-span-8 bg-neutral-100 dark:bg-[#050507] relative flex items-center justify-center min-h-[320px] max-h-[58vh] lg:max-h-[90vh] p-4 sm:p-8">
-          <div className="w-full h-full flex items-center justify-center">
+        <div
+          className={`lg:col-span-8 bg-neutral-100 dark:bg-[#050507] relative flex items-center justify-center min-h-[320px] max-h-[58vh] lg:max-h-[90vh] overflow-hidden ${
+            item.kind === 'motion' ? 'p-0' : 'p-4 sm:p-8'
+          }`}
+        >
+          {/* Blurred ambient clone fill for motion items */}
+          {item.kind === 'motion' &&
+            (item.proceduralPreset ? (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 w-full h-full scale-125 blur-3xl brightness-[0.42] saturate-125"
+              >
+                <ProceduralVisual preset={item.proceduralPreset} />
+              </div>
+            ) : item.imageUrl &&
+              /\.(mp4|webm|m4v)(\?|$)/i.test(item.imageUrl) ? (
+              <video
+                src={item.imageUrl}
+                autoPlay
+                loop
+                muted
+                playsInline
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 w-full h-full object-cover scale-125 blur-3xl brightness-[0.42] saturate-125"
+              />
+            ) : item.imageUrl ? (
+              <img
+                src={item.imageUrl}
+                alt=""
+                aria-hidden="true"
+                referrerPolicy="no-referrer"
+                className="pointer-events-none absolute inset-0 w-full h-full object-cover scale-125 blur-3xl brightness-[0.42] saturate-125"
+              />
+            ) : null)}
+
+          <div className="relative z-[1] w-full h-full flex items-center justify-center overflow-hidden">
             {item.proceduralPreset ? (
               <div
-                className="w-full max-h-[52vh] lg:max-h-[78vh] overflow-hidden border border-neutral-800"
+                className={`overflow-hidden ${
+                  item.kind === 'motion'
+                    ? 'max-w-full max-h-[56vh] lg:max-h-[86vh] cinema-grade cinema-gate-drift'
+                    : 'w-full max-h-[52vh] lg:max-h-[78vh] border border-neutral-800'
+                }`}
                 style={{ aspectRatio: item.aspectRatio }}
               >
                 <ProceduralVisual preset={item.proceduralPreset} />
@@ -110,7 +149,11 @@ export function LightboxModal({
                 muted
                 playsInline
                 onError={onClose}
-                className="max-w-full max-h-[52vh] lg:max-h-[78vh] object-contain"
+                className={
+                  item.kind === 'motion'
+                    ? 'w-full h-full max-h-[58vh] lg:max-h-[90vh] object-contain cinema-grade cinema-gate-drift'
+                    : 'max-w-full max-h-[52vh] lg:max-h-[78vh] object-contain'
+                }
               />
             ) : item.imageUrl ? (
               <img
@@ -118,9 +161,17 @@ export function LightboxModal({
                 alt={item.title}
                 referrerPolicy="no-referrer"
                 onError={onClose}
-                className="max-w-full max-h-[52vh] lg:max-h-[78vh] object-contain"
+                className={
+                  item.kind === 'motion'
+                    ? 'w-full h-full max-h-[58vh] lg:max-h-[90vh] object-contain cinema-grade cinema-gate-drift'
+                    : 'max-w-full max-h-[52vh] lg:max-h-[78vh] object-contain'
+                }
               />
             ) : null}
+
+            {item.kind === 'motion' && (
+              <CinemaFilterOverlay variant="player" />
+            )}
           </div>
 
           {/* Prev / Next arrows */}
