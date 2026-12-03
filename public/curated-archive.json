@@ -1,130 +1,19 @@
 [
   {
-    "id": "auto-openverse-1796294580255-0",
+    "id": "auto-flickr-1796294882034-0",
     "indexNumber": 17,
-    "title": "Architectural drawing for 'House of the Future'",
-    "creator": "Smithson, Alison",
-    "kind": "figure",
-    "source": "openverse",
-    "sourceLabel": "V&A Museum",
-    "sourceUrl": "https://collections.vam.ac.uk/item/O155879",
-    "creditUrl": "https://collections.vam.ac.uk/item/O155879",
-    "imageUrl": "https://framemark.vam.ac.uk/collections/2006AM9841/full/!900,900/0/default.jpg",
-    "contentHash": "c8733830ff3107f2",
-    "aspectRatio": "3/4",
-    "width": 713,
-    "height": 900,
-    "palette": [
-      "#09090B",
-      "#27272A",
-      "#71717A",
-      "#D4D4D8",
-      "#FAFAFA"
-    ],
-    "metrics": {
-      "score": 84,
-      "contrast": 90,
-      "complexity": 72,
-      "chroma": 83,
-      "symmetry": 77,
-      "method": "heuristic"
-    },
-    "tags": [
-      "Architectural drawing",
-      "brutalist architecture"
-    ],
-    "curatedAt": "2026-12-03T10:43:00.255Z",
-    "saved": false
-  },
-  {
-    "id": "auto-met-1796294581526-1",
-    "indexNumber": 18,
-    "title": "A Female Martyr Saint",
-    "creator": "Carlo Francesco Nuvolone",
+    "title": "brain explosion (self termination)",
+    "creator": "narghee-la",
     "kind": "still",
-    "source": "met",
-    "sourceLabel": "The Met",
-    "sourceUrl": "https://www.metmuseum.org/art/collection/search/441230",
-    "creditUrl": "https://www.metmuseum.org/art/collection/search/441230",
-    "imageUrl": "https://images.metmuseum.org/CRDImages/ep/web-large/DP244874.jpg",
-    "contentHash": "d07aaeb4ef1aa50f",
-    "aspectRatio": "3/4",
-    "width": 506,
-    "height": 624,
-    "palette": [
-      "#09090B",
-      "#27272A",
-      "#71717A",
-      "#D4D4D8",
-      "#FAFAFA"
-    ],
-    "metrics": {
-      "score": 79,
-      "contrast": 79,
-      "complexity": 72,
-      "chroma": 82,
-      "symmetry": 86,
-      "method": "heuristic"
-    },
-    "tags": [
-      "Painting",
-      "high contrast shadow"
-    ],
-    "curatedAt": "2026-12-03T10:43:01.526Z",
-    "saved": false
-  },
-  {
-    "id": "auto-openverse-1796294582133-2",
-    "indexNumber": 19,
-    "title": "The Crouched Ones",
-    "creator": "Bravo",
-    "kind": "still",
-    "source": "openverse",
-    "sourceLabel": "V&A Museum",
-    "sourceUrl": "https://collections.vam.ac.uk/item/O93843",
-    "creditUrl": "https://collections.vam.ac.uk/item/O93843",
-    "imageUrl": "https://framemark.vam.ac.uk/collections/2006AG1710/full/!900,900/0/default.jpg",
-    "contentHash": "e94ddbc30ad66a7f",
+    "source": "flickr",
+    "sourceLabel": "Flickr",
+    "sourceUrl": "https://www.flickr.com/photos/32689011@N08/6328451607",
+    "creditUrl": "https://www.flickr.com/photos/32689011@N08",
+    "imageUrl": "https://live.staticflickr.com/6053/6328451607_6734508f68_b.jpg",
+    "contentHash": "5886bb6673aec1bc",
     "aspectRatio": "4/3",
-    "width": 900,
-    "height": 698,
-    "palette": [
-      "#09090B",
-      "#27272A",
-      "#71717A",
-      "#D4D4D8",
-      "#FAFAFA"
-    ],
-    "metrics": {
-      "score": 83,
-      "contrast": 73,
-      "complexity": 87,
-      "chroma": 93,
-      "symmetry": 84,
-      "method": "heuristic"
-    },
-    "tags": [
-      "Photograph",
-      "high contrast shadow"
-    ],
-    "curatedAt": "2026-12-03T10:43:02.133Z",
-    "saved": false
-  },
-  {
-    "id": "auto-openverse-1796294582360-3",
-    "indexNumber": 20,
-    "title": "Portrait of a Boy in a Top Hat",
-    "creator": "Opie, John (RA)",
-    "kind": "still",
-    "source": "openverse",
-    "sourceLabel": "V&A Museum",
-    "sourceUrl": "https://collections.vam.ac.uk/item/O131881",
-    "creditUrl": "https://collections.vam.ac.uk/item/O131881",
-    "imageUrl": "https://framemark.vam.ac.uk/collections/2006AM2424/full/!900,900/0/default.jpg",
-    "contentHash": "740d62e6eb98d669",
-    "aspectRatio": "3/4",
-    "width": 646,
-    "height": 900,
+    "width": 1024,
+    "height": 766,
     "palette": [
       "#09090B",
       "#27272A",
@@ -134,33 +23,70 @@
     ],
     "metrics": {
       "score": 84,
-      "contrast": 88,
-      "complexity": 82,
-      "chroma": 77,
-      "symmetry": 88,
+      "contrast": 82,
+      "complexity": 83,
+      "chroma": 91,
+      "symmetry": 82,
       "method": "heuristic"
     },
     "tags": [
-      "Oil painting",
-      "chiaroscuro portrait"
+      "surreal collage",
+      "visual"
     ],
-    "curatedAt": "2026-12-03T10:43:02.360Z",
+    "curatedAt": "2026-12-03T10:48:02.035Z",
     "saved": false
   },
   {
-    "id": "auto-cleveland-1796294582654-4",
-    "indexNumber": 21,
-    "title": "The Blindness of Tobit: The Large Plate",
+    "id": "auto-openverse-1796294884024-1",
+    "indexNumber": 18,
+    "title": "Artist Rampant",
+    "creator": "Eileen Agar",
+    "kind": "still",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O1069129",
+    "creditUrl": "https://collections.vam.ac.uk/item/O1069129",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2025PE2628/full/!900,900/0/default.jpg",
+    "contentHash": "09888c1c1b224f36",
+    "aspectRatio": "1/1",
+    "width": 900,
+    "height": 819,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 77,
+      "contrast": 79,
+      "complexity": 76,
+      "chroma": 79,
+      "symmetry": 73,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Collage",
+      "surreal collage"
+    ],
+    "curatedAt": "2026-12-03T10:48:04.024Z",
+    "saved": false
+  },
+  {
+    "id": "auto-cleveland-1796294886332-2",
+    "indexNumber": 19,
+    "title": "The Presentation in the Temple",
     "creator": "Rembrandt van Rijn",
     "kind": "figure",
     "source": "cleveland",
     "sourceLabel": "Cleveland Museum",
-    "sourceUrl": "https://clevelandart.org/art/2002.10",
-    "creditUrl": "https://clevelandart.org/art/2002.10",
-    "imageUrl": "https://openaccess-cdn.clevelandart.org/2002.10/2002.10_web.jpg",
-    "contentHash": "2138498acf98767d",
+    "sourceUrl": "https://clevelandart.org/art/1999.3",
+    "creditUrl": "https://clevelandart.org/art/1999.3",
+    "imageUrl": "https://openaccess-cdn.clevelandart.org/1999.3/1999.3_web.jpg",
+    "contentHash": "559855101bc7f517",
     "aspectRatio": "3/4",
-    "width": 726,
+    "width": 695,
     "height": 893,
     "palette": [
       "#09090B",
@@ -170,35 +96,35 @@
       "#FAFAFA"
     ],
     "metrics": {
-      "score": 83,
-      "contrast": 73,
-      "complexity": 82,
-      "chroma": 81,
-      "symmetry": 93,
+      "score": 86,
+      "contrast": 79,
+      "complexity": 88,
+      "chroma": 82,
+      "symmetry": 86,
       "method": "heuristic"
     },
     "tags": [
       "Print",
       "high contrast shadow"
     ],
-    "curatedAt": "2026-12-03T10:43:02.654Z",
+    "curatedAt": "2026-12-03T10:48:06.332Z",
     "saved": false
   },
   {
-    "id": "auto-flickr-1796294583125-5",
-    "indexNumber": 22,
-    "title": "Sarah",
-    "creator": "avhell",
+    "id": "auto-met-1796294888000-3",
+    "indexNumber": 20,
+    "title": "High Point: Shandaken Mountains",
+    "creator": "Asher Brown Durand",
     "kind": "still",
-    "source": "flickr",
-    "sourceLabel": "Flickr",
-    "sourceUrl": "https://www.flickr.com/photos/39707801@N00/14245064572",
-    "creditUrl": "https://www.flickr.com/photos/39707801@N00",
-    "imageUrl": "https://live.staticflickr.com/2914/14245064572_8b104220df_b.jpg",
-    "contentHash": "aa264f821c5a666b",
+    "source": "met",
+    "sourceLabel": "The Met",
+    "sourceUrl": "https://www.metmuseum.org/art/collection/search/10788",
+    "creditUrl": "https://www.metmuseum.org/art/collection/search/10788",
+    "imageUrl": "https://images.metmuseum.org/CRDImages/ad/web-large/ap77.3.1.jpg",
+    "contentHash": "a5be4cc9cba2dc11",
     "aspectRatio": "4/3",
-    "width": 1024,
-    "height": 706,
+    "width": 599,
+    "height": 405,
     "palette": [
       "#09090B",
       "#27272A",
@@ -207,35 +133,72 @@
       "#FAFAFA"
     ],
     "metrics": {
-      "score": 84,
-      "contrast": 83,
-      "complexity": 77,
-      "chroma": 91,
+      "score": 85,
+      "contrast": 93,
+      "complexity": 85,
+      "chroma": 73,
+      "symmetry": 82,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Painting",
+      "high contrast shadow"
+    ],
+    "curatedAt": "2026-12-03T10:48:08.000Z",
+    "saved": false
+  },
+  {
+    "id": "auto-flickr-1796294888369-4",
+    "indexNumber": 21,
+    "title": "light cage pt.2",
+    "creator": "/ urban.fishing /",
+    "kind": "still",
+    "source": "flickr",
+    "sourceLabel": "Flickr",
+    "sourceUrl": "https://www.flickr.com/photos/69721540@N05/26396277374",
+    "creditUrl": "https://www.flickr.com/photos/69721540@N05",
+    "imageUrl": "https://live.staticflickr.com/7509/26396277374_6d46ac6149_b.jpg",
+    "contentHash": "fa4b9bec0ef8a2c5",
+    "aspectRatio": "4/3",
+    "width": 1024,
+    "height": 688,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 88,
+      "contrast": 84,
+      "complexity": 90,
+      "chroma": 86,
       "symmetry": 93,
       "method": "heuristic"
     },
     "tags": [
-      "chiaroscuro portrait",
+      "high contrast shadow",
       "visual"
     ],
-    "curatedAt": "2026-12-03T10:43:03.125Z",
+    "curatedAt": "2026-12-03T10:48:08.369Z",
     "saved": false
   },
   {
-    "id": "auto-met-1796294583769-6",
-    "indexNumber": 23,
-    "title": "Diversarum Iconum...",
-    "creator": "Anton Maria Zanetti the Elder",
+    "id": "auto-flickr-1796294892417-5",
+    "indexNumber": 22,
+    "title": "street - Roma.it",
+    "creator": "alice 240",
     "kind": "still",
-    "source": "met",
-    "sourceLabel": "The Met",
-    "sourceUrl": "https://www.metmuseum.org/art/collection/search/335627",
-    "creditUrl": "https://www.metmuseum.org/art/collection/search/335627",
-    "imageUrl": "https://images.metmuseum.org/CRDImages/dp/web-large/MM6091.jpg",
-    "contentHash": "7fa5eeebd35667ea",
-    "aspectRatio": "3/4",
-    "width": 465,
-    "height": 625,
+    "source": "flickr",
+    "sourceLabel": "Flickr",
+    "sourceUrl": "https://www.flickr.com/photos/alice240/15824397211/",
+    "creditUrl": "https://www.flickr.com/photos/alice240/15824397211/",
+    "imageUrl": "https://live.staticflickr.com/8394/15824397211_6aac49701c_b.jpg",
+    "contentHash": "c28d5bcd0ce1161a",
+    "aspectRatio": "4/3",
+    "width": 1023,
+    "height": 680,
     "palette": [
       "#09090B",
       "#27272A",
@@ -244,32 +207,32 @@
       "#FAFAFA"
     ],
     "metrics": {
-      "score": 84,
-      "contrast": 85,
-      "complexity": 76,
-      "chroma": 91,
-      "symmetry": 88,
+      "score": 78,
+      "contrast": 77,
+      "complexity": 78,
+      "chroma": 81,
+      "symmetry": 79,
       "method": "heuristic"
     },
     "tags": [
-      "Album",
-      "chiaroscuro portrait"
+      "photography",
+      "surreal"
     ],
-    "curatedAt": "2026-12-03T10:43:03.769Z",
+    "curatedAt": "2026-12-03T10:48:12.417Z",
     "saved": false
   },
   {
-    "id": "auto-openverse-1796294584213-7",
-    "indexNumber": 24,
-    "title": "An unknown lady in a ruff",
-    "creator": "Verspronck, Johannes Cornelisz",
+    "id": "auto-openverse-1796294893914-6",
+    "indexNumber": 23,
+    "title": "Elephant Bird",
+    "creator": "Penrose, Roland",
     "kind": "still",
     "source": "openverse",
     "sourceLabel": "V&A Museum",
-    "sourceUrl": "https://collections.vam.ac.uk/item/O131811",
-    "creditUrl": "https://collections.vam.ac.uk/item/O131811",
-    "imageUrl": "https://framemark.vam.ac.uk/collections/2015HK2698/full/!900,900/0/default.jpg",
-    "contentHash": "3bf5c908c7e2e285",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O127197",
+    "creditUrl": "https://collections.vam.ac.uk/item/O127197",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2014HC9521/full/!900,900/0/default.jpg",
+    "contentHash": "d264267833ba7a81",
     "aspectRatio": "3/4",
     "width": 675,
     "height": 900,
@@ -281,18 +244,55 @@
       "#FAFAFA"
     ],
     "metrics": {
-      "score": 80,
-      "contrast": 73,
-      "complexity": 74,
-      "chroma": 93,
-      "symmetry": 91,
+      "score": 83,
+      "contrast": 80,
+      "complexity": 83,
+      "chroma": 89,
+      "symmetry": 84,
       "method": "heuristic"
     },
     "tags": [
-      "Oil painting",
-      "chiaroscuro portrait"
+      "Collage",
+      "surreal collage"
     ],
-    "curatedAt": "2026-12-03T10:43:04.213Z",
+    "curatedAt": "2026-12-03T10:48:13.914Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796294896789-7",
+    "indexNumber": 24,
+    "title": "Paris Fluctuat nec Mergitur",
+    "creator": "Fanelli, Sara",
+    "kind": "still",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O105945",
+    "creditUrl": "https://collections.vam.ac.uk/item/O105945",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2006AF6720/full/!900,900/0/default.jpg",
+    "contentHash": "5f09c3f98e6f9a62",
+    "aspectRatio": "1/1",
+    "width": 827,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 85,
+      "contrast": 93,
+      "complexity": 82,
+      "chroma": 76,
+      "symmetry": 83,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Collage",
+      "surreal collage"
+    ],
+    "curatedAt": "2026-12-03T10:48:16.789Z",
     "saved": false
   }
 ]

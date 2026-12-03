@@ -2,5 +2,7 @@
   "name": "Monolith — Autonomous Visual Archive",
   "description": "A zero-cost, Archillect-inspired visual discovery engine that scrapes open-access images, animated GIFs, and scientific figures, scores visual stimulation in-browser, and deploys statically to GitHub Pages.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

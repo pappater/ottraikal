@@ -205,56 +205,106 @@ export default function App() {
     return () => unsub();
   }, [authReady, user]);
 
-  // Hydrate growing curated-archive.json directly from GitHub Raw (live without rebuilds) with local fallback
+  // Hydrate growing curated-archive.json live from GitHub Contents API (60s edge) -> Raw -> local fallback
   useEffect(() => {
     let cancelled = false;
-    const candidateUrls: string[] = [];
+    let lastFetchAt = 0;
+
     const envRepo = import.meta.env.VITE_GITHUB_REPO as string | undefined;
     const envRef = (import.meta.env.VITE_GITHUB_REF as string | undefined) || 'main';
-    const cacheBucket = Math.floor(Date.now() / 60000);
 
-    if (envRepo && envRepo.includes('/')) {
-      candidateUrls.push(
-        `https://raw.githubusercontent.com/${envRepo}/${envRef}/public/curated-archive.json?t=${cacheBucket}`
-      );
-    } else if (
+    let repoSlug = envRepo && envRepo.includes('/') ? envRepo : '';
+    if (
+      !repoSlug &&
       typeof window !== 'undefined' &&
       window.location.hostname.endsWith('.github.io')
     ) {
       const owner = window.location.hostname.replace(/\.github\.io$/i, '');
       const repoSeg = window.location.pathname.split('/').filter(Boolean)[0];
       if (owner && repoSeg) {
-        candidateUrls.push(
-          `https://raw.githubusercontent.com/${owner}/${repoSeg}/main/public/curated-archive.json?t=${cacheBucket}`
-        );
+        repoSlug = `${owner}/${repoSeg}`;
       }
     }
-    candidateUrls.push('./curated-archive.json');
 
-    (async () => {
-      for (const url of candidateUrls) {
+    const fetchLatestArchive = async () => {
+      if (cancelled) return;
+      const now = Date.now();
+      if (now - lastFetchAt < 45000) return;
+      lastFetchAt = now;
+
+      const cacheBucket = Math.floor(now / 60000);
+      const candidates: Array<{ url: string; headers?: Record<string, string> }> = [];
+
+      if (repoSlug) {
+        candidates.push({
+          url: `https://api.github.com/repos/${repoSlug}/contents/public/curated-archive.json?ref=${encodeURIComponent(
+            envRef
+          )}`,
+          headers: { Accept: 'application/vnd.github.raw+json' },
+        });
+        candidates.push({
+          url: `https://raw.githubusercontent.com/${repoSlug}/${encodeURIComponent(
+            envRef
+          )}/public/curated-archive.json?t=${cacheBucket}`,
+        });
+      }
+      candidates.push({ url: `./curated-archive.json?t=${cacheBucket}` });
+
+      for (const candidate of candidates) {
         if (cancelled) return;
         try {
-          const res = await fetch(url);
+          const res = await fetch(candidate.url, {
+            cache: 'no-store',
+            headers: candidate.headers,
+          });
           if (!res.ok) continue;
           const remoteItems = (await res.json()) as ArchiveItem[] | null;
           if (cancelled || !Array.isArray(remoteItems) || remoteItems.length === 0) {
             continue;
           }
-          const sanitized = remoteItems
-            .filter((r) => !isDisallowedSourcePlate(r) && !isIrritatingOrSpamAsset(r))
-            .map((r) => ({ ...r, saved: false }));
+          const sanitized = remoteItems.filter(
+            (r) => !isDisallowedSourcePlate(r) && !isIrritatingOrSpamAsset(r)
+          );
           if (sanitized.length === 0) continue;
-          setItems((prev) => deduplicatePlates([...sanitized, ...prev]));
+
+          setItems((prev) => {
+            const savedIds = new Set(prev.filter((it) => it.saved).map((it) => it.id));
+            const savedKeys = new Set(
+              prev
+                .filter((it) => it.saved)
+                .map((it) => canonicalMediaKey(it.imageUrl))
+                .filter(Boolean)
+            );
+            const normalized = sanitized.map((r) => ({
+              ...r,
+              saved:
+                savedIds.has(r.id) || savedKeys.has(canonicalMediaKey(r.imageUrl)),
+            }));
+            return deduplicatePlates([...normalized, ...prev]);
+          });
           return;
         } catch {
           // Try next fallback URL
         }
       }
-    })();
+    };
+
+    void fetchLatestArchive();
+    const intervalId = window.setInterval(() => {
+      void fetchLatestArchive();
+    }, 300000);
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        void fetchLatestArchive();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
       cancelled = true;
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, []);
 
@@ -326,7 +376,12 @@ export default function App() {
       );
     });
 
-    return [...base].sort((a, b) => b.indexNumber - a.indexNumber);
+    return [...base].sort((a, b) => {
+      const timeA = Date.parse(a.curatedAt || '') || 0;
+      const timeB = Date.parse(b.curatedAt || '') || 0;
+      if (timeB !== timeA) return timeB - timeA;
+      return b.indexNumber - a.indexNumber;
+    });
   }, [items, activeView, user, mediaFilter, searchQuery]);
 
   const selectedItem = useMemo(
