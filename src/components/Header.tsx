@@ -30,9 +30,13 @@ export function Header({
         <button
           type="button"
           onClick={() => onNavigate('stream')}
-          className="font-display text-lg font-bold tracking-tight text-neutral-950 dark:text-neutral-50 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose-600"
+          className="flex items-baseline gap-2 font-display tracking-tight text-neutral-950 dark:text-neutral-50 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose-600"
+          aria-label="ஒற்றைக்கல் Ottraikal home"
         >
-          Monolith
+          <span className="text-base sm:text-lg font-bold">ஒற்றைக்கல்</span>
+          <span className="text-xs sm:text-sm font-medium text-neutral-500 dark:text-neutral-400">
+            Ottraikal
+          </span>
         </button>
 
         {/* Zone 2: 4 clean single-line text nav links */}

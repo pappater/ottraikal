@@ -669,7 +669,7 @@ async function syncPlatesToFirestore(itemsToSync) {
   if (!rawSa || itemsToSync.length === 0) {
     if (!rawSa) {
       console.log(
-        'Skipping direct Firestore REST sync (FIREBASE_SERVICE_ACCOUNT secret not set); URL pointers saved to public/curated-archive.json.'
+        'Zero-billing mode: URL pointers saved to public/curated-archive.json (synced to Firestore in-app via firebase-applet-config.json).'
       );
     }
     return;

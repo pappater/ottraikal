@@ -27,8 +27,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'npm'
+          node-version: '22'
 
       - name: Run zero-cost autonomous visual scraper on schedule
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
@@ -47,7 +46,12 @@ jobs:
           fi
 
       - name: Install dependencies
-        run: npm ci
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --legacy-peer-deps
+          else
+            npm install --legacy-peer-deps --no-audit --no-fund
+          fi
 
       - name: Build static site for GitHub Pages
         run: npm run build

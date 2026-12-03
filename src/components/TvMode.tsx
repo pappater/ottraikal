@@ -278,7 +278,7 @@ export function TvMode({
       {/* Top Overlay Bar */}
       <div className="px-6 py-4 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 text-xs font-mono text-neutral-400">
-          <span className="text-white font-semibold tracking-wide">Monolith TV</span>
+          <span className="text-white font-semibold tracking-wide">ஒற்றைக்கல் · Ottraikal TV</span>
           <span aria-hidden="true">·</span>
           <span>Motion Only</span>
           <span aria-hidden="true">·</span>

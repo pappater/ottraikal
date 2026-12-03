@@ -11,7 +11,7 @@ export const SEED_ARCHIVE_ITEMS: ArchiveItem[] = [
     id: 'seed-001',
     indexNumber: 1,
     title: 'Cantilevered Atrium & Solar Diagonal',
-    creator: 'Monolith Curatorial Plate',
+    creator: 'ஒற்றைக்கல் · Ottraikal',
     kind: 'still',
     source: 'curated',
     sourceLabel: 'Archival Plate',
