@@ -347,6 +347,21 @@ export function TvMode({
           >
             <ProceduralVisual preset={currentItem.proceduralPreset} />
           </div>
+        ) : currentItem.imageUrl && /\.(mp4|webm|m4v)(\?|$)/i.test(currentItem.imageUrl) ? (
+          <video
+            key={currentItem.id}
+            src={currentItem.imageUrl}
+            autoPlay
+            loop
+            muted
+            playsInline
+            onError={() => {
+              setFailedIds((prev) => new Set(prev).add(currentItem.id));
+              onDeadMediaDetected?.(currentItem.id);
+              advanceNext();
+            }}
+            className="max-w-full max-h-[74vh] object-contain"
+          />
         ) : (
           <img
             key={currentItem.id}

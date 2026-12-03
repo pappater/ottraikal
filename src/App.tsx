@@ -6,9 +6,7 @@ import {
   ChevronUp,
   Copy,
   Download,
-  Loader2,
   Moon,
-  RefreshCw,
   Search,
   Sun,
 } from 'lucide-react';
@@ -37,7 +35,6 @@ import {
 } from './lib/firestoreVault';
 import {
   canonicalMediaKey,
-  fetchLiveMotionBatch,
   isDisallowedSourcePlate,
   isIrritatingOrSpamAsset,
   normalizedTitleKey,
@@ -87,7 +84,6 @@ export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [firestoreError, setFirestoreError] = useState<Error | null>(null);
-  const [loadingMotion, setLoadingMotion] = useState(false);
   const [streamRevision, setStreamRevision] = useState(0);
   const [copiedSavedUrls, setCopiedSavedUrls] = useState(false);
 
@@ -400,29 +396,6 @@ export default function App() {
       void createStreamPlateInFirestore(user.uid, plate);
     }
   }, [authReady, user, items, streamRevision]);
-
-  const handleLoadMoreMotion = async () => {
-    if (loadingMotion) return;
-    setLoadingMotion(true);
-    try {
-      const nextIdx =
-        items.reduce((max, i) => Math.max(max, i.indexNumber), 0) + 1;
-      const freshMotion = await fetchLiveMotionBatch(items, nextIdx, 6);
-      if (freshMotion.length > 0) {
-        setItems((prev) => deduplicatePlates([...freshMotion, ...prev]));
-        if (user) {
-          for (const plate of freshMotion) {
-            if (canStoreUrlInStreamCatalog(plate)) {
-              syncedToStreamRef.current.add(plate.id);
-              void createStreamPlateInFirestore(user.uid, plate);
-            }
-          }
-        }
-      }
-    } finally {
-      setLoadingMotion(false);
-    }
-  };
 
   const visibleItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -764,25 +737,6 @@ export default function App() {
               : 'No plates match this filter.'
           }
         />
-
-        {/* Quiet stream footer action to load fresh non-repeating motion */}
-        {activeView === 'stream' && (
-          <div className="mt-10 flex justify-center">
-            <button
-              type="button"
-              onClick={handleLoadMoreMotion}
-              disabled={loadingMotion}
-              className="px-4 py-2 text-xs font-medium border border-neutral-300 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-neutral-950 dark:hover:border-neutral-200 transition-colors flex items-center gap-2 disabled:opacity-50 cursor-pointer"
-            >
-              {loadingMotion ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <RefreshCw className="w-3.5 h-3.5" />
-              )}
-              {loadingMotion ? 'Loading unique motion...' : 'Load fresh motion items'}
-            </button>
-          </div>
-        )}
 
         {/* Optional Scraper Section Down Below */}
         <section

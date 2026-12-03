@@ -398,11 +398,14 @@ export async function verifyUrlIsNotTakedown(
     if (res.status === 404 || res.status === 410) return false;
     if (res.url && TAKEN_DOWN_URL_PATTERN.test(res.url)) return false;
     const ct = (res.headers.get('content-type') || '').toLowerCase();
-    if (ct && !ct.startsWith('image/')) return false;
+    const isVideoUrl = /\.(mp4|webm|m4v)(\?|$)/i.test(url);
+    if (ct && !ct.startsWith('image/') && !(expectedKind === 'motion' && ct.startsWith('video/'))) {
+      return false;
+    }
     if (
-      (expectedKind === 'motion' || /\.gif(\?|$)/i.test(url)) &&
+      (expectedKind === 'motion' || /\.gif(\?|$)/i.test(url) || isVideoUrl) &&
       ct &&
-      !/gif|webp/.test(ct)
+      !/gif|webp|mp4|webm/.test(ct)
     ) {
       return false;
     }

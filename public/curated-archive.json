@@ -1,130 +1,19 @@
 [
   {
-    "id": "auto-flickr-1796294882034-0",
-    "indexNumber": 17,
-    "title": "brain explosion (self termination)",
-    "creator": "narghee-la",
-    "kind": "still",
-    "source": "flickr",
-    "sourceLabel": "Flickr",
-    "sourceUrl": "https://www.flickr.com/photos/32689011@N08/6328451607",
-    "creditUrl": "https://www.flickr.com/photos/32689011@N08",
-    "imageUrl": "https://live.staticflickr.com/6053/6328451607_6734508f68_b.jpg",
-    "contentHash": "5886bb6673aec1bc",
-    "aspectRatio": "4/3",
-    "width": 1024,
-    "height": 766,
-    "palette": [
-      "#09090B",
-      "#27272A",
-      "#71717A",
-      "#D4D4D8",
-      "#FAFAFA"
-    ],
-    "metrics": {
-      "score": 84,
-      "contrast": 82,
-      "complexity": 83,
-      "chroma": 91,
-      "symmetry": 82,
-      "method": "heuristic"
-    },
-    "tags": [
-      "surreal collage",
-      "visual"
-    ],
-    "curatedAt": "2026-12-03T10:48:02.035Z",
-    "saved": false
-  },
-  {
-    "id": "auto-openverse-1796294884024-1",
-    "indexNumber": 18,
-    "title": "Artist Rampant",
-    "creator": "Eileen Agar",
-    "kind": "still",
-    "source": "openverse",
-    "sourceLabel": "V&A Museum",
-    "sourceUrl": "https://collections.vam.ac.uk/item/O1069129",
-    "creditUrl": "https://collections.vam.ac.uk/item/O1069129",
-    "imageUrl": "https://framemark.vam.ac.uk/collections/2025PE2628/full/!900,900/0/default.jpg",
-    "contentHash": "09888c1c1b224f36",
-    "aspectRatio": "1/1",
-    "width": 900,
-    "height": 819,
-    "palette": [
-      "#09090B",
-      "#27272A",
-      "#71717A",
-      "#D4D4D8",
-      "#FAFAFA"
-    ],
-    "metrics": {
-      "score": 77,
-      "contrast": 79,
-      "complexity": 76,
-      "chroma": 79,
-      "symmetry": 73,
-      "method": "heuristic"
-    },
-    "tags": [
-      "Collage",
-      "surreal collage"
-    ],
-    "curatedAt": "2026-12-03T10:48:04.024Z",
-    "saved": false
-  },
-  {
-    "id": "auto-cleveland-1796294886332-2",
-    "indexNumber": 19,
-    "title": "The Presentation in the Temple",
-    "creator": "Rembrandt van Rijn",
-    "kind": "figure",
-    "source": "cleveland",
-    "sourceLabel": "Cleveland Museum",
-    "sourceUrl": "https://clevelandart.org/art/1999.3",
-    "creditUrl": "https://clevelandart.org/art/1999.3",
-    "imageUrl": "https://openaccess-cdn.clevelandart.org/1999.3/1999.3_web.jpg",
-    "contentHash": "559855101bc7f517",
+    "id": "auto-url-1796321814937-zqyd",
+    "indexNumber": 75,
+    "title": "flower meadow 0.2.1 animated # creativecoding # p5js # generativeart",
+    "creator": "Robin",
+    "kind": "motion",
+    "source": "url",
+    "sourceLabel": "Mastodon · creativecoding",
+    "sourceUrl": "https://mastodon.social/@iamrobin/117718618252793782",
+    "creditUrl": "https://mastodon.social/@iamrobin",
+    "imageUrl": "https://files.mastodon.social/media_attachments/files/117/718/617/630/568/991/original/493e57ab20b6625c.mp4",
+    "contentHash": "16b3d0776e482602",
     "aspectRatio": "3/4",
-    "width": 695,
-    "height": 893,
-    "palette": [
-      "#09090B",
-      "#27272A",
-      "#71717A",
-      "#D4D4D8",
-      "#FAFAFA"
-    ],
-    "metrics": {
-      "score": 86,
-      "contrast": 79,
-      "complexity": 88,
-      "chroma": 82,
-      "symmetry": 86,
-      "method": "heuristic"
-    },
-    "tags": [
-      "Print",
-      "high contrast shadow"
-    ],
-    "curatedAt": "2026-12-03T10:48:06.332Z",
-    "saved": false
-  },
-  {
-    "id": "auto-met-1796294888000-3",
-    "indexNumber": 20,
-    "title": "High Point: Shandaken Mountains",
-    "creator": "Asher Brown Durand",
-    "kind": "still",
-    "source": "met",
-    "sourceLabel": "The Met",
-    "sourceUrl": "https://www.metmuseum.org/art/collection/search/10788",
-    "creditUrl": "https://www.metmuseum.org/art/collection/search/10788",
-    "imageUrl": "https://images.metmuseum.org/CRDImages/ad/web-large/ap77.3.1.jpg",
-    "contentHash": "a5be4cc9cba2dc11",
-    "aspectRatio": "4/3",
-    "width": 599,
-    "height": 405,
+    "width": 1128,
+    "height": 1600,
     "palette": [
       "#09090B",
       "#27272A",
@@ -134,34 +23,186 @@
     ],
     "metrics": {
       "score": 85,
-      "contrast": 93,
-      "complexity": 85,
+      "contrast": 80,
+      "complexity": 78,
+      "chroma": 75,
+      "symmetry": 90,
+      "method": "heuristic"
+    },
+    "tags": [
+      "motion",
+      "creativecoding",
+      "kinetic",
+      "loop"
+    ],
+    "curatedAt": "2026-12-03T18:16:54.937Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321827872-2vjk",
+    "indexNumber": 81,
+    "title": "Image of photomontage illustration from 'Aveux non Avenus' [Disavowed Co",
+    "creator": "Cahun, Claude",
+    "kind": "still",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O1135353",
+    "creditUrl": "https://collections.vam.ac.uk/item/O1135353",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2024NW5072/full/!900,900/0/default.jpg",
+    "contentHash": "d560a6f9581cf5e7",
+    "aspectRatio": "3/4",
+    "width": 706,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 80,
+      "contrast": 78,
+      "complexity": 72,
+      "chroma": 92,
+      "symmetry": 85,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Photograph",
+      "surrealist mask"
+    ],
+    "curatedAt": "2026-12-03T18:17:07.872Z",
+    "saved": false
+  },
+  {
+    "id": "auto-met-1796321818563-pe8n",
+    "indexNumber": 79,
+    "title": "The prompter, from 'News of the day,' published in Le Charivari, Februar",
+    "creator": "Honoré Daumier",
+    "kind": "figure",
+    "source": "met",
+    "sourceLabel": "The Met",
+    "sourceUrl": "https://www.metmuseum.org/art/collection/search/757121",
+    "creditUrl": "https://www.metmuseum.org/art/collection/search/757121",
+    "imageUrl": "https://images.metmuseum.org/CRDImages/dp/web-large/DP877816.jpg",
+    "contentHash": "161eca0e30201e23",
+    "aspectRatio": "3/4",
+    "width": 511,
+    "height": 625,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 92,
+      "contrast": 88,
+      "complexity": 88,
+      "chroma": 93,
+      "symmetry": 86,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Print",
+      "editorial illustration"
+    ],
+    "curatedAt": "2026-12-03T18:16:58.564Z",
+    "saved": false
+  },
+  {
+    "id": "auto-url-1796321816240-4f7o",
+    "indexNumber": 76,
+    "title": "📼 Issue 4.3 has arrived! Guard your secrets and beware the hungry thick",
+    "creator": "✨ The Phosphene Catalogue",
+    "kind": "motion",
+    "source": "url",
+    "sourceLabel": "Mastodon · mastoart",
+    "sourceUrl": "https://namtao.com/@phosphenecatalogue/117723704158893810",
+    "creditUrl": "https://namtao.com/@phosphenecatalogue",
+    "imageUrl": "https://files.mastodon.social/cache/media_attachments/files/117/723/711/213/272/874/original/063397c4da5931a8.mp4",
+    "contentHash": "04b0a7bdb3819f0e",
+    "aspectRatio": "3/4",
+    "width": 1080,
+    "height": 1920,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 87,
+      "contrast": 87,
+      "complexity": 80,
       "chroma": 73,
+      "symmetry": 88,
+      "method": "heuristic"
+    },
+    "tags": [
+      "motion",
+      "mastoart",
+      "kinetic",
+      "loop"
+    ],
+    "curatedAt": "2026-12-03T18:16:56.240Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321842445-wne4",
+    "indexNumber": 82,
+    "title": "Photograph by Lee Miller, 'Women with fire-masks, Downshire Hill, London",
+    "creator": "Miller, Lee",
+    "kind": "still",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O1386660",
+    "creditUrl": "https://collections.vam.ac.uk/item/O1386660",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2010EL8320/full/!900,900/0/default.jpg",
+    "contentHash": "e248b297cf3c623d",
+    "aspectRatio": "1/1",
+    "width": 837,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 80,
+      "contrast": 75,
+      "complexity": 79,
+      "chroma": 88,
       "symmetry": 82,
       "method": "heuristic"
     },
     "tags": [
-      "Painting",
-      "high contrast shadow"
+      "Photograph",
+      "surrealist mask"
     ],
-    "curatedAt": "2026-12-03T10:48:08.000Z",
+    "curatedAt": "2026-12-03T18:17:22.445Z",
     "saved": false
   },
   {
-    "id": "auto-flickr-1796294888369-4",
-    "indexNumber": 21,
-    "title": "light cage pt.2",
-    "creator": "/ urban.fishing /",
-    "kind": "still",
-    "source": "flickr",
-    "sourceLabel": "Flickr",
-    "sourceUrl": "https://www.flickr.com/photos/69721540@N05/26396277374",
-    "creditUrl": "https://www.flickr.com/photos/69721540@N05",
-    "imageUrl": "https://live.staticflickr.com/7509/26396277374_6d46ac6149_b.jpg",
-    "contentHash": "fa4b9bec0ef8a2c5",
+    "id": "auto-met-1796321819270-rh2o",
+    "indexNumber": 80,
+    "title": "Two Flayed Men and Their Skeletons",
+    "creator": "Domenico del Barbiere",
+    "kind": "figure",
+    "source": "met",
+    "sourceLabel": "The Met",
+    "sourceUrl": "https://www.metmuseum.org/art/collection/search/358117",
+    "creditUrl": "https://www.metmuseum.org/art/collection/search/358117",
+    "imageUrl": "https://images.metmuseum.org/CRDImages/dp/web-large/DP257247.jpg",
+    "contentHash": "055eb1be2a4dd3ab",
     "aspectRatio": "4/3",
-    "width": 1024,
-    "height": 688,
+    "width": 599,
+    "height": 432,
     "palette": [
       "#09090B",
       "#27272A",
@@ -170,35 +211,113 @@
       "#FAFAFA"
     ],
     "metrics": {
-      "score": 88,
-      "contrast": 84,
-      "complexity": 90,
-      "chroma": 86,
+      "score": 89,
+      "contrast": 93,
+      "complexity": 75,
+      "chroma": 88,
+      "symmetry": 92,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Print",
+      "anatomical engraving"
+    ],
+    "curatedAt": "2026-12-03T18:16:59.270Z",
+    "saved": false
+  },
+  {
+    "id": "auto-url-1796321817024-zf80",
+    "indexNumber": 77,
+    "title": "🤔🤔🤔magnetic monopole particle sim🧲🎱 # creativecoding # physics # pa",
+    "creator": "꧁ᐊ𰻞ᵕ̣̣̣̣̣̣́́♛ᵕ̣̣̣̣̣̣́́𰻞ᐅ꧂",
+    "kind": "motion",
+    "source": "url",
+    "sourceLabel": "Mastodon · creativecoding",
+    "sourceUrl": "https://mastodon.gamedev.place/@idontlikenames/117718418189407736",
+    "creditUrl": "https://mastodon.gamedev.place/@idontlikenames",
+    "imageUrl": "https://files.mastodon.social/cache/media_attachments/files/117/718/418/289/215/353/original/a9bd3af98148179e.mp4",
+    "contentHash": "94d9261dddccd018",
+    "aspectRatio": "16/9",
+    "width": 960,
+    "height": 540,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 79,
+      "contrast": 73,
+      "complexity": 74,
+      "chroma": 77,
+      "symmetry": 75,
+      "method": "heuristic"
+    },
+    "tags": [
+      "motion",
+      "creativecoding",
+      "kinetic",
+      "loop"
+    ],
+    "curatedAt": "2026-12-03T18:16:57.024Z",
+    "saved": false
+  },
+  {
+    "id": "auto-url-1796321817818-1j6t",
+    "indexNumber": 78,
+    "title": "Montage d'une femme en train de danser, avec un message encourageant la ",
+    "creator": "Mingusienne",
+    "kind": "motion",
+    "source": "url",
+    "sourceLabel": "Mastodon · mastoart",
+    "sourceUrl": "https://eldritch.cafe/@TokyoSonata/117723517613769409",
+    "creditUrl": "https://eldritch.cafe/@TokyoSonata",
+    "imageUrl": "https://files.mastodon.social/cache/media_attachments/files/117/723/517/706/848/538/original/8e1a0867b53aa710.mp4",
+    "contentHash": "51cc13b3ce74dcc2",
+    "aspectRatio": "3/4",
+    "width": 720,
+    "height": 1280,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 92,
+      "contrast": 82,
+      "complexity": 91,
+      "chroma": 85,
       "symmetry": 93,
       "method": "heuristic"
     },
     "tags": [
-      "high contrast shadow",
-      "visual"
+      "motion",
+      "mastoart",
+      "kinetic",
+      "loop"
     ],
-    "curatedAt": "2026-12-03T10:48:08.369Z",
+    "curatedAt": "2026-12-03T18:16:57.818Z",
     "saved": false
   },
   {
-    "id": "auto-flickr-1796294892417-5",
-    "indexNumber": 22,
-    "title": "street - Roma.it",
-    "creator": "alice 240",
+    "id": "auto-openverse-1796321721409-0",
+    "indexNumber": 50,
+    "title": "Head of a woman from the Dream of Queen Katherine",
+    "creator": "Fuseli, Henry",
     "kind": "still",
-    "source": "flickr",
-    "sourceLabel": "Flickr",
-    "sourceUrl": "https://www.flickr.com/photos/alice240/15824397211/",
-    "creditUrl": "https://www.flickr.com/photos/alice240/15824397211/",
-    "imageUrl": "https://live.staticflickr.com/8394/15824397211_6aac49701c_b.jpg",
-    "contentHash": "c28d5bcd0ce1161a",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O126776",
+    "creditUrl": "https://collections.vam.ac.uk/item/O126776",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2007BP1113/full/!900,900/0/default.jpg",
+    "contentHash": "17061936a44f9246",
     "aspectRatio": "4/3",
-    "width": 1023,
-    "height": 680,
+    "width": 900,
+    "height": 701,
     "palette": [
       "#09090B",
       "#27272A",
@@ -207,32 +326,32 @@
       "#FAFAFA"
     ],
     "metrics": {
-      "score": 78,
-      "contrast": 77,
-      "complexity": 78,
-      "chroma": 81,
-      "symmetry": 79,
+      "score": 87,
+      "contrast": 92,
+      "complexity": 91,
+      "chroma": 73,
+      "symmetry": 86,
       "method": "heuristic"
     },
     "tags": [
-      "photography",
-      "surreal"
+      "Oil painting",
+      "occult engraving"
     ],
-    "curatedAt": "2026-12-03T10:48:12.417Z",
+    "curatedAt": "2026-12-03T18:15:21.409Z",
     "saved": false
   },
   {
-    "id": "auto-openverse-1796294893914-6",
-    "indexNumber": 23,
-    "title": "Elephant Bird",
-    "creator": "Penrose, Roland",
+    "id": "auto-openverse-1796321721730-1",
+    "indexNumber": 51,
+    "title": "The Poet Observing Nerea with Her New Lover in Her Grotto",
+    "creator": "Fuseli, Henry",
     "kind": "still",
     "source": "openverse",
     "sourceLabel": "V&A Museum",
-    "sourceUrl": "https://collections.vam.ac.uk/item/O127197",
-    "creditUrl": "https://collections.vam.ac.uk/item/O127197",
-    "imageUrl": "https://framemark.vam.ac.uk/collections/2014HC9521/full/!900,900/0/default.jpg",
-    "contentHash": "d264267833ba7a81",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O124333",
+    "creditUrl": "https://collections.vam.ac.uk/item/O124333",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2012FV9034/full/!900,900/0/default.jpg",
+    "contentHash": "f5bb9e82b65768b4",
     "aspectRatio": "3/4",
     "width": 675,
     "height": 900,
@@ -245,33 +364,1030 @@
     ],
     "metrics": {
       "score": 83,
-      "contrast": 80,
-      "complexity": 83,
+      "contrast": 77,
+      "complexity": 86,
+      "chroma": 93,
+      "symmetry": 80,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Oil painting",
+      "occult engraving"
+    ],
+    "curatedAt": "2026-12-03T18:15:21.730Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321721883-2",
+    "indexNumber": 52,
+    "title": "Arcus 1",
+    "creator": "Libensky, Stanislav",
+    "kind": "still",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O5059",
+    "creditUrl": "https://collections.vam.ac.uk/item/O5059",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2006AT3716/full/!900,900/0/default.jpg",
+    "contentHash": "7a9ca4c72ce56a5c",
+    "aspectRatio": "1/1",
+    "width": 824,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 83,
+      "contrast": 84,
+      "complexity": 79,
       "chroma": 89,
       "symmetry": 84,
       "method": "heuristic"
     },
     "tags": [
-      "Collage",
-      "surreal collage"
+      "Sculpture",
+      "optical geometry"
     ],
-    "curatedAt": "2026-12-03T10:48:13.914Z",
+    "curatedAt": "2026-12-03T18:15:21.883Z",
     "saved": false
   },
   {
-    "id": "auto-openverse-1796294896789-7",
-    "indexNumber": 24,
-    "title": "Paris Fluctuat nec Mergitur",
-    "creator": "Fanelli, Sara",
+    "id": "auto-met-1796321722037-3",
+    "indexNumber": 53,
+    "title": "Hudibras Beats Sidrophel and His Man Wacum (Plate 8: Illustrations to Sa",
+    "creator": "William Hogarth",
+    "kind": "figure",
+    "source": "met",
+    "sourceLabel": "The Met",
+    "sourceUrl": "https://www.metmuseum.org/art/collection/search/415392",
+    "creditUrl": "https://www.metmuseum.org/art/collection/search/415392",
+    "imageUrl": "https://images.metmuseum.org/CRDImages/dp/web-large/DP825450.jpg",
+    "contentHash": "410408c68812f824",
+    "aspectRatio": "4/3",
+    "width": 600,
+    "height": 496,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 85,
+      "contrast": 83,
+      "complexity": 87,
+      "chroma": 78,
+      "symmetry": 77,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Print",
+      "occult engraving"
+    ],
+    "curatedAt": "2026-12-03T18:15:22.037Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321722325-5",
+    "indexNumber": 55,
+    "title": "Belfoi de Boulogne-sur-mer",
+    "creator": "Jones, Calvert Richard (Rev.)",
     "kind": "still",
     "source": "openverse",
     "sourceLabel": "V&A Museum",
-    "sourceUrl": "https://collections.vam.ac.uk/item/O105945",
-    "creditUrl": "https://collections.vam.ac.uk/item/O105945",
-    "imageUrl": "https://framemark.vam.ac.uk/collections/2006AF6720/full/!900,900/0/default.jpg",
-    "contentHash": "5f09c3f98e6f9a62",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O143932",
+    "creditUrl": "https://collections.vam.ac.uk/item/O143932",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2010EJ6095/full/!900,900/0/default.jpg",
+    "contentHash": "4bdc5972c8bc24f4",
+    "aspectRatio": "4/3",
+    "width": 900,
+    "height": 675,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 78,
+      "contrast": 74,
+      "complexity": 81,
+      "chroma": 86,
+      "symmetry": 72,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Photograph",
+      "high contrast shadow"
+    ],
+    "curatedAt": "2026-12-03T18:15:22.325Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321722849-6",
+    "indexNumber": 56,
+    "title": "Gorgon Flower",
+    "creator": "Esslemont, David",
+    "kind": "figure",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O1278508",
+    "creditUrl": "https://collections.vam.ac.uk/item/O1278508",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2025PG2259/full/!900,900/0/default.jpg",
+    "contentHash": "c5fa8c0e273ec5e7",
+    "aspectRatio": "3/4",
+    "width": 706,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 88,
+      "contrast": 80,
+      "complexity": 92,
+      "chroma": 89,
+      "symmetry": 75,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Print",
+      "optical geometry"
+    ],
+    "curatedAt": "2026-12-03T18:15:22.849Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321723101-7",
+    "indexNumber": 57,
+    "title": "Wet Street",
+    "creator": "Deschin, Jacob",
+    "kind": "still",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O1470333",
+    "creditUrl": "https://collections.vam.ac.uk/item/O1470333",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2025PJ4070/full/!900,900/0/default.jpg",
+    "contentHash": "22e41367f9f8ab41",
+    "aspectRatio": "3/4",
+    "width": 732,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 82,
+      "contrast": 86,
+      "complexity": 80,
+      "chroma": 75,
+      "symmetry": 85,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Photograph",
+      "high contrast shadow"
+    ],
+    "curatedAt": "2026-12-03T18:15:23.101Z",
+    "saved": false
+  },
+  {
+    "id": "auto-cleveland-1796321723262-8",
+    "indexNumber": 58,
+    "title": "Mullein in Bloom",
+    "creator": "Eugène Atget",
+    "kind": "still",
+    "source": "cleveland",
+    "sourceLabel": "Cleveland Museum",
+    "sourceUrl": "https://clevelandart.org/art/2007.26",
+    "creditUrl": "https://clevelandart.org/art/2007.26",
+    "imageUrl": "https://openaccess-cdn.clevelandart.org/2007.26/2007.26_web.jpg",
+    "contentHash": "1e2a580bdfd7dd0d",
+    "aspectRatio": "3/4",
+    "width": 728,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 86,
+      "contrast": 91,
+      "complexity": 85,
+      "chroma": 73,
+      "symmetry": 93,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Photograph",
+      "avant garde photography"
+    ],
+    "curatedAt": "2026-12-03T18:15:23.262Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321723539-9",
+    "indexNumber": 59,
+    "title": "Portion of a Picture Representing the Dream of Queen Katherine (Shakespe",
+    "creator": "Fuseli, Henry",
+    "kind": "still",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O133897",
+    "creditUrl": "https://collections.vam.ac.uk/item/O133897",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2007BN3302/full/!900,900/0/default.jpg",
+    "contentHash": "eb30b05601d95660",
+    "aspectRatio": "3/4",
+    "width": 745,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 83,
+      "contrast": 75,
+      "complexity": 91,
+      "chroma": 86,
+      "symmetry": 82,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Oil painting",
+      "occult engraving"
+    ],
+    "curatedAt": "2026-12-03T18:15:23.539Z",
+    "saved": false
+  },
+  {
+    "id": "auto-flickr-1796321723635-10",
+    "indexNumber": 60,
+    "title": "Anthony McCall: White Noise Installation, Two Room Surge (II), 1973,2008",
+    "creator": "See-ming Lee (SML)",
+    "kind": "still",
+    "source": "flickr",
+    "sourceLabel": "Flickr",
+    "sourceUrl": "https://www.flickr.com/photos/48973657@N00/4417812285",
+    "creditUrl": "https://www.flickr.com/photos/48973657@N00",
+    "imageUrl": "https://live.staticflickr.com/2763/4417812285_79d5bf9504_b.jpg",
+    "contentHash": "63fbf3f47acdb59a",
+    "aspectRatio": "4/3",
+    "width": 1024,
+    "height": 672,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 84,
+      "contrast": 84,
+      "complexity": 88,
+      "chroma": 78,
+      "symmetry": 84,
+      "method": "heuristic"
+    },
+    "tags": [
+      "avant garde photography",
+      "visual"
+    ],
+    "curatedAt": "2026-12-03T18:15:23.635Z",
+    "saved": false
+  },
+  {
+    "id": "auto-met-1796321723782-11",
+    "indexNumber": 61,
+    "title": "“High-Ranking Courtesan” (Oiran), from the series Five Shades of Ink in ",
+    "creator": "Kitagawa Utamaro",
+    "kind": "figure",
+    "source": "met",
+    "sourceLabel": "The Met",
+    "sourceUrl": "https://www.metmuseum.org/art/collection/search/55318",
+    "creditUrl": "https://www.metmuseum.org/art/collection/search/55318",
+    "imageUrl": "https://images.metmuseum.org/CRDImages/as/web-large/DP135600.jpg",
+    "contentHash": "c6caaa36f410ea99",
+    "aspectRatio": "3/4",
+    "width": 417,
+    "height": 625,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 78,
+      "contrast": 75,
+      "complexity": 73,
+      "chroma": 72,
+      "symmetry": 85,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Print",
+      "high contrast shadow"
+    ],
+    "curatedAt": "2026-12-03T18:15:23.782Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321724056-13",
+    "indexNumber": 63,
+    "title": "Landscape with fisherman and boat",
+    "creator": "Lamorinière, Jean Pierre François",
+    "kind": "still",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O128073",
+    "creditUrl": "https://collections.vam.ac.uk/item/O128073",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2007BP1213/full/!900,900/0/default.jpg",
+    "contentHash": "794a851b1c963311",
+    "aspectRatio": "4/3",
+    "width": 900,
+    "height": 616,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 85,
+      "contrast": 84,
+      "complexity": 80,
+      "chroma": 92,
+      "symmetry": 89,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Oil painting",
+      "occult engraving"
+    ],
+    "curatedAt": "2026-12-03T18:15:24.056Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321724254-14",
+    "indexNumber": 64,
+    "title": "The Dream of Queen Katherine (Shakespeare, Henry VIII, Act IV, Scene 2)",
+    "creator": "Fuseli, Henry",
+    "kind": "still",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O134509",
+    "creditUrl": "https://collections.vam.ac.uk/item/O134509",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2007BP1218/full/!900,900/0/default.jpg",
+    "contentHash": "958c72383a93b645",
+    "aspectRatio": "3/4",
+    "width": 683,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 80,
+      "contrast": 81,
+      "complexity": 76,
+      "chroma": 87,
+      "symmetry": 76,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Oil painting",
+      "occult engraving"
+    ],
+    "curatedAt": "2026-12-03T18:15:24.254Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321724545-16",
+    "indexNumber": 66,
+    "title": "Flowerscope #2",
+    "creator": "Esslemont, David",
+    "kind": "figure",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O1278506",
+    "creditUrl": "https://collections.vam.ac.uk/item/O1278506",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2025PG2256/full/!900,900/0/default.jpg",
+    "contentHash": "d0893e45515d2ac9",
+    "aspectRatio": "3/4",
+    "width": 711,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 82,
+      "contrast": 74,
+      "complexity": 79,
+      "chroma": 93,
+      "symmetry": 72,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Print",
+      "optical geometry"
+    ],
+    "curatedAt": "2026-12-03T18:15:24.545Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321724699-17",
+    "indexNumber": 67,
+    "title": "Street Crossing",
+    "creator": "ahern",
+    "kind": "still",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O1470336",
+    "creditUrl": "https://collections.vam.ac.uk/item/O1470336",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2026PV0949/full/!900,900/0/default.jpg",
+    "contentHash": "0cf27f0be39e7db4",
+    "aspectRatio": "3/4",
+    "width": 714,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 74,
+      "contrast": 72,
+      "complexity": 76,
+      "chroma": 72,
+      "symmetry": 77,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Photograph",
+      "high contrast shadow"
+    ],
+    "curatedAt": "2026-12-03T18:15:24.699Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321724890-18",
+    "indexNumber": 68,
+    "title": "Where Shadow Meets Form 2008-02",
+    "creator": "Ikura, Takashi",
+    "kind": "still",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O1177188",
+    "creditUrl": "https://collections.vam.ac.uk/item/O1177188",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2011FA2533/full/!900,900/0/default.jpg",
+    "contentHash": "5064fd9d660e9612",
+    "aspectRatio": "3/4",
+    "width": 662,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 82,
+      "contrast": 85,
+      "complexity": 78,
+      "chroma": 87,
+      "symmetry": 74,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Vessel, stopper and storage box",
+      "high contrast shadow"
+    ],
+    "curatedAt": "2026-12-03T18:15:24.890Z",
+    "saved": false
+  },
+  {
+    "id": "auto-met-1796321724979-19",
+    "indexNumber": 69,
+    "title": "Soldier on Horseback in Catoptric Anamorphosis (after Hendrick Goltzius)",
+    "creator": "Jean François Niceron",
+    "kind": "figure",
+    "source": "met",
+    "sourceLabel": "The Met",
+    "sourceUrl": "https://www.metmuseum.org/art/collection/search/405839",
+    "creditUrl": "https://www.metmuseum.org/art/collection/search/405839",
+    "imageUrl": "https://images.metmuseum.org/CRDImages/dp/web-large/DP832002.jpg",
+    "contentHash": "0573bad7786ac5c8",
+    "aspectRatio": "4/3",
+    "width": 600,
+    "height": 441,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 83,
+      "contrast": 84,
+      "complexity": 72,
+      "chroma": 86,
+      "symmetry": 79,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Drawing",
+      "optical geometry"
+    ],
+    "curatedAt": "2026-12-03T18:15:24.979Z",
+    "saved": false
+  },
+  {
+    "id": "auto-cleveland-1796321725125-21",
+    "indexNumber": 71,
+    "title": "Orchard",
+    "creator": "Édouard Vuillard",
+    "kind": "still",
+    "source": "cleveland",
+    "sourceLabel": "Cleveland Museum",
+    "sourceUrl": "https://clevelandart.org/art/2020.120",
+    "creditUrl": "https://clevelandart.org/art/2020.120",
+    "imageUrl": "https://openaccess-cdn.clevelandart.org/2020.120/2020.120_web.jpg",
+    "contentHash": "593156e12fe6a60b",
+    "aspectRatio": "3/4",
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 78,
+      "contrast": 78,
+      "complexity": 81,
+      "chroma": 72,
+      "symmetry": 78,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Painting",
+      "high contrast shadow"
+    ],
+    "curatedAt": "2026-12-03T18:15:25.125Z",
+    "saved": false
+  },
+  {
+    "id": "auto-cleveland-1796321725357-23",
+    "indexNumber": 73,
+    "title": "The Blindness of Tobit: The Large Plate",
+    "creator": "Rembrandt van Rijn",
+    "kind": "figure",
+    "source": "cleveland",
+    "sourceLabel": "Cleveland Museum",
+    "sourceUrl": "https://clevelandart.org/art/2002.10",
+    "creditUrl": "https://clevelandart.org/art/2002.10",
+    "imageUrl": "https://openaccess-cdn.clevelandart.org/2002.10/2002.10_web.jpg",
+    "contentHash": "2138498acf98767d",
+    "aspectRatio": "3/4",
+    "width": 726,
+    "height": 893,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 83,
+      "contrast": 73,
+      "complexity": 82,
+      "chroma": 81,
+      "symmetry": 93,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Print",
+      "high contrast shadow"
+    ],
+    "curatedAt": "2026-12-03T18:15:25.357Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321725548-24",
+    "indexNumber": 74,
+    "title": "Nude Portrait of a Woman Lying Down",
+    "creator": "Mason, Reginald Herbert",
+    "kind": "still",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O1828989",
+    "creditUrl": "https://collections.vam.ac.uk/item/O1828989",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2026PV1508/full/!900,900/0/default.jpg",
+    "contentHash": "3a94c1b5cbc93d5c",
+    "aspectRatio": "4/3",
+    "width": 900,
+    "height": 694,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 79,
+      "contrast": 77,
+      "complexity": 84,
+      "chroma": 76,
+      "symmetry": 80,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Photograph",
+      "high contrast shadow"
+    ],
+    "curatedAt": "2026-12-03T18:15:25.548Z",
+    "saved": false
+  },
+  {
+    "id": "auto-flickr-1796321610440-0",
+    "indexNumber": 25,
+    "title": "Sarah (smile!)",
+    "creator": "avhell",
+    "kind": "still",
+    "source": "flickr",
+    "sourceLabel": "Flickr",
+    "sourceUrl": "https://www.flickr.com/photos/39707801@N00/14097672309",
+    "creditUrl": "https://www.flickr.com/photos/39707801@N00",
+    "imageUrl": "https://live.staticflickr.com/5490/14097672309_3847c15990_b.jpg",
+    "contentHash": "d466f4c4b3ca5630",
+    "aspectRatio": "4/3",
+    "width": 1024,
+    "height": 672,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 86,
+      "contrast": 83,
+      "complexity": 89,
+      "chroma": 93,
+      "symmetry": 76,
+      "method": "heuristic"
+    },
+    "tags": [
+      "chiaroscuro portrait",
+      "visual"
+    ],
+    "curatedAt": "2026-12-03T18:13:30.440Z",
+    "saved": false
+  },
+  {
+    "id": "auto-cleveland-1796321611830-1",
+    "indexNumber": 26,
+    "title": "The Triumph of Julius Caesar: Elephants Carrying Torches",
+    "creator": "Andrea Andreani",
+    "kind": "figure",
+    "source": "cleveland",
+    "sourceLabel": "Cleveland Museum",
+    "sourceUrl": "https://clevelandart.org/art/1930.583.6",
+    "creditUrl": "https://clevelandart.org/art/1930.583.6",
+    "imageUrl": "https://openaccess-cdn.clevelandart.org/1930.583.6/1930.583.6_web.jpg",
+    "contentHash": "e041c5278512df84",
     "aspectRatio": "1/1",
-    "width": 827,
+    "width": 871,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 88,
+      "contrast": 88,
+      "complexity": 84,
+      "chroma": 85,
+      "symmetry": 80,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Print",
+      "chiaroscuro portrait"
+    ],
+    "curatedAt": "2026-12-03T18:13:31.830Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321612752-2",
+    "indexNumber": 27,
+    "title": "Portrait of a Boy in a Top Hat",
+    "creator": "Opie, John (RA)",
+    "kind": "still",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O131881",
+    "creditUrl": "https://collections.vam.ac.uk/item/O131881",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2006AM2424/full/!900,900/0/default.jpg",
+    "contentHash": "740d62e6eb98d669",
+    "aspectRatio": "3/4",
+    "width": 646,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 84,
+      "contrast": 88,
+      "complexity": 82,
+      "chroma": 77,
+      "symmetry": 88,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Oil painting",
+      "chiaroscuro portrait"
+    ],
+    "curatedAt": "2026-12-03T18:13:32.752Z",
+    "saved": false
+  },
+  {
+    "id": "auto-met-1796321613288-3",
+    "indexNumber": 28,
+    "title": "Self-portrait of Richard Parkes Bonington",
+    "creator": "Frédéric Villot",
+    "kind": "figure",
+    "source": "met",
+    "sourceLabel": "The Met",
+    "sourceUrl": "https://www.metmuseum.org/art/collection/search/839267",
+    "creditUrl": "https://www.metmuseum.org/art/collection/search/839267",
+    "imageUrl": "https://images.metmuseum.org/CRDImages/dp/web-large/DP-20379-001.jpg",
+    "contentHash": "473435fb811f8e3b",
+    "aspectRatio": "3/4",
+    "width": 445,
+    "height": 625,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 89,
+      "contrast": 88,
+      "complexity": 87,
+      "chroma": 76,
+      "symmetry": 90,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Print",
+      "chiaroscuro portrait"
+    ],
+    "curatedAt": "2026-12-03T18:13:33.288Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321613609-4",
+    "indexNumber": 29,
+    "title": "Temple Roof",
+    "creator": "Miyanaga, Rikichi",
+    "kind": "still",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O457503",
+    "creditUrl": "https://collections.vam.ac.uk/item/O457503",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2010EC0508/full/!900,900/0/default.jpg",
+    "contentHash": "7fdcefcd217a95db",
+    "aspectRatio": "3/4",
+    "width": 600,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 79,
+      "contrast": 74,
+      "complexity": 75,
+      "chroma": 84,
+      "symmetry": 93,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Sculpture",
+      "avant garde photography"
+    ],
+    "curatedAt": "2026-12-03T18:13:33.609Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321614304-6",
+    "indexNumber": 31,
+    "title": "Computerscape",
+    "creator": "Darrell Viner",
+    "kind": "still",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O1224997",
+    "creditUrl": "https://collections.vam.ac.uk/item/O1224997",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2011EY3114/full/!900,900/0/default.jpg",
+    "contentHash": "f1e0edd9ba1af758",
+    "aspectRatio": "3/4",
+    "width": 611,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 87,
+      "contrast": 83,
+      "complexity": 90,
+      "chroma": 86,
+      "symmetry": 91,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Photograph",
+      "kinetic sculpture"
+    ],
+    "curatedAt": "2026-12-03T18:13:34.304Z",
+    "saved": false
+  },
+  {
+    "id": "auto-met-1796321614510-8",
+    "indexNumber": 33,
+    "title": "Lionel Tennyson, Freshwater",
+    "creator": "Julia Margaret Cameron",
+    "kind": "still",
+    "source": "met",
+    "sourceLabel": "The Met",
+    "sourceUrl": "https://www.metmuseum.org/art/collection/search/268712",
+    "creditUrl": "https://www.metmuseum.org/art/collection/search/268712",
+    "imageUrl": "https://images.metmuseum.org/CRDImages/ph/web-large/DP158037.jpg",
+    "contentHash": "e0cd648008d0c7af",
+    "aspectRatio": "3/4",
+    "width": 521,
+    "height": 624,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 83,
+      "contrast": 82,
+      "complexity": 88,
+      "chroma": 79,
+      "symmetry": 79,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Photograph",
+      "chiaroscuro portrait"
+    ],
+    "curatedAt": "2026-12-03T18:13:34.510Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321614947-9",
+    "indexNumber": 34,
+    "title": "The Triumph of Julius Caesar",
+    "creator": "Mantegna, Andrea",
+    "kind": "figure",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O997276",
+    "creditUrl": "https://collections.vam.ac.uk/item/O997276",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2016JE9983/full/!900,900/0/default.jpg",
+    "contentHash": "2d80db7b5be27284",
+    "aspectRatio": "1/1",
+    "width": 879,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 86,
+      "contrast": 80,
+      "complexity": 83,
+      "chroma": 85,
+      "symmetry": 87,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Print",
+      "chiaroscuro portrait"
+    ],
+    "curatedAt": "2026-12-03T18:13:34.947Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321615224-10",
+    "indexNumber": 35,
+    "title": "La Ville",
+    "creator": "Man Ray",
+    "kind": "still",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O66887",
+    "creditUrl": "https://collections.vam.ac.uk/item/O66887",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2006AA4342/full/!900,900/0/default.jpg",
+    "contentHash": "ecce5741607a459a",
+    "aspectRatio": "3/4",
+    "width": 675,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 81,
+      "contrast": 89,
+      "complexity": 76,
+      "chroma": 78,
+      "symmetry": 74,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Photogravure",
+      "avant garde photography"
+    ],
+    "curatedAt": "2026-12-03T18:13:35.224Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321615685-11",
+    "indexNumber": 36,
+    "title": "Lincoln Cathedral: Stairway in Southwest Turret",
+    "creator": "Evans, Frederick H.",
+    "kind": "figure",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O71476",
+    "creditUrl": "https://collections.vam.ac.uk/item/O71476",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2006AM2007/full/!900,900/0/default.jpg",
+    "contentHash": "0ff6a1b3dc6c4164",
+    "aspectRatio": "3/4",
+    "width": 641,
     "height": 900,
     "palette": [
       "#09090B",
@@ -282,17 +1398,757 @@
     ],
     "metrics": {
       "score": 85,
-      "contrast": 93,
-      "complexity": 82,
-      "chroma": 76,
-      "symmetry": 83,
+      "contrast": 92,
+      "complexity": 72,
+      "chroma": 83,
+      "symmetry": 76,
       "method": "heuristic"
     },
     "tags": [
-      "Collage",
-      "surreal collage"
+      "Print",
+      "avant garde photography"
     ],
-    "curatedAt": "2026-12-03T10:48:16.789Z",
+    "curatedAt": "2026-12-03T18:13:35.685Z",
+    "saved": false
+  },
+  {
+    "id": "auto-met-1796321616354-12",
+    "indexNumber": 37,
+    "title": "Sketch for the Portrait of Tachihara Suiken",
+    "creator": "Watanabe Kazan",
+    "kind": "still",
+    "source": "met",
+    "sourceLabel": "The Met",
+    "sourceUrl": "https://www.metmuseum.org/art/collection/search/45379",
+    "creditUrl": "https://www.metmuseum.org/art/collection/search/45379",
+    "imageUrl": "https://images.metmuseum.org/CRDImages/as/web-large/DP277627.jpg",
+    "contentHash": "14a5af015fb7be6c",
+    "aspectRatio": "3/4",
+    "width": 389,
+    "height": 624,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 83,
+      "contrast": 79,
+      "complexity": 90,
+      "chroma": 78,
+      "symmetry": 82,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Hanging scroll",
+      "chiaroscuro portrait"
+    ],
+    "curatedAt": "2026-12-03T18:13:36.354Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321617220-13",
+    "indexNumber": 38,
+    "title": "House on a Volcano",
+    "creator": "Ter, Raphael",
+    "kind": "figure",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O1296502",
+    "creditUrl": "https://collections.vam.ac.uk/item/O1296502",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2014HF1047/full/!900,900/0/default.jpg",
+    "contentHash": "ff1bbd3ca132dcb4",
+    "aspectRatio": "3/4",
+    "width": 675,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 88,
+      "contrast": 90,
+      "complexity": 83,
+      "chroma": 75,
+      "symmetry": 93,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Poster",
+      "avant garde photography"
+    ],
+    "curatedAt": "2026-12-03T18:13:37.220Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321618033-14",
+    "indexNumber": 39,
+    "title": "portrait of a male sitter ",
+    "creator": "Richmond, George",
+    "kind": "figure",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O1370798",
+    "creditUrl": "https://collections.vam.ac.uk/item/O1370798",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2016JP4867/full/!900,900/0/default.jpg",
+    "contentHash": "6d5a7c56ce58d809",
+    "aspectRatio": "3/4",
+    "width": 680,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 85,
+      "contrast": 76,
+      "complexity": 83,
+      "chroma": 85,
+      "symmetry": 90,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Print",
+      "chiaroscuro portrait"
+    ],
+    "curatedAt": "2026-12-03T18:13:38.033Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321620037-15",
+    "indexNumber": 40,
+    "title": "Domestic Kinetic",
+    "creator": "Martin, Barry",
+    "kind": "still",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O166582",
+    "creditUrl": "https://collections.vam.ac.uk/item/O166582",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2008BU3087/full/!900,900/0/default.jpg",
+    "contentHash": "2bea3640fbafb41b",
+    "aspectRatio": "3/4",
+    "width": 679,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 90,
+      "contrast": 93,
+      "complexity": 91,
+      "chroma": 91,
+      "symmetry": 78,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Watercolour",
+      "kinetic sculpture"
+    ],
+    "curatedAt": "2026-12-03T18:13:40.037Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321620503-16",
+    "indexNumber": 41,
+    "title": "Contribution to V&A's 150th anniversary album",
+    "creator": "Appleby, Malcolm",
+    "kind": "figure",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O1160657",
+    "creditUrl": "https://collections.vam.ac.uk/item/O1160657",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2009BY2163/full/!900,900/0/default.jpg",
+    "contentHash": "6611481bc065bb7b",
+    "aspectRatio": "4/3",
+    "width": 900,
+    "height": 676,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 91,
+      "contrast": 86,
+      "complexity": 89,
+      "chroma": 89,
+      "symmetry": 88,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Drawing",
+      "kinetic sculpture"
+    ],
+    "curatedAt": "2026-12-03T18:13:40.503Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321621391-17",
+    "indexNumber": 42,
+    "title": "Queen Victoria, Prince Albert and three of their children at the Indian ",
+    "creator": "Lafaye, Prosper",
+    "kind": "still",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O16700",
+    "creditUrl": "https://collections.vam.ac.uk/item/O16700",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2006BE7687/full/!900,900/0/default.jpg",
+    "contentHash": "9a56e7a81dfa23e0",
+    "aspectRatio": "4/3",
+    "width": 900,
+    "height": 611,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 83,
+      "contrast": 78,
+      "complexity": 89,
+      "chroma": 76,
+      "symmetry": 91,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Oil painting",
+      "chiaroscuro portrait"
+    ],
+    "curatedAt": "2026-12-03T18:13:41.391Z",
+    "saved": false
+  },
+  {
+    "id": "auto-met-1796321621827-18",
+    "indexNumber": 43,
+    "title": "The Goddess Durga Slaying the Demon Buffalo Mahisha",
+    "creator": "Bangladesh or India (Bengal)",
+    "kind": "still",
+    "source": "met",
+    "sourceLabel": "The Met",
+    "sourceUrl": "https://www.metmuseum.org/art/collection/search/38583",
+    "creditUrl": "https://www.metmuseum.org/art/collection/search/38583",
+    "imageUrl": "https://images.metmuseum.org/CRDImages/as/web-large/DT238.jpg",
+    "contentHash": "fa2e14524539adb2",
+    "aspectRatio": "3/4",
+    "width": 500,
+    "height": 625,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 84,
+      "contrast": 83,
+      "complexity": 88,
+      "chroma": 83,
+      "symmetry": 78,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Figure",
+      "kinetic sculpture"
+    ],
+    "curatedAt": "2026-12-03T18:13:41.827Z",
+    "saved": false
+  },
+  {
+    "id": "auto-cleveland-1796321623016-19",
+    "indexNumber": 44,
+    "title": "Seven Deities: Nox (Night)",
+    "creator": "Hendrick Goltzius",
+    "kind": "figure",
+    "source": "cleveland",
+    "sourceLabel": "Cleveland Museum",
+    "sourceUrl": "https://clevelandart.org/art/1990.86",
+    "creditUrl": "https://clevelandart.org/art/1990.86",
+    "imageUrl": "https://openaccess-cdn.clevelandart.org/1990.86/1990.86_web.jpg",
+    "contentHash": "b879282623705637",
+    "aspectRatio": "3/4",
+    "width": 685,
+    "height": 893,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 88,
+      "contrast": 83,
+      "complexity": 87,
+      "chroma": 89,
+      "symmetry": 78,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Print",
+      "chiaroscuro portrait"
+    ],
+    "curatedAt": "2026-12-03T18:13:43.016Z",
+    "saved": false
+  },
+  {
+    "id": "auto-met-1796321623550-20",
+    "indexNumber": 45,
+    "title": "Fragmentary Relief",
+    "creator": "Maya",
+    "kind": "still",
+    "source": "met",
+    "sourceLabel": "The Met",
+    "sourceUrl": "https://www.metmuseum.org/art/collection/search/307443",
+    "creditUrl": "https://www.metmuseum.org/art/collection/search/307443",
+    "imageUrl": "https://images.metmuseum.org/CRDImages/ao/web-large/DP-20489-002.jpg",
+    "contentHash": "6ca67f503aa13553",
+    "aspectRatio": "4/3",
+    "width": 599,
+    "height": 419,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 86,
+      "contrast": 92,
+      "complexity": 81,
+      "chroma": 83,
+      "symmetry": 87,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Relief",
+      "liminal space"
+    ],
+    "curatedAt": "2026-12-03T18:13:43.550Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321624109-21",
+    "indexNumber": 46,
+    "title": "Alf Dunn. Kinetic Sculptures, Paintings",
+    "creator": "Dunn, Alf",
+    "kind": "figure",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O555832",
+    "creditUrl": "https://collections.vam.ac.uk/item/O555832",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2014HH4161/full/!900,900/0/default.jpg",
+    "contentHash": "4ec630b73b67f8bf",
+    "aspectRatio": "3/4",
+    "width": 602,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 86,
+      "contrast": 82,
+      "complexity": 82,
+      "chroma": 90,
+      "symmetry": 79,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Poster",
+      "kinetic sculpture"
+    ],
+    "curatedAt": "2026-12-03T18:13:44.109Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321624991-22",
+    "indexNumber": 47,
+    "title": "Summerland",
+    "creator": "Constable, John RA",
+    "kind": "figure",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O1356333",
+    "creditUrl": "https://collections.vam.ac.uk/item/O1356333",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2016JG7719/full/!900,900/0/default.jpg",
+    "contentHash": "226f0b51919eb5a9",
+    "aspectRatio": "4/3",
+    "width": 900,
+    "height": 605,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 91,
+      "contrast": 93,
+      "complexity": 83,
+      "chroma": 89,
+      "symmetry": 88,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Print",
+      "chiaroscuro portrait"
+    ],
+    "curatedAt": "2026-12-03T18:13:44.991Z",
+    "saved": false
+  },
+  {
+    "id": "auto-cleveland-1796321625774-23",
+    "indexNumber": 48,
+    "title": "The Triumph of Julius Caesar:  Frontispiece",
+    "creator": "Andrea Andreani",
+    "kind": "figure",
+    "source": "cleveland",
+    "sourceLabel": "Cleveland Museum",
+    "sourceUrl": "https://clevelandart.org/art/1930.583.1",
+    "creditUrl": "https://clevelandart.org/art/1930.583.1",
+    "imageUrl": "https://openaccess-cdn.clevelandart.org/1930.583.1/1930.583.1_web.jpg",
+    "contentHash": "8f9834880b75201c",
+    "aspectRatio": "1/1",
+    "width": 894,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 84,
+      "contrast": 74,
+      "complexity": 80,
+      "chroma": 87,
+      "symmetry": 89,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Print",
+      "chiaroscuro portrait"
+    ],
+    "curatedAt": "2026-12-03T18:13:45.774Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796321626524-24",
+    "indexNumber": 49,
+    "title": "Direct Study of Gothic Arch in Great Sculpture Courts - Victoria & Alber",
+    "creator": "Martin, Barry",
+    "kind": "figure",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O128796",
+    "creditUrl": "https://collections.vam.ac.uk/item/O128796",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2007BP7041/full/!900,900/0/default.jpg",
+    "contentHash": "7c7ec104e6a9d8d2",
+    "aspectRatio": "3/4",
+    "width": 675,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 87,
+      "contrast": 92,
+      "complexity": 77,
+      "chroma": 77,
+      "symmetry": 89,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Drawing",
+      "kinetic sculpture"
+    ],
+    "curatedAt": "2026-12-03T18:13:46.524Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796316606764-0",
+    "indexNumber": 17,
+    "title": "Abstract Composition",
+    "creator": "Curtis Moffat",
+    "kind": "still",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O138476",
+    "creditUrl": "https://collections.vam.ac.uk/item/O138476",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2009CC3929/full/!900,900/0/default.jpg",
+    "contentHash": "7d42f2378fea90f4",
+    "aspectRatio": "3/4",
+    "width": 722,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 79,
+      "contrast": 77,
+      "complexity": 80,
+      "chroma": 83,
+      "symmetry": 78,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Photograph",
+      "avant garde photography"
+    ],
+    "curatedAt": "2026-12-03T16:50:06.764Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796316608446-1",
+    "indexNumber": 18,
+    "title": "Minor",
+    "creator": "Oliver Goldsmith Eyewear",
+    "kind": "still",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O176959",
+    "creditUrl": "https://collections.vam.ac.uk/item/O176959",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2008BV0344/full/!900,900/0/default.jpg",
+    "contentHash": "13deab450dc66cf7",
+    "aspectRatio": "4/3",
+    "width": 900,
+    "height": 600,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 79,
+      "contrast": 73,
+      "complexity": 79,
+      "chroma": 91,
+      "symmetry": 77,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Sunglasses",
+      "optical geometry"
+    ],
+    "curatedAt": "2026-12-03T16:50:08.446Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796316609286-2",
+    "indexNumber": 19,
+    "title": "Zebra Tomato Flower",
+    "creator": "Esslemont, David",
+    "kind": "figure",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O1278507",
+    "creditUrl": "https://collections.vam.ac.uk/item/O1278507",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2025PG2251/full/!900,900/0/default.jpg",
+    "contentHash": "5e0ebf57b337dad5",
+    "aspectRatio": "3/4",
+    "width": 706,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 87,
+      "contrast": 82,
+      "complexity": 83,
+      "chroma": 82,
+      "symmetry": 92,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Print",
+      "optical geometry"
+    ],
+    "curatedAt": "2026-12-03T16:50:09.286Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796316610547-3",
+    "indexNumber": 20,
+    "title": "Manhattan",
+    "creator": "Reeves, Ruth",
+    "kind": "still",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O67219",
+    "creditUrl": "https://collections.vam.ac.uk/item/O67219",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2006AU5203/full/!900,900/0/default.jpg",
+    "contentHash": "289f9acf70914376",
+    "aspectRatio": "3/4",
+    "width": 428,
+    "height": 900,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 83,
+      "contrast": 77,
+      "complexity": 90,
+      "chroma": 79,
+      "symmetry": 87,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Hanging",
+      "cubist art"
+    ],
+    "curatedAt": "2026-12-03T16:50:10.547Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796316612166-4",
+    "indexNumber": 21,
+    "title": "L'académie des Sciences et des Arts dédiée au Roy",
+    "creator": "Sebastien Le Clerc",
+    "kind": "figure",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O626836",
+    "creditUrl": "https://collections.vam.ac.uk/item/O626836",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2013GU7319/full/!900,900/0/default.jpg",
+    "contentHash": "97d178de761784d9",
+    "aspectRatio": "4/3",
+    "width": 900,
+    "height": 675,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 83,
+      "contrast": 79,
+      "complexity": 80,
+      "chroma": 77,
+      "symmetry": 85,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Print",
+      "optical geometry"
+    ],
+    "curatedAt": "2026-12-03T16:50:12.166Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796316612936-5",
+    "indexNumber": 22,
+    "title": "Countess",
+    "creator": "Oliver Goldsmith Eyewear",
+    "kind": "still",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O176973",
+    "creditUrl": "https://collections.vam.ac.uk/item/O176973",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2008BV0352/full/!900,900/0/default.jpg",
+    "contentHash": "257406ea5f05086b",
+    "aspectRatio": "4/3",
+    "width": 900,
+    "height": 600,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 84,
+      "contrast": 85,
+      "complexity": 79,
+      "chroma": 89,
+      "symmetry": 86,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Glasses",
+      "optical geometry"
+    ],
+    "curatedAt": "2026-12-03T16:50:12.936Z",
+    "saved": false
+  },
+  {
+    "id": "auto-openverse-1796316614074-7",
+    "indexNumber": 24,
+    "title": "Jamie Reid archive",
+    "creator": "Reid, Jamie",
+    "kind": "still",
+    "source": "openverse",
+    "sourceLabel": "V&A Museum",
+    "sourceUrl": "https://collections.vam.ac.uk/item/O1154260",
+    "creditUrl": "https://collections.vam.ac.uk/item/O1154260",
+    "imageUrl": "https://framemark.vam.ac.uk/collections/2017JR7778/full/!900,900/0/default.jpg",
+    "contentHash": "8469b7dded1783e7",
+    "aspectRatio": "1/1",
+    "width": 900,
+    "height": 892,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 75,
+      "contrast": 76,
+      "complexity": 74,
+      "chroma": 73,
+      "symmetry": 74,
+      "method": "heuristic"
+    },
+    "tags": [
+      "Photocollage",
+      "avant garde photography"
+    ],
+    "curatedAt": "2026-12-03T16:50:14.074Z",
     "saved": false
   }
 ]

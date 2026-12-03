@@ -227,10 +227,17 @@ async function inspectRemoteImage(imageUrl, expectedKind = 'still') {
     if (res.url && TAKEN_DOWN_URL_PATTERN.test(res.url)) return { ok: false };
 
     const contentType = (res.headers.get('content-type') || '').toLowerCase();
-    if (!contentType.startsWith('image/')) return { ok: false };
+    const isVideoLoop =
+      expectedKind === 'motion' && /\.(mp4|webm|m4v)(\?|$)/i.test(imageUrl);
     if (
-      (expectedKind === 'motion' || /\.gif(\?|$)/i.test(imageUrl)) &&
-      !/gif|webp/.test(contentType)
+      !contentType.startsWith('image/') &&
+      !(isVideoLoop && contentType.startsWith('video/'))
+    ) {
+      return { ok: false };
+    }
+    if (
+      (expectedKind === 'motion' || /\.gif(\?|$)/i.test(imageUrl) || isVideoLoop) &&
+      !/gif|webp|mp4|webm/.test(contentType)
     ) {
       return { ok: false };
     }
@@ -273,11 +280,15 @@ async function isExistingPlateAlive(item) {
     if (res.status === 404 || res.status === 410) return false;
     if (res.url && TAKEN_DOWN_URL_PATTERN.test(res.url)) return false;
     const ct = (res.headers.get('content-type') || '').toLowerCase();
-    if (ct && !ct.startsWith('image/')) return false;
+    const isVideoLoop =
+      item.kind === 'motion' && /\.(mp4|webm|m4v)(\?|$)/i.test(item.imageUrl);
+    if (ct && !ct.startsWith('image/') && !(isVideoLoop && ct.startsWith('video/'))) {
+      return false;
+    }
     if (
-      (item.kind === 'motion' || /\.gif(\?|$)/i.test(item.imageUrl)) &&
+      (item.kind === 'motion' || /\.gif(\?|$)/i.test(item.imageUrl) || isVideoLoop) &&
       ct &&
-      !/gif|webp/.test(ct)
+      !/gif|webp|mp4|webm/.test(ct)
     ) {
       return false;
     }
@@ -318,7 +329,8 @@ function computeReferenceFeelingMatch(raw, refProfile, dims) {
     raw.source === 'met' ||
     raw.source === 'cleveland' ||
     raw.source === 'artic' ||
-    raw.source === 'openverse'
+    raw.source === 'openverse' ||
+    raw.source === 'url'
   ) {
     score += 12;
   } else if (raw.source === 'flickr') {
@@ -646,6 +658,77 @@ async function fetchVam(query) {
     });
 }
 
+async function fetchMastodonMotion(host, tag) {
+  const url = `https://${host}/api/v1/timelines/tag/${encodeURIComponent(tag)}?limit=40`;
+  const res = await fetch(url, { headers: { 'User-Agent': 'ottraikal-curator/1.0' } });
+  if (!res.ok) return [];
+  const posts = await res.json();
+  if (!Array.isArray(posts)) return [];
+
+  const results = [];
+  for (const post of posts) {
+    if (post.sensitive) continue;
+    const plainBody = String(post.content || '')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/https?:\/\/\S+/g, '')
+      .replace(/(^|\s)#\S+/g, ' ')
+      .replace(/[^\p{L}\p{N}\s.,:;'"()\-–—/·]/gu, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    for (const m of post.media_attachments || []) {
+      const isMotionAttachment =
+        m.type === 'gifv' || /\.(gif|mp4|webm)(\?|$)/i.test(m.url || '');
+      if (!isMotionAttachment || !m.url) continue;
+
+      const w = Number(m.meta?.original?.width || 0);
+      const h = Number(m.meta?.original?.height || 0);
+      if (w && h) {
+        if (w < 280 || h < 280) continue;
+        const r = w / h;
+        if (r > 2.4 || r < 0.42) continue;
+      }
+
+      const rawTitle = String(m.description || plainBody || '')
+        .replace(/(^|\s)#\S+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const title = (rawTitle || `Kinetic Loop · ${tag}`).slice(0, 72);
+      const creator =
+        String(post.account?.display_name || post.account?.username || host)
+          .replace(/:\w+:/g, '')
+          .trim() || host;
+
+      const aspectRatio =
+        w && h
+          ? w / h >= 1.55
+            ? '16/9'
+            : w / h >= 1.15
+            ? '4/3'
+            : w / h >= 0.85
+            ? '1/1'
+            : '3/4'
+          : '4/3';
+
+      results.push({
+        title,
+        creator,
+        kind: 'motion',
+        source: 'url',
+        sourceLabel: `Mastodon · ${tag}`,
+        sourceUrl: post.url || m.url,
+        creditUrl: post.account?.url || post.url || m.url,
+        imageUrl: m.url,
+        width: w || undefined,
+        height: h || undefined,
+        aspectRatio,
+        tags: ['motion', tag, 'kinetic', 'loop'],
+      });
+    }
+  }
+  return results;
+}
+
 function toFirestoreValue(val) {
   if (typeof val === 'boolean') return { booleanValue: val };
   if (typeof val === 'number') {
@@ -942,59 +1025,110 @@ async function main() {
     refAspectMean: tumblrProfile.refAspectMean,
   };
 
+  const figureTopics = shuffleArray([
+    'architectural drawing',
+    'anatomical engraving',
+    'geometric diagram',
+    'etching print',
+    'lithograph print',
+    'constructivist print',
+  ]).slice(0, 2);
+
+  const motionFeeds = shuffleArray([
+    ['mastodon.social', 'perfectloop'],
+    ['mastodon.social', 'cinemagraph'],
+    ['mastodon.social', 'creativecoding'],
+    ['mastodon.social', 'mastoart'],
+    ['merveilles.town', 'generative'],
+    ['mastodon.social', 'glitchart'],
+  ]).slice(0, 3);
+
   const queryTopics = shuffleArray([...BASE_TOPICS, ...refProfile.refTopics]).slice(0, 4);
   console.log(
-    `2. Pulling external-only candidates matching profile topics: ${queryTopics.join(', ')}`
+    `2. Pulling balanced external candidates (50% motion, 25% still, 25% figure) for topics: ${queryTopics.join(', ')}`
   );
 
-  const externalBatches = await Promise.all(
-    queryTopics.map(async (topic) => {
-      const [flickr, openverseFlickr, openverseGif, openverse, vam, met, cleveland, artic] =
-        await Promise.all([
-          fetchFlickr(topic).catch(() => []),
-          fetchOpenverse(topic, '', 'flickr').catch(() => []),
-          fetchOpenverse(topic, 'gif').catch(() => []),
-          fetchOpenverse(topic).catch(() => []),
+  const [externalBatches, figureBatches, motionBatches] = await Promise.all([
+    Promise.all(
+      queryTopics.map(async (topic) => {
+        const [flickr, openverseFlickr, openverse, vam, met, cleveland, artic] =
+          await Promise.all([
+            fetchFlickr(topic).catch(() => []),
+            fetchOpenverse(topic, '', 'flickr').catch(() => []),
+            fetchOpenverse(topic).catch(() => []),
+            fetchVam(topic).catch(() => []),
+            fetchMet(topic).catch(() => []),
+            fetchCleveland(topic).catch(() => []),
+            fetchArtic(topic).catch(() => []),
+          ]);
+        return [
+          ...flickr,
+          ...openverseFlickr,
+          ...vam,
+          ...met,
+          ...cleveland,
+          ...artic,
+          ...openverse,
+        ];
+      })
+    ),
+    Promise.all(
+      figureTopics.map(async (topic) => {
+        const [vam, met, cleveland, artic] = await Promise.all([
           fetchVam(topic).catch(() => []),
           fetchMet(topic).catch(() => []),
           fetchCleveland(topic).catch(() => []),
           fetchArtic(topic).catch(() => []),
         ]);
-      return [
-        ...openverseGif,
-        ...flickr,
-        ...openverseFlickr,
-        ...vam,
-        ...met,
-        ...cleveland,
-        ...artic,
-        ...openverse,
-      ];
-    })
+        return [...vam, ...met, ...cleveland, ...artic];
+      })
+    ),
+    Promise.all(
+      motionFeeds.map(([host, tag]) => fetchMastodonMotion(host, tag).catch(() => []))
+    ),
+  ]);
+
+  const motionPool = shuffleArray(
+    [...motionBatches.flat(), ...externalBatches.flat()].filter(
+      (r) => r.kind === 'motion'
+    )
+  );
+  const figurePool = shuffleArray(
+    [...figureBatches.flat(), ...externalBatches.flat()].filter(
+      (r) => r.kind === 'figure'
+    )
+  );
+  const stillPool = shuffleArray(
+    externalBatches.flat().filter((r) => r.kind === 'still')
   );
 
-  const candidates = shuffleArray(externalBatches.flat());
+  const motionTarget = Math.ceil(TARGET_ADDITIONS / 2);
+  const staticRemaining = TARGET_ADDITIONS - motionTarget;
+  const existingStillCount = existing.filter((i) => i.kind === 'still').length;
+  const existingFigureCount = existing.filter((i) => i.kind === 'figure').length;
+  const stillTarget =
+    staticRemaining % 2 === 1 && existingFigureCount < existingStillCount
+      ? Math.floor(staticRemaining / 2)
+      : Math.ceil(staticRemaining / 2);
+  const figureTarget = staticRemaining - stillTarget;
 
-  const additions = [];
-  for (const raw of candidates) {
-    if (additions.length >= TARGET_ADDITIONS) break;
-    if (!isCleanCandidate(raw)) continue;
+  const pickedByKind = { motion: [], still: [], figure: [] };
 
+  async function tryPickCandidate(raw) {
+    if (!isCleanCandidate(raw)) return null;
     const urlKey = canonicalUrlKey(raw.imageUrl);
     const titleKey = normalizedTitleKey(raw.title);
-    if (seenUrls.has(urlKey) || (titleKey && seenTitles.has(titleKey))) continue;
+    if (seenUrls.has(urlKey) || (titleKey && seenTitles.has(titleKey))) return null;
 
     const metrics = deterministicScore(`${raw.title}:${raw.imageUrl}`, raw.kind);
-    if (metrics.score < MIN_SCORE) continue;
+    if (metrics.score < MIN_SCORE) return null;
 
-    // Verify media URL actually resolves cleanly to a real image (not a takedown placeholder)
     const probe = await inspectRemoteImage(raw.imageUrl, raw.kind);
-    if (!probe.ok) continue;
-    if (probe.contentHash && seenHashes.has(probe.contentHash)) continue;
+    if (!probe.ok) return null;
+    if (probe.contentHash && seenHashes.has(probe.contentHash)) return null;
 
-    // Compare external candidates against the Archillect + pappater.tumblr.com reference feeling
     const feelingScore = computeReferenceFeelingMatch(raw, refProfile, probe);
-    if (feelingScore < MIN_FEELING_MATCH) continue;
+    if (feelingScore < MIN_FEELING_MATCH) return null;
 
     seenUrls.add(urlKey);
     if (titleKey) seenTitles.add(titleKey);
@@ -1013,8 +1147,8 @@ async function main() {
           : '3/4'
         : raw.aspectRatio || '4/3';
 
-    additions.push({
-      id: `auto-${raw.source}-${Date.now()}-${additions.length}`,
+    return {
+      id: `auto-${raw.source}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       indexNumber: nextIdx++,
       title: raw.title,
       creator: raw.creator,
@@ -1033,7 +1167,41 @@ async function main() {
       tags: raw.tags,
       curatedAt: new Date().toISOString(),
       saved: false,
-    });
+    };
+  }
+
+  for (const [kind, pool, quota] of [
+    ['motion', motionPool, motionTarget],
+    ['figure', figurePool, figureTarget],
+    ['still', stillPool, stillTarget],
+  ]) {
+    for (const raw of pool) {
+      if (pickedByKind[kind].length >= quota) break;
+      const item = await tryPickCandidate(raw);
+      if (item) pickedByKind[kind].push(item);
+    }
+  }
+
+  // Interleave motion, still, and figure cleanly so the feed feels balanced
+  const additions = [];
+  const maxRound = Math.max(
+    pickedByKind.motion.length,
+    pickedByKind.still.length,
+    pickedByKind.figure.length
+  );
+  for (let i = 0; i < maxRound; i += 1) {
+    if (pickedByKind.motion[i]) additions.push(pickedByKind.motion[i]);
+    if (pickedByKind.still[i]) additions.push(pickedByKind.still[i]);
+    if (pickedByKind.figure[i]) additions.push(pickedByKind.figure[i]);
+  }
+
+  // Backfill up to TARGET_ADDITIONS if any category had fewer live candidates
+  if (additions.length < TARGET_ADDITIONS) {
+    for (const raw of [...motionPool, ...figurePool, ...stillPool]) {
+      if (additions.length >= TARGET_ADDITIONS) break;
+      const item = await tryPickCandidate(raw);
+      if (item) additions.push(item);
+    }
   }
 
   // Grow archive monotonically over time instead of discarding earlier plates
@@ -1041,7 +1209,7 @@ async function main() {
   if (gistId && gistToken) {
     await writeArchiveToGist(gistId, gistFilename, gistToken, merged);
     console.log(
-      `Saved ${additions.length} feeling-matched external plate(s) (total ${merged.length}, min feeling ${MIN_FEELING_MATCH}%) to Gist ${gistId} (${gistFilename})`
+      `Saved ${additions.length} plate(s) (${pickedByKind.motion.length} motion, ${pickedByKind.still.length} still, ${pickedByKind.figure.length} figure | total ${merged.length}) to Gist ${gistId} (${gistFilename})`
     );
   } else {
     if (gistId && !gistToken) {

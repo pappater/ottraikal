@@ -81,6 +81,17 @@ function ArchiveCard({
                 preset={item.proceduralPreset}
                 className="transition-transform duration-300 ease-out group-hover:scale-[1.02]"
               />
+            ) : /\.(mp4|webm|m4v)(\?|$)/i.test(item.imageUrl || '') ? (
+              <video
+                src={item.imageUrl}
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="metadata"
+                onError={() => setImgFailed(true)}
+                className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+              />
             ) : (
               <img
                 src={item.imageUrl}

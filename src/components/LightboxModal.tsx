@@ -102,6 +102,16 @@ export function LightboxModal({
               >
                 <ProceduralVisual preset={item.proceduralPreset} />
               </div>
+            ) : item.imageUrl && /\.(mp4|webm|m4v)(\?|$)/i.test(item.imageUrl) ? (
+              <video
+                src={item.imageUrl}
+                autoPlay
+                loop
+                muted
+                playsInline
+                onError={onClose}
+                className="max-w-full max-h-[52vh] lg:max-h-[78vh] object-contain"
+              />
             ) : item.imageUrl ? (
               <img
                 src={item.imageUrl}
