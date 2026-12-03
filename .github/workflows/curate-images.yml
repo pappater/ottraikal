@@ -11,6 +11,8 @@ on:
         required: false
         default: '8'
         type: string
+  repository_dispatch:
+    types: [curate_images]
 
 permissions:
   contents: write
@@ -37,7 +39,7 @@ jobs:
           GIST_TOKEN: ${{ secrets.GIST_TOKEN }}
           PINTEREST_BOARD_RSS: ${{ vars.PINTEREST_BOARD_RSS }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          TARGET_ADDITIONS: ${{ inputs.target_additions || '8' }}
+          TARGET_ADDITIONS: ${{ inputs.target_additions || github.event.client_payload.target_additions || '8' }}
         run: |
           node scripts/curate.mjs
           if [ -n "$(git status --porcelain public/curated-archive.json)" ]; then
