@@ -136,9 +136,15 @@ export default function App() {
   useEffect(() => {
     const unsub = subscribeStreamPlates(
       (cloudStreamPlates) => {
-        const cleanPlates = cloudStreamPlates.filter(
-          (sp) => !isDisallowedSourcePlate(sp) && !isIrritatingOrSpamAsset(sp)
-        );
+        const cleanPlates = cloudStreamPlates.filter((sp) => {
+          if (isDisallowedSourcePlate(sp) || isIrritatingOrSpamAsset(sp)) {
+            if (isStreamAdminUser(auth.currentUser)) {
+              void deleteStreamPlateFromFirestore(sp.id).catch(() => {});
+            }
+            return false;
+          }
+          return true;
+        });
         streamPlateIdsRef.current = new Set(cleanPlates.map((sp) => sp.id));
         streamPlateKeysRef.current = new Set(
           cleanPlates.map((sp) => canonicalMediaKey(sp.imageUrl)).filter(Boolean)
@@ -199,24 +205,54 @@ export default function App() {
     return () => unsub();
   }, [authReady, user]);
 
-  // Hydrate growing static curated-archive.json updated by GitHub Actions
+  // Hydrate growing curated-archive.json directly from GitHub Raw (live without rebuilds) with local fallback
   useEffect(() => {
     let cancelled = false;
-    fetch('./curated-archive.json')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((remoteItems: ArchiveItem[] | null) => {
-        if (cancelled || !Array.isArray(remoteItems) || remoteItems.length === 0) {
+    const candidateUrls: string[] = [];
+    const envRepo = import.meta.env.VITE_GITHUB_REPO as string | undefined;
+    const envRef = (import.meta.env.VITE_GITHUB_REF as string | undefined) || 'main';
+    const cacheBucket = Math.floor(Date.now() / 60000);
+
+    if (envRepo && envRepo.includes('/')) {
+      candidateUrls.push(
+        `https://raw.githubusercontent.com/${envRepo}/${envRef}/public/curated-archive.json?t=${cacheBucket}`
+      );
+    } else if (
+      typeof window !== 'undefined' &&
+      window.location.hostname.endsWith('.github.io')
+    ) {
+      const owner = window.location.hostname.replace(/\.github\.io$/i, '');
+      const repoSeg = window.location.pathname.split('/').filter(Boolean)[0];
+      if (owner && repoSeg) {
+        candidateUrls.push(
+          `https://raw.githubusercontent.com/${owner}/${repoSeg}/main/public/curated-archive.json?t=${cacheBucket}`
+        );
+      }
+    }
+    candidateUrls.push('./curated-archive.json');
+
+    (async () => {
+      for (const url of candidateUrls) {
+        if (cancelled) return;
+        try {
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const remoteItems = (await res.json()) as ArchiveItem[] | null;
+          if (cancelled || !Array.isArray(remoteItems) || remoteItems.length === 0) {
+            continue;
+          }
+          const sanitized = remoteItems
+            .filter((r) => !isDisallowedSourcePlate(r) && !isIrritatingOrSpamAsset(r))
+            .map((r) => ({ ...r, saved: false }));
+          if (sanitized.length === 0) continue;
+          setItems((prev) => deduplicatePlates([...sanitized, ...prev]));
           return;
+        } catch {
+          // Try next fallback URL
         }
-        const sanitized = remoteItems
-          .filter((r) => !isDisallowedSourcePlate(r) && !isIrritatingOrSpamAsset(r))
-          .map((r) => ({ ...r, saved: false }));
-        if (sanitized.length === 0) return;
-        setItems((prev) => deduplicatePlates([...sanitized, ...prev]));
-      })
-      .catch(() => {
-        // Optional static file may not exist yet
-      });
+      }
+    })();
+
     return () => {
       cancelled = true;
     };
@@ -350,6 +386,18 @@ export default function App() {
     void deletePlateFromFirestore(user.uid, id).catch(() => {
       // Ignore if not in admin's personal Saved vault
     });
+  };
+
+  const handleDeadMediaDetected = (id: string) => {
+    setItems((prev) => prev.filter((item) => item.id !== id));
+    if (isAdmin && user) {
+      void deleteStreamPlateFromFirestore(id).catch(() => {
+        // Ignore if plate came only from static JSON
+      });
+      void deletePlateFromFirestore(user.uid, id).catch(() => {
+        // Ignore if not in admin's personal Saved vault
+      });
+    }
   };
 
   const handleExportSavedJson = () => {
@@ -590,6 +638,7 @@ export default function App() {
           onSelect={(item) => setSelectedId(item.id)}
           onToggleSave={handleToggleSave}
           onRequireSignIn={handleSignIn}
+          onDeadMediaDetected={handleDeadMediaDetected}
           emptyMessage={
             activeView === 'saved'
               ? 'Bookmark any plate from the stream to save it to your account.'
@@ -685,6 +734,7 @@ export default function App() {
           onRequireSignIn={handleSignIn}
           onExit={() => setIsTvOpen(false)}
           onToggleSave={handleToggleSave}
+          onDeadMediaDetected={handleDeadMediaDetected}
         />
       )}
     </div>

@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Bookmark, Maximize2 } from 'lucide-react';
+import { verifyUrlIsNotTakedown } from '../services/scraper';
 import type { ArchiveItem } from '../types/archive';
 import { ProceduralVisual } from './ProceduralVisual';
 
@@ -9,6 +10,7 @@ interface MasonryStreamProps {
   onSelect: (item: ArchiveItem) => void;
   onToggleSave: (id: string) => void;
   onRequireSignIn: () => void;
+  onDeadMediaDetected?: (id: string) => void;
   emptyMessage: string;
 }
 
@@ -24,16 +26,38 @@ function ArchiveCard({
   onSelect,
   onToggleSave,
   onRequireSignIn,
+  onDeadMediaDetected,
 }: {
   item: ArchiveItem;
   isSignedIn: boolean;
   onSelect: (item: ArchiveItem) => void;
   onToggleSave: (id: string) => void;
   onRequireSignIn: () => void;
+  onDeadMediaDetected?: (id: string) => void;
 }) {
   const [imgFailed, setImgFailed] = useState(false);
   const formattedIndex = `#${String(item.indexNumber).padStart(4, '0')}`;
   const isSaved = isSignedIn && item.saved;
+
+  useEffect(() => {
+    if (
+      item.proceduralPreset ||
+      !item.imageUrl ||
+      !/media\.tumblr\.com/i.test(item.imageUrl)
+    ) {
+      return;
+    }
+    let cancelled = false;
+    void verifyUrlIsNotTakedown(item.imageUrl, item.kind).then((ok) => {
+      if (!cancelled && !ok) {
+        setImgFailed(true);
+        onDeadMediaDetected?.(item.id);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [item.id, item.imageUrl, item.kind, item.proceduralPreset, onDeadMediaDetected]);
 
   if (!item.proceduralPreset && (!item.imageUrl || imgFailed)) {
     return null;
@@ -164,6 +188,7 @@ export function MasonryStream({
   onSelect,
   onToggleSave,
   onRequireSignIn,
+  onDeadMediaDetected,
   emptyMessage,
 }: MasonryStreamProps) {
   if (items.length === 0) {
@@ -189,6 +214,7 @@ export function MasonryStream({
           onSelect={onSelect}
           onToggleSave={onToggleSave}
           onRequireSignIn={onRequireSignIn}
+          onDeadMediaDetected={onDeadMediaDetected}
         />
       ))}
     </div>

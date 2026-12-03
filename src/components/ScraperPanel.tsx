@@ -64,8 +64,8 @@ export function ScraperPanel({
   const [query, setQuery] = useState('brutalist architecture');
   const [sources, setSources] = useState<PublicScrapeSource[]>([
     'flickr',
-    'tumblr',
     'openverse',
+    'vam',
     'met',
     'cleveland',
     'artic',
@@ -320,8 +320,8 @@ export function ScraperPanel({
                 {(
                   [
                     { id: 'flickr', label: 'Flickr' },
-                    { id: 'tumblr', label: 'Tumblr' },
                     { id: 'openverse', label: 'Openverse' },
+                    { id: 'vam', label: 'V&A Museum' },
                     { id: 'met', label: 'The Met' },
                     { id: 'cleveland', label: 'Cleveland Art' },
                     { id: 'artic', label: 'Art Institute' },

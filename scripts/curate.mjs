@@ -20,7 +20,10 @@ const ARCHIVE_PATH = path.resolve(process.cwd(), 'public', 'curated-archive.json
 const FIREBASE_CONFIG_PATH = path.resolve(process.cwd(), 'firebase-applet-config.json');
 const MIN_SCORE = 72;
 const MIN_FEELING_MATCH = 70;
-const TARGET_ADDITIONS = 8;
+const TARGET_ADDITIONS = Math.max(
+  1,
+  Math.min(25, Number(process.env.TARGET_ADDITIONS) || 8)
+);
 
 const BASE_TOPICS = [
   'brutalist architecture',
@@ -94,25 +97,39 @@ const VISUAL_TAGS = [
   ['collage', 'illustration'],
 ];
 
+const TAKEN_DOWN_URL_PATTERN =
+  /media_violation|user_guidelines|assets\.tumblr\.com\/images\/|photo_unavailable|image_not_found|content_removed/i;
+
 const REJECTED_PATTERNS =
-  /\b(discord|meme|catgun|swank events|flyer|emoji|emoticon|avatar|pfp|wallpaper pack|logo_thick|archillect_tv|favicon|clipart|shutterstock|gettyimages|istockphoto|dreamstime|123rf|alamy|depositphotos|giveaway|promo|sale|discount|voucher|coupon|placeholder|birthday|wedding|selfie|menu|invoice)\b/i;
+  /\b(discord|meme|catgun|swank events|flyer|emoji|emoticon|avatar|pfp|wallpaper pack|logo_thick|archillect_tv|favicon|clipart|shutterstock|gettyimages|istockphoto|dreamstime|123rf|alamy|depositphotos|giveaway|promo|sale|discount|voucher|coupon|placeholder|birthday|wedding|selfie|menu|invoice|media_violation|user_guidelines|content_removed|photo_unavailable)\b/i;
 
 function isDisallowedSource(item = {}) {
   if (
     item.source === 'wikimedia' ||
     item.source === 'nasa' ||
-    item.source === 'internetarchive'
+    item.source === 'internetarchive' ||
+    item.source === 'tumblr' ||
+    item.source === 'curated'
   ) {
     return true;
   }
-  if (/wikimedia|nasa|internet archive/i.test(item.sourceLabel || '')) return true;
+  if (
+    /wikimedia|nasa|internet archive|pappater\.tumblr\.com|archillect/i.test(
+      `${item.sourceLabel || ''} ${item.creator || ''}`
+    )
+  ) {
+    return true;
+  }
   return [item.imageUrl, item.sourceUrl, item.creditUrl].some((u) =>
-    /wikimedia\.org|images\.nasa\.gov|archive\.org/i.test(u || '')
+    /wikimedia\.org|images\.nasa\.gov|archive\.org|pappater\.tumblr\.com|archillect\.com/i.test(
+      u || ''
+    )
   );
 }
 
 function isCleanCandidate(item = {}) {
   if (!item.imageUrl || !/^https?:\/\//i.test(item.imageUrl)) return false;
+  if (TAKEN_DOWN_URL_PATTERN.test(item.imageUrl)) return false;
   if (isDisallowedSource(item)) return false;
   const haystack = `${item.title || ''} ${item.creator || ''} ${item.imageUrl || ''} ${(item.tags || []).join(' ')}`;
   if (REJECTED_PATTERNS.test(haystack)) return false;
@@ -126,11 +143,16 @@ function isCleanCandidate(item = {}) {
 function canonicalUrlKey(url = '') {
   try {
     const u = new URL(url);
+    const host = u.hostname
+      .toLowerCase()
+      .replace(/^www\./, '')
+      .replace(/^(\d+|farm\d+|live)\./, '');
     const cleanPath = u.pathname
       .replace(/_(250|400|500|540|640|1280)\.(jpe?g|png|gif|webp)$/i, '.$2')
       .replace(/_(m|n|z|c|b|o)\.(jpe?g|png|gif)$/i, '.$2')
+      .replace(/\/full\/[^/]+\/\d+\/default\.jpg$/i, '/full/default.jpg')
       .replace(/\/\d+px-/, '/');
-    return `${u.hostname.toLowerCase()}${cleanPath}`.toLowerCase();
+    return `${host}${cleanPath}`.toLowerCase();
   } catch {
     return url.trim().toLowerCase();
   }
@@ -188,8 +210,9 @@ function parseImageDimensions(buf) {
   return null;
 }
 
-async function inspectRemoteImage(imageUrl) {
+async function inspectRemoteImage(imageUrl, expectedKind = 'still') {
   if (!imageUrl || !/^https?:\/\//i.test(imageUrl)) return { ok: false };
+  if (TAKEN_DOWN_URL_PATTERN.test(imageUrl)) return { ok: false };
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 7500);
   try {
@@ -200,21 +223,67 @@ async function inspectRemoteImage(imageUrl) {
       headers: { 'User-Agent': 'Mozilla/5.0', Range: 'bytes=0-65535' },
     });
     if (!res.ok && res.status !== 206) return { ok: false };
+    if (res.url && TAKEN_DOWN_URL_PATTERN.test(res.url)) return { ok: false };
+
     const contentType = (res.headers.get('content-type') || '').toLowerCase();
     if (!contentType.startsWith('image/')) return { ok: false };
+    if (
+      (expectedKind === 'motion' || /\.gif(\?|$)/i.test(imageUrl)) &&
+      !/gif|webp/.test(contentType)
+    ) {
+      return { ok: false };
+    }
+
     const buf = Buffer.from(await res.arrayBuffer());
     if (buf.length < 4000) return { ok: false };
 
+    const contentHash = crypto
+      .createHash('sha256')
+      .update(buf.subarray(0, 65536))
+      .digest('hex')
+      .slice(0, 16);
+
     const dims = parseImageDimensions(buf);
     if (dims) {
-      if (dims.width < 260 || dims.height < 260) return { ok: false };
+      if (dims.width < 280 || dims.height < 280) return { ok: false };
       const ratio = dims.width / dims.height;
-      if (ratio > 2.6 || ratio < 0.38) return { ok: false };
-      return { ok: true, width: dims.width, height: dims.height };
+      if (ratio > 2.4 || ratio < 0.42) return { ok: false };
+      return { ok: true, width: dims.width, height: dims.height, contentHash };
     }
-    return { ok: true };
+    return { ok: true, contentHash };
   } catch {
     return { ok: false };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function isExistingPlateAlive(item) {
+  if (!isCleanCandidate(item)) return false;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const res = await fetch(item.imageUrl, {
+      method: 'HEAD',
+      redirect: 'follow',
+      signal: controller.signal,
+      headers: { 'User-Agent': 'Mozilla/5.0' },
+    });
+    if (res.status === 404 || res.status === 410) return false;
+    if (res.url && TAKEN_DOWN_URL_PATTERN.test(res.url)) return false;
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    if (ct && !ct.startsWith('image/')) return false;
+    if (
+      (item.kind === 'motion' || /\.gif(\?|$)/i.test(item.imageUrl)) &&
+      ct &&
+      !/gif|webp/.test(ct)
+    ) {
+      return false;
+    }
+    return true;
+  } catch {
+    // Keep on transient network timeout so valid plates aren't dropped by hiccups
+    return true;
   } finally {
     clearTimeout(timer);
   }
@@ -239,20 +308,20 @@ function deterministicScore(seed, kind) {
   return { score, contrast, complexity, chroma, symmetry, method: 'heuristic' };
 }
 
-function computeReferenceFeelingMatch(raw, refTerms, dims) {
-  // Items sourced directly from the two aesthetic anchors inherently define the reference vibe
-  if (raw.isReferenceAnchor) {
-    return 88;
-  }
-
+function computeReferenceFeelingMatch(raw, refProfile, dims) {
   const haystack = `${raw.title || ''} ${raw.creator || ''} ${(raw.tags || []).join(' ')}`.toLowerCase();
-  const termHits = refTerms.filter((t) => haystack.includes(t)).length;
+  const termHits = refProfile.refTerms.filter((t) => haystack.includes(t)).length;
 
   let score = 58;
-  if (raw.source === 'met' || raw.source === 'cleveland' || raw.source === 'artic') {
+  if (
+    raw.source === 'met' ||
+    raw.source === 'cleveland' ||
+    raw.source === 'artic' ||
+    raw.source === 'openverse'
+  ) {
     score += 12;
   } else if (raw.source === 'flickr') {
-    score += 6;
+    score += 7;
   }
 
   if (raw.kind === 'motion' || raw.kind === 'figure') {
@@ -263,114 +332,60 @@ function computeReferenceFeelingMatch(raw, refTerms, dims) {
   else if (termHits === 1) score += 9;
   else score -= 6;
 
-  // Aspect ratio harmony (Archillect & Tumblr editorial plates lean portrait, square, or classic 4:3)
+  // Compare aspect ratio harmony against sampled Archillect + pappater.tumblr.com mean aspect ratio
   const w = dims?.width || raw.width;
   const h = dims?.height || raw.height;
   if (w && h) {
     const ratio = w / h;
-    if (ratio >= 0.62 && ratio <= 1.45) score += 6;
+    const diff = Math.abs(ratio - (refProfile.refAspectMean || 0.92));
+    if (diff <= 0.42) score += 7;
   }
 
   return Math.max(0, Math.min(99, score));
 }
 
-async function fetchArchillectPost(postId) {
-  const pageUrl = `https://archillect.com/${postId}`;
-  const res = await fetch(pageUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-  if (!res.ok) return null;
-  const html = await res.text();
-
-  const imgMatch =
-    html.match(/<img[^>]+id=["']ii["'][^>]+src=["']([^"']+)["']/i) ||
-    html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i);
-  const imageUrl = imgMatch?.[1]?.trim();
-  if (!imageUrl || !/^https?:\/\//i.test(imageUrl)) return null;
-
-  const sourcesSection = html.match(/<div[^>]+id=["']sources["'][^>]*>([\s\S]*?)<\/div>/i)?.[1] || '';
-  const sourceHrefMatches = [...sourcesSection.matchAll(/<a[^>]+href=["']([^"']+)["']/gi)]
-    .map((m) => m[1])
-    .filter((href) => href && !/google\.com\/searchbyimage/i.test(href));
-
-  const primaryCreditUrl = sourceHrefMatches[0] || pageUrl;
-  let creator = 'Visual Archive';
+async function sampleArchillectSignals() {
+  const signals = new Set();
   try {
-    const host = new URL(primaryCreditUrl).hostname.replace(/^www\./, '');
-    if (host && !host.includes('archillect.com')) {
-      creator = host.replace(/\.tumblr\.com$/i, '');
+    const [archiveRes, tvRes] = await Promise.all([
+      fetch('https://archillect.com/archive', { headers: { 'User-Agent': 'Mozilla/5.0' } }).catch(() => null),
+      fetch('https://archillect.com/tv', { headers: { 'User-Agent': 'Mozilla/5.0' } }).catch(() => null),
+    ]);
+    if (archiveRes?.ok) {
+      const html = await archiveRes.text();
+      const ids = Array.from(
+        new Set([...html.matchAll(/href=["']\/(\d{4,})["']/gi)].map((m) => m[1]))
+      );
+      for (const postId of shuffleArray(ids.slice(0, 14)).slice(0, 4)) {
+        try {
+          const postRes = await fetch(`https://archillect.com/${postId}`, {
+            headers: { 'User-Agent': 'Mozilla/5.0' },
+          });
+          if (!postRes.ok) continue;
+          const postHtml = await postRes.text();
+          if (/\.gif(\?|$)/i.test(postHtml)) signals.add('kinetic');
+          const sourcesSection =
+            postHtml.match(/<div[^>]+id=["']sources["'][^>]*>([\s\S]*?)<\/div>/i)?.[1] || '';
+          for (const m of sourcesSection.matchAll(/([a-z]{5,18})\.tumblr\.com/gi)) {
+            const blog = m[1].toLowerCase();
+            if (!/archillect|google/.test(blog)) signals.add(blog);
+          }
+        } catch {
+          // Ignore single post probe error
+        }
+      }
+    }
+    if (tvRes?.ok) {
+      signals.add('motion');
+      signals.add('loop');
     }
   } catch {
-    // Keep default creator
+    // Graceful fallback to baseline core lexicon
   }
-
-  const isGif = /\.gif(\?|$)/i.test(imageUrl);
-  const tagSet = VISUAL_TAGS[Number(postId) % VISUAL_TAGS.length];
-
-  return {
-    title: `Archival Plate #${postId}`,
-    creator: creator.slice(0, 80),
-    kind: isGif ? 'motion' : 'still',
-    source: 'curated',
-    sourceLabel: 'Visual Archive',
-    sourceUrl: pageUrl,
-    creditUrl: primaryCreditUrl,
-    imageUrl,
-    aspectRatio: isGif ? '4/3' : '3/4',
-    tags: isGif ? ['motion', ...tagSet] : tagSet,
-    isReferenceAnchor: true,
-  };
+  return Array.from(signals);
 }
 
-async function fetchArchillectAnchors() {
-  const [archiveRes, tvRes] = await Promise.all([
-    fetch('https://archillect.com/archive', { headers: { 'User-Agent': 'Mozilla/5.0' } }).catch(() => null),
-    fetch('https://archillect.com/tv', { headers: { 'User-Agent': 'Mozilla/5.0' } }).catch(() => null),
-  ]);
-
-  const anchorItems = [];
-
-  if (archiveRes?.ok) {
-    const html = await archiveRes.text();
-    const ids = Array.from(
-      new Set([...html.matchAll(/href=["']\/(\d{4,})["']/gi)].map((m) => m[1]))
-    );
-    const latestNum = Number(ids[0]) || 410000;
-    const randomHistorical = Array.from({ length: 4 }, () =>
-      String(Math.max(10000, Math.floor(Math.random() * latestNum)))
-    );
-    const chosenIds = shuffleArray([...ids.slice(0, 14), ...randomHistorical]).slice(0, 8);
-    const posts = await Promise.all(chosenIds.map((id) => fetchArchillectPost(id).catch(() => null)));
-    anchorItems.push(...posts.filter(Boolean));
-  }
-
-  if (tvRes?.ok) {
-    const tvHtml = await tvRes.text();
-    const gifUrls = Array.from(
-      new Set(
-        [...tvHtml.matchAll(/https?:\/\/[^"'\s<>]+\.gif(?:\?[^"'\s<>]*)?/gi)].map((m) => m[0])
-      )
-    ).filter((u) => !REJECTED_PATTERNS.test(u));
-
-    for (const gifUrl of gifUrls.slice(0, 5)) {
-      anchorItems.push({
-        title: `Kinetic Visual Loop ${gifUrl.slice(-8, -4).toUpperCase() || 'TV'}`,
-        creator: 'Curated Motion Archive',
-        kind: 'motion',
-        source: 'curated',
-        sourceLabel: 'Visual Archive',
-        sourceUrl: 'https://archillect.com/tv',
-        creditUrl: 'https://archillect.com/tv',
-        imageUrl: gifUrl,
-        aspectRatio: '4/3',
-        tags: ['motion', 'kinetic', 'minimalism'],
-        isReferenceAnchor: true,
-      });
-    }
-  }
-
-  return anchorItems;
-}
-
-async function fetchTumblrAnchorsAndProfile() {
+async function sampleTumblrProfile() {
   const randomOffset = Math.floor(Math.random() * 2400);
   const endpoints = [
     'https://pappater.tumblr.com/api/read/json?start=0&num=20',
@@ -379,7 +394,7 @@ async function fetchTumblrAnchorsAndProfile() {
 
   const extractedTerms = new Set(CORE_FEELING_TERMS);
   const extractedTopics = new Set();
-  const anchorItems = [];
+  const ratios = [];
 
   await Promise.all(
     endpoints.map(async (url) => {
@@ -393,7 +408,7 @@ async function fetchTumblrAnchorsAndProfile() {
         for (const post of parsed.posts || []) {
           const postTags = (Array.isArray(post.tags) ? post.tags : [])
             .map((t) => String(t).trim())
-            .filter((t) => t && !/archillect|xkiopechirom/i.test(t));
+            .filter((t) => t && !/archillect|xkiopechirom|pappater/i.test(t));
 
           for (const t of postTags) {
             const lower = t.toLowerCase();
@@ -410,37 +425,9 @@ async function fetchTumblrAnchorsAndProfile() {
             if (word.length >= 5) extractedTerms.add(word);
           }
 
-          const imgUrl = post['photo-url-1280'] || post['photo-url-500'];
-          if (!imgUrl) continue;
-          const isGif = /\.gif(\?|$)/i.test(imgUrl);
           const w = Number(post.width || 0);
           const h = Number(post.height || 0);
-          const aspectRatio =
-            w && h
-              ? w / h >= 1.55
-                ? '16/9'
-                : w / h >= 1.15
-                ? '4/3'
-                : w / h >= 0.85
-                ? '1/1'
-                : '3/4'
-              : '4/3';
-
-          anchorItems.push({
-            title: (caption || `Editorial Plate #${String(post.id || '').slice(-4)}`).slice(0, 72),
-            creator: String(post['reblogged-from-name'] || 'pappater.tumblr.com').slice(0, 80),
-            kind: isGif ? 'motion' : 'still',
-            source: 'tumblr',
-            sourceLabel: 'Tumblr Visual Feed',
-            sourceUrl: post['url-with-slug'] || post.url || 'https://pappater.tumblr.com/',
-            creditUrl: post['url-with-slug'] || post.url || 'https://pappater.tumblr.com/',
-            imageUrl: imgUrl,
-            aspectRatio,
-            width: w || undefined,
-            height: h || undefined,
-            tags: postTags.slice(0, 3).length > 0 ? postTags.slice(0, 3) : [isGif ? 'motion' : 'editorial', 'surreal'],
-            isReferenceAnchor: true,
-          });
+          if (w > 0 && h > 0) ratios.push(w / h);
         }
       } catch {
         // Ignore single batch failure
@@ -448,10 +435,15 @@ async function fetchTumblrAnchorsAndProfile() {
     })
   );
 
+  const refAspectMean =
+    ratios.length > 0
+      ? ratios.reduce((sum, r) => sum + r, 0) / ratios.length
+      : 0.92;
+
   return {
     refTerms: Array.from(extractedTerms),
     refTopics: Array.from(extractedTopics).slice(0, 8),
-    anchorItems,
+    refAspectMean,
   };
 }
 
@@ -622,6 +614,37 @@ async function fetchArtic(query) {
     }));
 }
 
+async function fetchVam(query) {
+  const url = `https://api.vam.ac.uk/v2/objects/search?q=${encodeURIComponent(
+    query
+  )}&images_exist=1&page_size=8`;
+  const res = await fetch(url);
+  if (!res.ok) return [];
+  const json = await res.json();
+  return (json.records || [])
+    .filter((rec) => rec._primaryImageId && rec._primaryTitle)
+    .map((rec) => {
+      const imgUrl = `https://framemark.vam.ac.uk/collections/${rec._primaryImageId}/full/!900,900/0/default.jpg`;
+      const pageUrl = rec.systemNumber
+        ? `https://collections.vam.ac.uk/item/${rec.systemNumber}`
+        : imgUrl;
+      return {
+        title: String(rec._primaryTitle).slice(0, 72),
+        creator: String(rec._primaryMaker?.name || 'Victoria & Albert Museum').trim(),
+        kind: /print|poster|drawing|etching|engraving/i.test(rec.objectType || '')
+          ? 'figure'
+          : 'still',
+        source: 'openverse',
+        sourceLabel: 'V&A Museum',
+        sourceUrl: pageUrl,
+        creditUrl: pageUrl,
+        imageUrl: imgUrl,
+        aspectRatio: '3/4',
+        tags: [rec.objectType || 'Design', query].filter(Boolean),
+      };
+    });
+}
+
 function toFirestoreValue(val) {
   if (typeof val === 'boolean') return { booleanValue: val };
   if (typeof val === 'number') {
@@ -772,57 +795,86 @@ async function main() {
     existing = [];
   }
 
-  // Strip any disallowed or noisy items from previous runs
-  existing = existing.filter((item) => isCleanCandidate(item));
+  // Strip disallowed, noisy, or taken-down placeholder items from previous runs
+  const candidateExisting = existing.filter((item) => isCleanCandidate(item));
+  const aliveFlags = await Promise.all(
+    candidateExisting.map((item) => isExistingPlateAlive(item))
+  );
+  const purgedCount = candidateExisting.length - aliveFlags.filter(Boolean).length;
+  existing = candidateExisting.filter((_, idx) => aliveFlags[idx]);
+  if (purgedCount > 0) {
+    console.log(`Purged ${purgedCount} removed/takedown plate(s) from archive.`);
+  }
 
-  const seenUrls = new Set(existing.map((i) => canonicalUrlKey(i.imageUrl)).filter(Boolean));
-  const seenTitles = new Set(existing.map((i) => normalizedTitleKey(i.title)).filter(Boolean));
+  const seenUrls = new Set();
+  const seenTitles = new Set();
+  const seenHashes = new Set();
+  const dedupedExisting = [];
+  for (const item of existing) {
+    const urlKey = canonicalUrlKey(item.imageUrl);
+    const titleKey = normalizedTitleKey(item.title);
+    const hashKey = item.contentHash || '';
+    if (!urlKey || seenUrls.has(urlKey)) continue;
+    if (titleKey && seenTitles.has(titleKey)) continue;
+    if (hashKey && seenHashes.has(hashKey)) continue;
+    seenUrls.add(urlKey);
+    if (titleKey) seenTitles.add(titleKey);
+    if (hashKey) seenHashes.add(hashKey);
+    dedupedExisting.push(item);
+  }
+  existing = dedupedExisting;
+
   let nextIdx =
     existing.reduce((max, item) => Math.max(max, item.indexNumber || 0), 16) + 1;
 
-  console.log('1. Sampling Archillect & pappater.tumblr.com aesthetic references...');
-  const [archillectAnchors, tumblrData] = await Promise.all([
-    fetchArchillectAnchors().catch(() => []),
-    fetchTumblrAnchorsAndProfile().catch(() => ({
+  console.log('1. Building aesthetic reference profile from Archillect & pappater.tumblr.com (profile only)...');
+  const [archSignals, tumblrProfile] = await Promise.all([
+    sampleArchillectSignals().catch(() => []),
+    sampleTumblrProfile().catch(() => ({
       refTerms: CORE_FEELING_TERMS,
       refTopics: [],
-      anchorItems: [],
+      refAspectMean: 0.92,
     })),
   ]);
 
-  const queryTopics = shuffleArray([...BASE_TOPICS, ...tumblrData.refTopics]).slice(0, 3);
-  console.log(`2. Pulling open-access candidates for reference topics: ${queryTopics.join(', ')}`);
+  const refProfile = {
+    refTerms: Array.from(new Set([...tumblrProfile.refTerms, ...archSignals])),
+    refTopics: tumblrProfile.refTopics,
+    refAspectMean: tumblrProfile.refAspectMean,
+  };
+
+  const queryTopics = shuffleArray([...BASE_TOPICS, ...refProfile.refTopics]).slice(0, 4);
+  console.log(
+    `2. Pulling external-only candidates matching profile topics: ${queryTopics.join(', ')}`
+  );
 
   const externalBatches = await Promise.all(
     queryTopics.map(async (topic) => {
-      const [flickr, openverseFlickr, openverseGif, openverse, met, cleveland, artic] =
+      const [flickr, openverseFlickr, openverseGif, openverse, vam, met, cleveland, artic] =
         await Promise.all([
           fetchFlickr(topic).catch(() => []),
           fetchOpenverse(topic, '', 'flickr').catch(() => []),
           fetchOpenverse(topic, 'gif').catch(() => []),
           fetchOpenverse(topic).catch(() => []),
+          fetchVam(topic).catch(() => []),
           fetchMet(topic).catch(() => []),
           fetchCleveland(topic).catch(() => []),
           fetchArtic(topic).catch(() => []),
         ]);
-      return [...openverseGif, ...flickr, ...openverseFlickr, ...met, ...cleveland, ...artic, ...openverse];
+      return [
+        ...openverseGif,
+        ...flickr,
+        ...openverseFlickr,
+        ...vam,
+        ...met,
+        ...cleveland,
+        ...artic,
+        ...openverse,
+      ];
     })
   );
 
-  // Interleave reference anchors + verified external candidates so stream blends both seamlessly
-  const buckets = [
-    shuffleArray(archillectAnchors),
-    shuffleArray(tumblrData.anchorItems),
-    shuffleArray(externalBatches.flat()),
-  ];
-
-  const candidates = [];
-  const maxLen = Math.max(...buckets.map((b) => b.length), 0);
-  for (let i = 0; i < maxLen; i += 1) {
-    for (const bucket of buckets) {
-      if (bucket[i]) candidates.push(bucket[i]);
-    }
-  }
+  const candidates = shuffleArray(externalBatches.flat());
 
   const additions = [];
   for (const raw of candidates) {
@@ -836,16 +888,18 @@ async function main() {
     const metrics = deterministicScore(`${raw.title}:${raw.imageUrl}`, raw.kind);
     if (metrics.score < MIN_SCORE) continue;
 
-    // Verify media URL actually resolves cleanly to a valid image with sufficient resolution
-    const probe = await inspectRemoteImage(raw.imageUrl);
+    // Verify media URL actually resolves cleanly to a real image (not a takedown placeholder)
+    const probe = await inspectRemoteImage(raw.imageUrl, raw.kind);
     if (!probe.ok) continue;
+    if (probe.contentHash && seenHashes.has(probe.contentHash)) continue;
 
     // Compare external candidates against the Archillect + pappater.tumblr.com reference feeling
-    const feelingScore = computeReferenceFeelingMatch(raw, tumblrData.refTerms, probe);
+    const feelingScore = computeReferenceFeelingMatch(raw, refProfile, probe);
     if (feelingScore < MIN_FEELING_MATCH) continue;
 
     seenUrls.add(urlKey);
     if (titleKey) seenTitles.add(titleKey);
+    if (probe.contentHash) seenHashes.add(probe.contentHash);
 
     const w = probe.width || raw.width;
     const h = probe.height || raw.height;
@@ -871,6 +925,7 @@ async function main() {
       sourceUrl: raw.sourceUrl,
       creditUrl: raw.creditUrl || raw.sourceUrl,
       imageUrl: raw.imageUrl,
+      contentHash: probe.contentHash,
       aspectRatio,
       width: w,
       height: h,
@@ -887,7 +942,7 @@ async function main() {
   await fs.mkdir(path.dirname(ARCHIVE_PATH), { recursive: true });
   await fs.writeFile(ARCHIVE_PATH, `${JSON.stringify(merged, null, 2)}\n`, 'utf8');
   console.log(
-    `Saved ${additions.length} feeling-matched new plates (total ${merged.length}, min feeling ${MIN_FEELING_MATCH}%) to ${ARCHIVE_PATH}`
+    `Saved ${additions.length} feeling-matched external plate(s) (total ${merged.length}, min feeling ${MIN_FEELING_MATCH}%) to ${ARCHIVE_PATH}`
   );
 
   const syncBatch = [...additions, ...existing.slice(0, 24)];

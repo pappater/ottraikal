@@ -10,6 +10,7 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
+import { verifyUrlIsNotTakedown } from '../services/scraper';
 import type { ArchiveItem } from '../types/archive';
 import { ProceduralVisual } from './ProceduralVisual';
 
@@ -19,6 +20,7 @@ interface TvModeProps {
   onRequireSignIn: () => void;
   onExit: () => void;
   onToggleSave: (id: string) => void;
+  onDeadMediaDetected?: (id: string) => void;
 }
 
 function shuffleIds(ids: string[]): string[] {
@@ -113,6 +115,7 @@ export function TvMode({
   onRequireSignIn,
   onExit,
   onToggleSave,
+  onDeadMediaDetected,
 }: TvModeProps) {
   const [failedIds, setFailedIds] = useState<Set<string>>(() => new Set());
 
@@ -352,6 +355,7 @@ export function TvMode({
             referrerPolicy="no-referrer"
             onError={() => {
               setFailedIds((prev) => new Set(prev).add(currentItem.id));
+              onDeadMediaDetected?.(currentItem.id);
               advanceNext();
             }}
             onLoad={(e) => {
@@ -360,7 +364,24 @@ export function TvMode({
                 e.currentTarget.naturalHeight < 10
               ) {
                 setFailedIds((prev) => new Set(prev).add(currentItem.id));
+                onDeadMediaDetected?.(currentItem.id);
                 advanceNext();
+                return;
+              }
+              if (
+                currentItem.imageUrl &&
+                /media\.tumblr\.com/i.test(currentItem.imageUrl)
+              ) {
+                const checkId = currentItem.id;
+                void verifyUrlIsNotTakedown(currentItem.imageUrl, 'motion').then(
+                  (ok) => {
+                    if (!ok) {
+                      setFailedIds((prev) => new Set(prev).add(checkId));
+                      onDeadMediaDetected?.(checkId);
+                      advanceNext();
+                    }
+                  }
+                );
               }
             }}
             className="max-w-full max-h-[74vh] object-contain"

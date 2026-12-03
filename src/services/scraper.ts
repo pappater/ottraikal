@@ -26,11 +26,16 @@ export function canonicalMediaKey(url?: string): string {
   if (!url) return '';
   try {
     const u = new URL(url);
-    // Normalize common CDN resize variants (Flickr _m/_b, Wikimedia thumb sizes, query params)
+    const host = u.hostname
+      .toLowerCase()
+      .replace(/^www\./, '')
+      .replace(/^(\d+|farm\d+|live)\./, '');
     const path = u.pathname
+      .replace(/_(250|400|500|540|640|1280)\.(jpe?g|png|gif|webp)$/i, '.$2')
       .replace(/_(m|n|z|c|b|o)\.(jpe?g|png|gif)$/i, '.$2')
+      .replace(/\/full\/[^/]+\/\d+\/default\.jpg$/i, '/full/default.jpg')
       .replace(/\/\d+px-/, '/');
-    return `${u.hostname.toLowerCase()}${path}`.toLowerCase();
+    return `${host}${path}`.toLowerCase();
   } catch {
     return url.trim().toLowerCase();
   }
@@ -250,18 +255,24 @@ export function isWikimediaPlate(item: {
 }
 
 export function isDisallowedSourcePlate(item: {
+  id?: string;
   source?: string;
   sourceLabel?: string;
+  creator?: string;
   imageUrl?: string;
   sourceUrl?: string;
   creditUrl?: string;
 }): boolean {
   if (isWikimediaPlate(item)) return true;
   if (item.source === 'nasa' || item.source === 'internetarchive') return true;
+  if (/^auto-(tumblr|archillect)-/i.test(item.id || '')) return true;
   const label = item.sourceLabel || '';
-  if (/nasa|internet archive/i.test(label)) return true;
+  if (/nasa|internet archive|pappater|archillect/i.test(label)) return true;
+  if (/pappater\.tumblr\.com|archillect/i.test(item.creator || '')) return true;
   const urls = [item.imageUrl, item.sourceUrl, item.creditUrl].filter(Boolean) as string[];
-  return urls.some((u) => /images\.nasa\.gov|archive\.org/i.test(u));
+  return urls.some((u) =>
+    /images\.nasa\.gov|archive\.org|pappater\.tumblr\.com|archillect\.com/i.test(u)
+  );
 }
 
 const ARCHILLECT_CORE_FEELING_TERMS = [
@@ -352,20 +363,58 @@ function computeFeelingAlignment(
   vibeScore: number,
   refTerms: string[]
 ): number {
-  if (raw.source === 'tumblr') {
-    return Math.max(vibeScore, 80);
-  }
   const haystack = `${raw.title} ${raw.creator} ${raw.tags.join(' ')}`.toLowerCase();
   const matchedTerms = refTerms.filter((t) => haystack.includes(t)).length;
   const museumBonus =
-    raw.source === 'met' || raw.source === 'cleveland' || raw.source === 'artic' ? 8 : 0;
-  const motionBonus = raw.kind === 'motion' ? 5 : 0;
+    raw.source === 'met' ||
+    raw.source === 'cleveland' ||
+    raw.source === 'artic' ||
+    raw.source === 'vam'
+      ? 8
+      : 0;
+  const motionBonus = raw.kind === 'motion' ? 6 : 0;
   const semanticDelta = matchedTerms >= 2 ? 12 : matchedTerms === 1 ? 6 : -8;
-  return Math.max(0, Math.min(99, Math.round(vibeScore + museumBonus + motionBonus + semanticDelta)));
+  return Math.max(
+    0,
+    Math.min(99, Math.round(vibeScore + museumBonus + motionBonus + semanticDelta))
+  );
+}
+
+export const TAKEN_DOWN_URL_PATTERN =
+  /media_violation|user_guidelines|assets\.tumblr\.com\/images\/|photo_unavailable|image_not_found|content_removed/i;
+
+export async function verifyUrlIsNotTakedown(
+  url: string,
+  expectedKind?: MediaKind
+): Promise<boolean> {
+  if (!url || !/^https?:\/\//i.test(url)) return false;
+  if (TAKEN_DOWN_URL_PATTERN.test(url)) return false;
+  try {
+    const res = await fetchWithTimeout(
+      url,
+      { method: 'HEAD', redirect: 'follow' },
+      3500
+    );
+    if (res.status === 404 || res.status === 410) return false;
+    if (res.url && TAKEN_DOWN_URL_PATTERN.test(res.url)) return false;
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    if (ct && !ct.startsWith('image/')) return false;
+    if (
+      (expectedKind === 'motion' || /\.gif(\?|$)/i.test(url)) &&
+      ct &&
+      !/gif|webp/.test(ct)
+    ) {
+      return false;
+    }
+    return true;
+  } catch {
+    // Non-CORS hosts will throw on fetch; rely on <img onError> for those
+    return true;
+  }
 }
 
 const SPAM_TITLE_OR_URL_REGEX =
-  /\b(discord|meme|catgun|swank events|flyer|emoji|emoticon|avatar|pfp|wallpaper pack|logo_thick|archillect_tv|favicon|clipart|stock photo|shutterstock|gettyimages|istockphoto|dreamstime|123rf|alamy|depositphotos|tiktok|onlyfans|subscribe|giveaway|promo|sale|discount|voucher|coupon|test gif|placeholder|birthday|wedding|selfie|menu|invoice)\b/i;
+  /\b(discord|meme|catgun|swank events|flyer|emoji|emoticon|avatar|pfp|wallpaper pack|logo_thick|archillect_tv|favicon|clipart|stock photo|shutterstock|gettyimages|istockphoto|dreamstime|123rf|alamy|depositphotos|tiktok|onlyfans|subscribe|giveaway|promo|sale|discount|voucher|coupon|test gif|placeholder|birthday|wedding|selfie|menu|invoice|media_violation|user_guidelines|content_removed|photo_unavailable)\b/i;
 
 export function isIrritatingOrSpamAsset(item: {
   title?: string;
@@ -377,6 +426,7 @@ export function isIrritatingOrSpamAsset(item: {
 }): boolean {
   const url = (item.imageUrl || '').trim();
   if (!url) return true;
+  if (TAKEN_DOWN_URL_PATTERN.test(url)) return true;
   if (item.width && item.height && (item.width < 180 || item.height < 180)) {
     return true;
   }
@@ -389,62 +439,46 @@ export function isIrritatingOrSpamAsset(item: {
   return false;
 }
 
-async function scrapeTumblrFeed(
+async function scrapeVamMuseum(
   query: string,
-  mediaPreference: ScrapeConfig['mediaPreference'],
   limit: number
 ): Promise<RawScrapedAsset[]> {
-  // Sample randomized pages across the referenced pappater.tumblr.com visual archive (3,600+ posts)
-  const randomOffset = Math.floor(Math.random() * 1200);
-  const endpoint = `https://pappater.tumblr.com/api/read/json?start=${randomOffset}&num=24`;
+  const endpoint = `https://api.vam.ac.uk/v2/objects/search?q=${encodeURIComponent(
+    query
+  )}&images_exist=1&page_size=${Math.min(18, limit * 2)}`;
   const res = await fetchWithTimeout(endpoint);
-  if (!res.ok) throw new Error(`Tumblr API error (${res.status})`);
-  const rawText = await res.text();
-  const jsonText = rawText
-    .replace(/^\s*var\s+tumblr_api_read\s*=\s*/, '')
-    .replace(/;\s*$/, '');
-  const parsed = JSON.parse(jsonText) as {
-    posts?: Array<{
-      id?: string;
-      type?: string;
-      url?: string;
-      'url-with-slug'?: string;
-      width?: number;
-      height?: number;
-      tags?: string[];
-      'photo-caption'?: string;
-      'photo-url-1280'?: string;
-      'photo-url-500'?: string;
-      'reblogged-from-name'?: string;
-    }>;
-  };
+  if (!res.ok) throw new Error(`V&A Museum API error (${res.status})`);
+  const json = await res.json();
+  const records = (json?.records ?? []) as Array<{
+    systemNumber?: string;
+    _primaryTitle?: string;
+    _primaryImageId?: string;
+    _primaryMaker?: { name?: string };
+    objectType?: string;
+  }>;
 
   const results: RawScrapedAsset[] = [];
-  for (const post of parsed.posts ?? []) {
-    const imgUrl = post['photo-url-1280'] || post['photo-url-500'];
-    if (!imgUrl) continue;
-    const isGif = /\.gif(\?|$)/i.test(imgUrl);
-    const kind: MediaKind = isGif ? 'motion' : 'still';
-    if (mediaPreference !== 'all' && kind !== mediaPreference) continue;
-
-    const caption = stripHtml(post['photo-caption'] || '');
-    const title = caption
-      ? caption.slice(0, 72)
-      : `Tumblr Visual Plate #${(post.id || '').slice(-4)}`;
+  for (const rec of records) {
+    if (!rec._primaryImageId || !rec._primaryTitle) continue;
+    const imgUrl = `https://framemark.vam.ac.uk/collections/${rec._primaryImageId}/full/!900,900/0/default.jpg`;
+    const isPrintOrDrawing = /print|poster|drawing|etching|engraving|photograph/i.test(
+      rec.objectType || ''
+    );
+    const pageUrl = rec.systemNumber
+      ? `https://collections.vam.ac.uk/item/${rec.systemNumber}`
+      : imgUrl;
 
     results.push({
-      title,
-      creator: post['reblogged-from-name'] || 'pappater.tumblr.com',
-      kind,
-      source: 'tumblr',
-      sourceLabel: 'Tumblr Visual Feed',
-      sourceUrl: post['url-with-slug'] || post.url || 'https://pappater.tumblr.com/',
-      creditUrl: post['url-with-slug'] || post.url || 'https://pappater.tumblr.com/',
+      title: rec._primaryTitle.slice(0, 72),
+      creator: rec._primaryMaker?.name?.trim() || 'Victoria & Albert Museum',
+      kind: isPrintOrDrawing ? 'figure' : 'still',
+      source: 'vam',
+      sourceLabel: 'V&A Museum',
+      sourceUrl: pageUrl,
+      creditUrl: pageUrl,
       imageUrl: imgUrl,
-      aspectRatio: inferAspectRatio(post.width, post.height),
-      width: post.width,
-      height: post.height,
-      tags: (post.tags && post.tags.length > 0 ? post.tags : ['tumblr', query]).slice(0, 3),
+      aspectRatio: '3/4',
+      tags: [rec.objectType || 'Design', query].filter(Boolean).slice(0, 3),
     });
 
     if (results.length >= limit) break;
@@ -561,19 +595,22 @@ export async function fetchLiveMotionBatch(
     'monochrome abstract',
     'retrofuturism',
     'surreal art',
+    'minimal contrast',
   ];
 
-  const ovQuery = openverseQueries[Math.floor(Math.random() * openverseQueries.length)];
+  const ovQueryA = openverseQueries[Math.floor(Math.random() * openverseQueries.length)];
+  const ovQueryB =
+    openverseQueries[(openverseQueries.indexOf(ovQueryA) + 2) % openverseQueries.length];
   const refTerms = await getReferenceFeelingTerms();
 
-  const [tumblrMotionA, tumblrMotionB, openverseGifs, flickrGifs] = await Promise.all([
-    scrapeTumblrFeed('motion', 'motion', 8).catch(() => []),
-    scrapeTumblrFeed('surreal', 'motion', 8).catch(() => []),
-    scrapeOpenverse(ovQuery, 'motion', 6).catch(() => []),
-    scrapeOpenverse(ovQuery, 'motion', 6, 'flickr').catch(() => []),
+  const [openverseGifsA, openverseGifsB, flickrGifsA, flickrGifsB] = await Promise.all([
+    scrapeOpenverse(ovQueryA, 'motion', 8).catch(() => []),
+    scrapeOpenverse(ovQueryB, 'motion', 8).catch(() => []),
+    scrapeOpenverse(ovQueryA, 'motion', 6, 'flickr').catch(() => []),
+    scrapeOpenverse(ovQueryB, 'motion', 6, 'flickr').catch(() => []),
   ]);
 
-  const pool = [...tumblrMotionA, ...tumblrMotionB, ...flickrGifs, ...openverseGifs].filter(
+  const pool = [...flickrGifsA, ...openverseGifsA, ...flickrGifsB, ...openverseGifsB].filter(
     (item) =>
       item.kind === 'motion' &&
       Boolean(item.imageUrl) &&
@@ -591,6 +628,9 @@ export async function fetchLiveMotionBatch(
       continue;
     }
 
+    const isLive = await verifyUrlIsNotTakedown(raw.imageUrl, raw.kind);
+    if (!isLive) continue;
+
     const analysis = await analyzeVisualStimulation(raw.imageUrl, raw.kind, raw.title);
     const feelingScore = computeFeelingAlignment(raw, analysis.vibeScore, refTerms);
     if (analysis.metrics.score < 68 || feelingScore < 66) continue;
@@ -598,13 +638,14 @@ export async function fetchLiveMotionBatch(
     existingKeys.add(key);
     if (titleKey) existingTitles.add(titleKey);
 
+    const persistedSource = raw.source === 'vam' ? 'openverse' : raw.source;
     results.push({
-      id: `${raw.source}-motion-${Date.now()}-${results.length}-${Math.random().toString(36).slice(2, 6)}`,
+      id: `${persistedSource}-motion-${Date.now()}-${results.length}-${Math.random().toString(36).slice(2, 6)}`,
       indexNumber: idx++,
       title: raw.title,
       creator: raw.creator,
       kind: 'motion',
-      source: raw.source,
+      source: persistedSource,
       sourceLabel: raw.sourceLabel,
       sourceUrl: raw.sourceUrl,
       creditUrl: raw.creditUrl || raw.sourceUrl,
@@ -660,14 +701,14 @@ export async function runAutonomousScrape(
     );
   }
 
-  if (config.sources.includes('tumblr')) {
+  if (config.sources.includes('vam') && config.mediaPreference !== 'motion') {
     tasks.push(
-      scrapeTumblrFeed(config.query, config.mediaPreference, perSourceLimit)
+      scrapeVamMuseum(config.query, perSourceLimit)
         .then((items) => {
           rawAssets.push(...items);
         })
         .catch((err) => {
-          errors.push(`Tumblr: ${err instanceof Error ? err.message : 'Network error'}`);
+          errors.push(`V&A Museum: ${err instanceof Error ? err.message : 'Network error'}`);
         })
     );
   }
@@ -720,7 +761,7 @@ export async function runAutonomousScrape(
     );
   }
 
-  onProgress?.('Fetching open-access candidates & comparing against reference aesthetics...');
+  onProgress?.('Sampling Archillect & Tumblr aesthetic profile & comparing external matches...');
   const [refTerms] = await Promise.all([getReferenceFeelingTerms(), Promise.all(tasks)]);
 
   const uniqueAssets: RawScrapedAsset[] = [];
@@ -747,18 +788,22 @@ export async function runAutonomousScrape(
     const raw = uniqueAssets[i];
     onProgress?.(`Comparing aesthetic match ${i + 1} of ${uniqueAssets.length}: ${raw.title}`);
 
+    const isLive = await verifyUrlIsNotTakedown(raw.imageUrl, raw.kind);
+    if (!isLive) continue;
+
     const analysis = await analyzeVisualStimulation(raw.imageUrl, raw.kind, raw.title);
     const feelingScore = computeFeelingAlignment(raw, analysis.vibeScore, refTerms);
     const accepted =
       analysis.metrics.score >= config.minScore && feelingScore >= 66;
 
+    const persistedSource = raw.source === 'vam' ? 'openverse' : raw.source;
     const item: ArchiveItem = {
-      id: `${raw.source}-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`,
+      id: `${persistedSource}-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`,
       indexNumber: indexCounter++,
       title: raw.title,
       creator: raw.creator,
       kind: raw.kind,
-      source: raw.source,
+      source: persistedSource,
       sourceLabel: raw.sourceLabel,
       sourceUrl: raw.sourceUrl,
       creditUrl: raw.creditUrl || raw.sourceUrl,

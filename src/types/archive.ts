@@ -68,7 +68,7 @@ export interface ScrapeCandidate {
 export type PublicScrapeSource =
   | 'openverse'
   | 'flickr'
-  | 'tumblr'
+  | 'vam'
   | 'met'
   | 'cleveland'
   | 'artic';

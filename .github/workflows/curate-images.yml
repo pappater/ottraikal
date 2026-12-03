@@ -1,0 +1,49 @@
+name: Curate Images
+
+on:
+  schedule:
+    # Runs automatically every 5 minutes on public GitHub repositories
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      target_additions:
+        description: 'Maximum new plates to add in this run (1-25)'
+        required: false
+        default: '8'
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: 'curate-images'
+  cancel-in-progress: true
+
+jobs:
+  curate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Curate feeling-matched visuals & purge removed placeholders
+        env:
+          PINTEREST_BOARD_RSS: ${{ vars.PINTEREST_BOARD_RSS }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          TARGET_ADDITIONS: ${{ inputs.target_additions || '8' }}
+        run: |
+          node scripts/curate.mjs
+          if [ -n "$(git status --porcelain public/curated-archive.json)" ]; then
+            BRANCH="${GITHUB_REF_NAME:-main}"
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add public/curated-archive.json
+            git commit -m "chore(archive): curate new high-stimulation plates"
+            git pull --rebase origin "$BRANCH" || true
+            git push origin "HEAD:$BRANCH"
+          fi
