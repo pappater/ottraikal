@@ -1,5 +1,293 @@
 [
   {
+    "id": "auto-curated-1796293542404-0",
+    "indexNumber": 45,
+    "title": "Archival Plate #337063",
+    "creator": "ocula.com",
+    "kind": "still",
+    "source": "curated",
+    "sourceLabel": "Visual Archive",
+    "sourceUrl": "https://archillect.com/337063",
+    "creditUrl": "http://ocula.com/art-galleries/hauser-wirth/exhibitions/lucio-fontana-walking-the-space-spatial-envir/",
+    "imageUrl": "https://66.media.tumblr.com/2971065a2fdee845b5790cc4d40331ed/da59b0a0612c61df-00/s1280x1920/ca06496806367ef49dba80f65cf13fec4539657a.jpg",
+    "aspectRatio": "3/4",
+    "width": 960,
+    "height": 1200,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 86,
+      "contrast": 84,
+      "complexity": 93,
+      "chroma": 88,
+      "symmetry": 73,
+      "method": "heuristic"
+    },
+    "tags": [
+      "surreal",
+      "editorial"
+    ],
+    "curatedAt": "2026-12-03T10:25:42.404Z",
+    "saved": false
+  },
+  {
+    "id": "auto-tumblr-1796293542744-1",
+    "indexNumber": 46,
+    "title": "Editorial Plate #8672",
+    "creator": "pappater.tumblr.com",
+    "kind": "still",
+    "source": "tumblr",
+    "sourceLabel": "Tumblr Visual Feed",
+    "sourceUrl": "https://pappater.tumblr.com/post/698199992844828672",
+    "creditUrl": "https://pappater.tumblr.com/post/698199992844828672",
+    "imageUrl": "https://64.media.tumblr.com/e740fed8cdeef024039aed4ffc62b59a/a39fcdb87ee9a7e4-53/s1280x1920/d2d6ecd441b2c0e9f34d28ac9d837b904f9c5d2c.jpg",
+    "aspectRatio": "3/4",
+    "width": 1200,
+    "height": 1500,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 82,
+      "contrast": 80,
+      "complexity": 81,
+      "chroma": 93,
+      "symmetry": 72,
+      "method": "heuristic"
+    },
+    "tags": [
+      "editorial",
+      "surreal"
+    ],
+    "curatedAt": "2026-12-03T10:25:42.744Z",
+    "saved": false
+  },
+  {
+    "id": "auto-curated-1796293543086-2",
+    "indexNumber": 47,
+    "title": "Archival Plate #66731",
+    "creator": "weheartit.com",
+    "kind": "still",
+    "source": "curated",
+    "sourceLabel": "Visual Archive",
+    "sourceUrl": "https://archillect.com/66731",
+    "creditUrl": "http://weheartit.com/entry/126165789/dashboard",
+    "imageUrl": "https://66.media.tumblr.com/eb78bae9188b546ba5cedfd290b251b1/tumblr_n8svz0JgOw1s2cqmjo1_400.jpg",
+    "aspectRatio": "3/4",
+    "width": 400,
+    "height": 509,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 84,
+      "contrast": 78,
+      "complexity": 89,
+      "chroma": 80,
+      "symmetry": 92,
+      "method": "heuristic"
+    },
+    "tags": [
+      "collage",
+      "illustration"
+    ],
+    "curatedAt": "2026-12-03T10:25:43.086Z",
+    "saved": false
+  },
+  {
+    "id": "auto-tumblr-1796293543247-3",
+    "indexNumber": 48,
+    "title": "Editorial Plate #1600",
+    "creator": "pappater.tumblr.com",
+    "kind": "still",
+    "source": "tumblr",
+    "sourceLabel": "Tumblr Visual Feed",
+    "sourceUrl": "https://pappater.tumblr.com/post/830895820951961600",
+    "creditUrl": "https://pappater.tumblr.com/post/830895820951961600",
+    "imageUrl": "https://64.media.tumblr.com/f4900350f8dbfb3d6c82d7693fb233c3/3706dfae87703329-28/s1280x1920/b5375de5097ffffda4a19fbd1d368b19648dba53.jpg",
+    "aspectRatio": "1/1",
+    "width": 736,
+    "height": 736,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 82,
+      "contrast": 82,
+      "complexity": 75,
+      "chroma": 91,
+      "symmetry": 85,
+      "method": "heuristic"
+    },
+    "tags": [
+      "editorial",
+      "surreal"
+    ],
+    "curatedAt": "2026-12-03T10:25:43.247Z",
+    "saved": false
+  },
+  {
+    "id": "auto-curated-1796293543411-4",
+    "indexNumber": 49,
+    "title": "Archival Plate #410182",
+    "creator": "symmetrysymptom",
+    "kind": "still",
+    "source": "curated",
+    "sourceLabel": "Visual Archive",
+    "sourceUrl": "https://archillect.com/410182",
+    "creditUrl": "http://symmetrysymptom.tumblr.com/post/631155540429586432",
+    "imageUrl": "https://66.media.tumblr.com/132d9af5d9241b71564353914cec3481/600892cd68e0c7e8-19/s1280x1920/b2edf2ea9da9737f096b5afd3b95c3db7ccb85b3.jpg",
+    "aspectRatio": "3/4",
+    "width": 1280,
+    "height": 1687,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 86,
+      "contrast": 80,
+      "complexity": 92,
+      "chroma": 89,
+      "symmetry": 84,
+      "method": "heuristic"
+    },
+    "tags": [
+      "sculpture",
+      "contrast"
+    ],
+    "curatedAt": "2026-12-03T10:25:43.411Z",
+    "saved": false
+  },
+  {
+    "id": "auto-tumblr-1796293543708-5",
+    "indexNumber": 50,
+    "title": "Editorial Plate #0400",
+    "creator": "pappater.tumblr.com",
+    "kind": "still",
+    "source": "tumblr",
+    "sourceLabel": "Tumblr Visual Feed",
+    "sourceUrl": "https://pappater.tumblr.com/post/698195868098150400",
+    "creditUrl": "https://pappater.tumblr.com/post/698195868098150400",
+    "imageUrl": "https://64.media.tumblr.com/3500c134ee0f3f49fb7b018b0db4ee8d/51f546b27a1ee8ef-8a/s1280x1920/1ff00869aaa467aa3e9f235c3cdcb980ef2007ae.jpg",
+    "aspectRatio": "3/4",
+    "width": 1200,
+    "height": 1628,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 79,
+      "contrast": 74,
+      "complexity": 88,
+      "chroma": 77,
+      "symmetry": 74,
+      "method": "heuristic"
+    },
+    "tags": [
+      "editorial",
+      "surreal"
+    ],
+    "curatedAt": "2026-12-03T10:25:43.708Z",
+    "saved": false
+  },
+  {
+    "id": "auto-tumblr-1796293544042-6",
+    "indexNumber": 51,
+    "title": "Editorial Plate #5664",
+    "creator": "pappater.tumblr.com",
+    "kind": "still",
+    "source": "tumblr",
+    "sourceLabel": "Tumblr Visual Feed",
+    "sourceUrl": "https://pappater.tumblr.com/post/698199991499505664",
+    "creditUrl": "https://pappater.tumblr.com/post/698199991499505664",
+    "imageUrl": "https://64.media.tumblr.com/beeb91c60eab657a1b669e0b33182e08/23003a013e16aee9-ba/s1280x1920/8806d335192217db89a1424e7e5ddbd71bcbc86a.jpg",
+    "aspectRatio": "3/4",
+    "width": 868,
+    "height": 1280,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 80,
+      "contrast": 72,
+      "complexity": 93,
+      "chroma": 79,
+      "symmetry": 74,
+      "method": "heuristic"
+    },
+    "tags": [
+      "editorial",
+      "surreal"
+    ],
+    "curatedAt": "2026-12-03T10:25:44.042Z",
+    "saved": false
+  },
+  {
+    "id": "auto-tumblr-1796293544457-7",
+    "indexNumber": 52,
+    "title": "Editorial Plate #3200",
+    "creator": "pappater.tumblr.com",
+    "kind": "still",
+    "source": "tumblr",
+    "sourceLabel": "Tumblr Visual Feed",
+    "sourceUrl": "https://pappater.tumblr.com/post/796240957477683200",
+    "creditUrl": "https://pappater.tumblr.com/post/796240957477683200",
+    "imageUrl": "https://64.media.tumblr.com/2cfd0ad225fdaee08f0642cc3a7e3683/0473448c3fa89ce8-9b/s1280x1920/0602aa65f03321dd3430caaf9197a7a24445ff8f.jpg",
+    "aspectRatio": "3/4",
+    "width": 1280,
+    "height": 1600,
+    "palette": [
+      "#09090B",
+      "#27272A",
+      "#71717A",
+      "#D4D4D8",
+      "#FAFAFA"
+    ],
+    "metrics": {
+      "score": 78,
+      "contrast": 82,
+      "complexity": 80,
+      "chroma": 73,
+      "symmetry": 72,
+      "method": "heuristic"
+    },
+    "tags": [
+      "editorial",
+      "surreal"
+    ],
+    "curatedAt": "2026-12-03T10:25:44.457Z",
+    "saved": false
+  },
+  {
     "id": "auto-curated-1796237323430-0",
     "indexNumber": 37,
     "title": "Archival Plate #410185",
