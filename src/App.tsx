@@ -18,6 +18,7 @@ import { MasonryStream } from './components/MasonryStream';
 import { ScraperPanel } from './components/ScraperPanel';
 import { TvMode } from './components/TvMode';
 import { SEED_ARCHIVE_ITEMS } from './data/seedArchive';
+import gistConfig from './config/gist-config.json';
 import {
   auth,
   isStreamAdminUser,
@@ -205,10 +206,25 @@ export default function App() {
     return () => unsub();
   }, [authReady, user]);
 
-  // Hydrate growing curated-archive.json live from GitHub Contents API (60s edge) -> Raw -> local fallback
+  // Hydrate curated archive from GitHub Gist (single source of truth) with repo/local fallback
   useEffect(() => {
     let cancelled = false;
     let lastFetchAt = 0;
+
+    const extractGistId = (rawValue?: string): string => {
+      const trimmed = String(rawValue || '').trim();
+      if (!trimmed) return '';
+      if (/^[a-f0-9]{16,}$/i.test(trimmed)) return trimmed;
+      const cleaned = trimmed.replace(/[?#].*$/, '').replace(/\/+$/, '');
+      const parts = cleaned.split('/').filter(Boolean);
+      const last = parts[parts.length - 1] || '';
+      return /^[a-f0-9]{16,}$/i.test(last) ? last : '';
+    };
+
+    const rawEnvGist = import.meta.env.VITE_GIST_ID as string | undefined;
+    const rawEnvGistFile = import.meta.env.VITE_GIST_FILENAME as string | undefined;
+    const gistId = extractGistId(rawEnvGist || gistConfig.gistId);
+    const gistFilename = (rawEnvGistFile || gistConfig.filename || 'curated-archive.json').trim();
 
     const envRepo = import.meta.env.VITE_GITHUB_REPO as string | undefined;
     const envRef = (import.meta.env.VITE_GITHUB_REF as string | undefined) || 'main';
@@ -226,11 +242,79 @@ export default function App() {
       }
     }
 
+    const applyRemoteItems = (remoteItems: ArchiveItem[]) => {
+      const sanitized = remoteItems.filter(
+        (r) => !isDisallowedSourcePlate(r) && !isIrritatingOrSpamAsset(r)
+      );
+      if (sanitized.length === 0) return false;
+
+      setItems((prev) => {
+        const savedIds = new Set(prev.filter((it) => it.saved).map((it) => it.id));
+        const savedKeys = new Set(
+          prev
+            .filter((it) => it.saved)
+            .map((it) => canonicalMediaKey(it.imageUrl))
+            .filter(Boolean)
+        );
+        const normalized = sanitized.map((r) => ({
+          ...r,
+          saved:
+            savedIds.has(r.id) || savedKeys.has(canonicalMediaKey(r.imageUrl)),
+        }));
+        return deduplicatePlates([...normalized, ...prev]);
+      });
+      return true;
+    };
+
+    const fetchFromGist = async (): Promise<boolean> => {
+      if (!gistId) return false;
+      try {
+        const res = await fetch(
+          `https://api.github.com/gists/${encodeURIComponent(gistId)}`,
+          {
+            cache: 'no-store',
+            headers: { Accept: 'application/vnd.github+json' },
+          }
+        );
+        if (!res.ok) return false;
+        const gist = (await res.json()) as {
+          files?: Record<
+            string,
+            { filename?: string; content?: string; raw_url?: string; truncated?: boolean }
+          >;
+        };
+        const files = gist?.files || {};
+        const fileObj =
+          files[gistFilename] ||
+          Object.values(files).find((f) => f?.filename?.endsWith('.json'));
+        if (!fileObj) return true; // Gist exists; treat as authoritative source
+
+        let rawText = fileObj.content || '';
+        if (fileObj.truncated || !rawText) {
+          if (!fileObj.raw_url) return true;
+          const rawRes = await fetch(fileObj.raw_url, { cache: 'no-store' });
+          if (!rawRes.ok) return false;
+          rawText = await rawRes.text();
+        }
+        const parsed = JSON.parse(rawText) as ArchiveItem[] | null;
+        if (cancelled || !Array.isArray(parsed)) return true;
+        if (parsed.length > 0) applyRemoteItems(parsed);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
     const fetchLatestArchive = async () => {
       if (cancelled) return;
       const now = Date.now();
       if (now - lastFetchAt < 45000) return;
       lastFetchAt = now;
+
+      if (gistId) {
+        const loadedFromGist = await fetchFromGist();
+        if (loadedFromGist || cancelled) return;
+      }
 
       const cacheBucket = Math.floor(now / 60000);
       const candidates: Array<{ url: string; headers?: Record<string, string> }> = [];
@@ -262,27 +346,7 @@ export default function App() {
           if (cancelled || !Array.isArray(remoteItems) || remoteItems.length === 0) {
             continue;
           }
-          const sanitized = remoteItems.filter(
-            (r) => !isDisallowedSourcePlate(r) && !isIrritatingOrSpamAsset(r)
-          );
-          if (sanitized.length === 0) continue;
-
-          setItems((prev) => {
-            const savedIds = new Set(prev.filter((it) => it.saved).map((it) => it.id));
-            const savedKeys = new Set(
-              prev
-                .filter((it) => it.saved)
-                .map((it) => canonicalMediaKey(it.imageUrl))
-                .filter(Boolean)
-            );
-            const normalized = sanitized.map((r) => ({
-              ...r,
-              saved:
-                savedIds.has(r.id) || savedKeys.has(canonicalMediaKey(r.imageUrl)),
-            }));
-            return deduplicatePlates([...normalized, ...prev]);
-          });
-          return;
+          if (applyRemoteItems(remoteItems)) return;
         } catch {
           // Try next fallback URL
         }

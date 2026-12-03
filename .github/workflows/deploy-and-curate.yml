@@ -38,6 +38,7 @@ jobs:
         env:
           VITE_GITHUB_REPO: ${{ github.repository }}
           VITE_GITHUB_REF: ${{ github.ref_name }}
+          VITE_GIST_ID: ${{ vars.GIST_ID || secrets.GIST_ID }}
         run: npm run build
 
       - name: Upload Pages artifact

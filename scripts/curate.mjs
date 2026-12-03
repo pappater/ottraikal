@@ -17,6 +17,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 const ARCHIVE_PATH = path.resolve(process.cwd(), 'public', 'curated-archive.json');
+const GIST_CONFIG_PATH = path.resolve(process.cwd(), 'src', 'config', 'gist-config.json');
 const FIREBASE_CONFIG_PATH = path.resolve(process.cwd(), 'firebase-applet-config.json');
 const MIN_SCORE = 72;
 const MIN_FEELING_MATCH = 70;
@@ -785,14 +786,112 @@ async function syncPlatesToFirestore(itemsToSync) {
   console.log(`Synced ${synced} URL-pointer plate(s) directly to Firestore streamPlates.`);
 }
 
-async function main() {
-  let existing = [];
+function extractGistId(rawValue) {
+  const trimmed = String(rawValue || '').trim();
+  if (!trimmed) return '';
+  if (/^[a-f0-9]{16,}$/i.test(trimmed)) return trimmed;
+  const cleaned = trimmed.replace(/[?#].*$/, '').replace(/\/+$/, '');
+  const parts = cleaned.split('/').filter(Boolean);
+  const last = parts[parts.length - 1] || '';
+  return /^[a-f0-9]{16,}$/i.test(last) ? last : '';
+}
+
+async function resolveGistSettings() {
+  let cfg = {};
   try {
-    const raw = await fs.readFile(ARCHIVE_PATH, 'utf8');
-    existing = JSON.parse(raw);
-    if (!Array.isArray(existing)) existing = [];
+    cfg = JSON.parse(await fs.readFile(GIST_CONFIG_PATH, 'utf8'));
   } catch {
-    existing = [];
+    cfg = {};
+  }
+  const gistId = extractGistId(process.env.GIST_ID || cfg.gistId || '');
+  const gistFilename = String(
+    process.env.GIST_FILENAME || cfg.filename || 'curated-archive.json'
+  ).trim();
+  const gistToken = String(process.env.GIST_TOKEN || '').trim();
+  return { gistId, gistFilename, gistToken };
+}
+
+async function readExistingFromGist(gistId, gistFilename, gistToken) {
+  const headers = {
+    Accept: 'application/vnd.github+json',
+    'User-Agent': 'ottraikal-curator',
+  };
+  if (gistToken) headers.Authorization = `Bearer ${gistToken}`;
+
+  const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+    headers,
+  });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch Gist ${gistId}: HTTP ${res.status}`);
+  }
+  const gist = await res.json();
+  const files = gist?.files || {};
+  const fileObj =
+    files[gistFilename] || Object.values(files).find((f) => f?.filename?.endsWith('.json'));
+  if (!fileObj) return [];
+
+  let rawText = fileObj.content || '';
+  if (fileObj.truncated || !rawText) {
+    if (!fileObj.raw_url) return [];
+    const rawRes = await fetch(fileObj.raw_url, {
+      headers: { 'User-Agent': 'ottraikal-curator' },
+    });
+    if (!rawRes.ok) {
+      throw new Error(`Failed to fetch Gist raw_url: HTTP ${rawRes.status}`);
+    }
+    rawText = await rawRes.text();
+  }
+
+  try {
+    const parsed = JSON.parse(rawText);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+async function writeArchiveToGist(gistId, gistFilename, gistToken, merged) {
+  const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+    method: 'PATCH',
+    headers: {
+      Accept: 'application/vnd.github+json',
+      Authorization: `Bearer ${gistToken}`,
+      'Content-Type': 'application/json',
+      'User-Agent': 'ottraikal-curator',
+    },
+    body: JSON.stringify({
+      files: {
+        [gistFilename]: {
+          content: `${JSON.stringify(merged, null, 2)}\n`,
+        },
+      },
+    }),
+  });
+  if (!res.ok) {
+    const bodyText = await res.text().catch(() => '');
+    throw new Error(`Failed to update Gist ${gistId}: HTTP ${res.status} ${bodyText.slice(0, 200)}`);
+  }
+}
+
+async function main() {
+  const { gistId, gistFilename, gistToken } = await resolveGistSettings();
+  let existing = [];
+  if (gistId) {
+    try {
+      existing = await readExistingFromGist(gistId, gistFilename, gistToken);
+      console.log(`Loaded ${existing.length} existing plate(s) from Gist ${gistId} (${gistFilename}).`);
+    } catch (err) {
+      console.warn(String(err instanceof Error ? err.message : err));
+      existing = [];
+    }
+  } else {
+    try {
+      const raw = await fs.readFile(ARCHIVE_PATH, 'utf8');
+      existing = JSON.parse(raw);
+      if (!Array.isArray(existing)) existing = [];
+    } catch {
+      existing = [];
+    }
   }
 
   // Strip disallowed, noisy, or taken-down placeholder items from previous runs
@@ -937,13 +1036,25 @@ async function main() {
     });
   }
 
-  // Grow curated-archive.json monotonically over time instead of discarding earlier plates
+  // Grow archive monotonically over time instead of discarding earlier plates
   const merged = [...additions, ...existing];
-  await fs.mkdir(path.dirname(ARCHIVE_PATH), { recursive: true });
-  await fs.writeFile(ARCHIVE_PATH, `${JSON.stringify(merged, null, 2)}\n`, 'utf8');
-  console.log(
-    `Saved ${additions.length} feeling-matched external plate(s) (total ${merged.length}, min feeling ${MIN_FEELING_MATCH}%) to ${ARCHIVE_PATH}`
-  );
+  if (gistId && gistToken) {
+    await writeArchiveToGist(gistId, gistFilename, gistToken, merged);
+    console.log(
+      `Saved ${additions.length} feeling-matched external plate(s) (total ${merged.length}, min feeling ${MIN_FEELING_MATCH}%) to Gist ${gistId} (${gistFilename})`
+    );
+  } else {
+    if (gistId && !gistToken) {
+      console.warn(
+        `GIST_ID (${gistId}) is configured, but GIST_TOKEN secret is missing. Falling back to ${ARCHIVE_PATH}.`
+      );
+    }
+    await fs.mkdir(path.dirname(ARCHIVE_PATH), { recursive: true });
+    await fs.writeFile(ARCHIVE_PATH, `${JSON.stringify(merged, null, 2)}\n`, 'utf8');
+    console.log(
+      `Saved ${additions.length} feeling-matched external plate(s) (total ${merged.length}, min feeling ${MIN_FEELING_MATCH}%) to ${ARCHIVE_PATH}`
+    );
+  }
 
   const syncBatch = [...additions, ...existing.slice(0, 24)];
   await syncPlatesToFirestore(syncBatch);

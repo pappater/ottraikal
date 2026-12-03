@@ -33,6 +33,8 @@ jobs:
 
       - name: Curate feeling-matched visuals & purge removed placeholders
         env:
+          GIST_ID: ${{ vars.GIST_ID || secrets.GIST_ID }}
+          GIST_TOKEN: ${{ secrets.GIST_TOKEN }}
           PINTEREST_BOARD_RSS: ${{ vars.PINTEREST_BOARD_RSS }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           TARGET_ADDITIONS: ${{ inputs.target_additions || '8' }}
