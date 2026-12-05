@@ -80,7 +80,7 @@ export function LightboxModal({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-6xl max-h-[92vh] bg-neutral-50 dark:bg-[#0D0D10] border border-neutral-200 dark:border-neutral-800 grid grid-cols-1 lg:grid-cols-12 overflow-hidden"
+        className="relative w-full max-w-6xl max-h-[92vh] bg-neutral-50 dark:bg-[#0D0D10] border border-neutral-200 dark:border-neutral-800 flex flex-col lg:grid lg:grid-cols-12 overflow-y-auto lg:overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top-right close button */}
@@ -88,14 +88,14 @@ export function LightboxModal({
           type="button"
           onClick={onClose}
           aria-label="Close inspection viewer"
-          className="absolute top-4 right-4 z-20 w-10 h-10 flex items-center justify-center bg-neutral-950 text-white hover:bg-rose-600 transition-colors cursor-pointer"
+          className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 w-10 h-10 flex items-center justify-center bg-neutral-950 text-white hover:bg-rose-600 transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
 
         {/* Left: High-res artwork stage */}
         <div
-          className={`lg:col-span-8 bg-neutral-100 dark:bg-[#050507] relative flex items-center justify-center min-h-[320px] max-h-[58vh] lg:max-h-[90vh] overflow-hidden ${
+          className={`lg:col-span-8 bg-neutral-100 dark:bg-[#050507] relative flex items-center justify-center min-h-[260px] sm:min-h-[360px] lg:min-h-0 h-[44vh] sm:h-[52vh] lg:h-auto lg:max-h-[92vh] shrink-0 overflow-hidden ${
             item.kind === 'motion' ? 'p-0' : 'p-4 sm:p-8'
           }`}
         >
@@ -194,17 +194,17 @@ export function LightboxModal({
         </div>
 
         {/* Right: Curatorial Dossier */}
-        <aside className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-neutral-200 dark:border-neutral-800 p-6 sm:p-8 overflow-y-auto flex flex-col justify-between gap-6">
+        <aside className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-neutral-200 dark:border-neutral-800 p-5 sm:p-6 lg:min-h-0 lg:max-h-[92vh] lg:overflow-y-auto flex flex-col justify-between gap-5">
           <div>
-            <div className="flex items-center gap-2 text-xs font-mono text-neutral-500 dark:text-neutral-400">
+            <div className="flex items-center gap-2 text-xs font-mono text-neutral-500 dark:text-neutral-400 pr-10">
               <span>{formattedIndex}</span>
               <span aria-hidden="true">·</span>
               <span className="capitalize">{item.kind}</span>
               <span aria-hidden="true">·</span>
-              <span>{item.sourceLabel}</span>
+              <span className="truncate">{item.sourceLabel}</span>
             </div>
 
-            <h2 className="font-display text-2xl font-semibold text-neutral-950 dark:text-neutral-50 mt-2 leading-tight pr-8">
+            <h2 className="font-display text-xl sm:text-2xl font-semibold text-neutral-950 dark:text-neutral-50 mt-2 leading-tight pr-8">
               {item.title}
             </h2>
             <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1">
@@ -212,17 +212,17 @@ export function LightboxModal({
             </p>
 
             {/* Stimulation Score Breakdown */}
-            <div className="mt-6 pt-6 border-t border-neutral-200 dark:border-neutral-800">
+            <div className="mt-4 pt-4 border-t border-neutral-200 dark:border-neutral-800">
               <div className="flex items-baseline justify-between">
                 <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
                   Visual Stimulation Index
                 </span>
-                <span className="font-mono text-xl font-medium text-neutral-950 dark:text-neutral-50">
+                <span className="font-mono text-lg sm:text-xl font-medium text-neutral-950 dark:text-neutral-50">
                   {item.metrics.score} / 100
                 </span>
               </div>
 
-              <div className="mt-4 space-y-3">
+              <div className="mt-3 space-y-2.5">
                 {metricRows.map((row) => (
                   <div key={row.label}>
                     <div className="flex justify-between text-xs mb-1">
@@ -245,8 +245,8 @@ export function LightboxModal({
             </div>
 
             {/* Extracted Palette */}
-            <div className="mt-6 pt-6 border-t border-neutral-200 dark:border-neutral-800">
-              <div className="flex items-center justify-between mb-3">
+            <div className="mt-4 pt-4 border-t border-neutral-200 dark:border-neutral-800">
+              <div className="flex items-center justify-between mb-2.5">
                 <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
                   Extracted Palette
                 </span>
@@ -266,7 +266,7 @@ export function LightboxModal({
                     className="group/swatch text-left cursor-pointer"
                   >
                     <div
-                      className="h-9 w-full border border-neutral-300 dark:border-neutral-700"
+                      className="h-8 w-full border border-neutral-300 dark:border-neutral-700"
                       style={{ backgroundColor: hex }}
                     />
                     <span className="block font-mono text-[10px] text-neutral-500 dark:text-neutral-400 mt-1 group-hover/swatch:text-neutral-950 dark:group-hover/swatch:text-white truncate">
@@ -279,7 +279,7 @@ export function LightboxModal({
 
             {/* Clean unboxed tags */}
             {item.tags.length > 0 && (
-              <div className="mt-6 pt-6 border-t border-neutral-200 dark:border-neutral-800 text-xs text-neutral-500 dark:text-neutral-400">
+              <div className="mt-4 pt-4 border-t border-neutral-200 dark:border-neutral-800 text-xs text-neutral-500 dark:text-neutral-400">
                 <span className="block mb-1 font-medium">Subjects</span>
                 <p className="text-neutral-800 dark:text-neutral-300">
                   {item.tags.join(' · ')}
@@ -289,7 +289,7 @@ export function LightboxModal({
           </div>
 
           {/* Actions */}
-          <div className="pt-6 border-t border-neutral-200 dark:border-neutral-800 flex flex-wrap items-center gap-3">
+          <div className="pt-4 border-t border-neutral-200 dark:border-neutral-800 flex flex-col gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -299,14 +299,14 @@ export function LightboxModal({
                 }
                 onToggleSave(item.id);
               }}
-              className={`flex-1 px-4 py-2.5 text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+              className={`w-full px-4 py-2.5 text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap cursor-pointer ${
                 isSignedIn && item.saved
                   ? 'bg-rose-600 text-white hover:bg-rose-700'
                   : 'bg-neutral-950 text-white dark:bg-neutral-100 dark:text-neutral-950 hover:bg-rose-600 dark:hover:bg-rose-600 dark:hover:text-white'
               }`}
             >
               <Bookmark
-                className="w-3.5 h-3.5"
+                className="w-3.5 h-3.5 shrink-0"
                 fill={isSignedIn && item.saved ? 'currentColor' : 'none'}
               />
               {isSignedIn
@@ -316,6 +316,8 @@ export function LightboxModal({
                 : 'Sign in to Save'}
             </button>
 
+            <div className="flex flex-wrap items-center gap-2">
+            {/* Reuse URL + Credit Link + Delete row */}
             {(item.imageUrl || item.sourceUrl) && (
               <button
                 type="button"
@@ -331,7 +333,7 @@ export function LightboxModal({
                   }
                 }}
                 title="Copy media URL to reuse"
-                className="px-3.5 py-2.5 text-xs font-medium border border-neutral-300 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 hover:border-neutral-950 dark:hover:border-white flex items-center gap-1.5 cursor-pointer"
+                className="flex-1 px-3 py-2 text-xs font-medium border border-neutral-300 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 hover:border-neutral-950 dark:hover:border-white flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 {copiedUrl ? (
                   <>
@@ -350,7 +352,7 @@ export function LightboxModal({
                 href={item.creditUrl || item.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3.5 py-2.5 text-xs font-medium border border-neutral-300 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 hover:border-neutral-950 dark:hover:border-white flex items-center gap-1.5"
+                className="flex-1 px-3 py-2 text-xs font-medium border border-neutral-300 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 hover:border-neutral-950 dark:hover:border-white flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
                 Credit Link <ExternalLink className="w-3.5 h-3.5" />
               </a>
@@ -365,11 +367,12 @@ export function LightboxModal({
                 }}
                 aria-label="Delete from stream"
                 title="Delete from stream (admin only)"
-                className="px-3 py-2.5 border border-neutral-300 dark:border-neutral-700 text-neutral-500 hover:text-rose-600 hover:border-rose-600 transition-colors cursor-pointer"
+                className="px-3 py-2 border border-neutral-300 dark:border-neutral-700 text-neutral-500 hover:text-rose-600 hover:border-rose-600 transition-colors cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
             )}
+            </div>
           </div>
         </aside>
       </div>

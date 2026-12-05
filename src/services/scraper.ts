@@ -417,7 +417,10 @@ export async function verifyUrlIsNotTakedown(
 }
 
 const SPAM_TITLE_OR_URL_REGEX =
-  /\b(discord|meme|catgun|swank events|flyer|emoji|emoticon|avatar|pfp|wallpaper pack|logo_thick|archillect_tv|favicon|clipart|stock photo|shutterstock|gettyimages|istockphoto|dreamstime|123rf|alamy|depositphotos|tiktok|onlyfans|subscribe|giveaway|promo|sale|discount|voucher|coupon|test gif|placeholder|birthday|wedding|selfie|menu|invoice|media_violation|user_guidelines|content_removed|photo_unavailable)\b/i;
+  /\b(discord|meme|catgun|swank events|flyer|emoji|emoticon|avatar|pfp|wallpaper pack|logo_thick|archillect_tv|favicon|clipart|stock photo|shutterstock|gettyimages|istockphoto|dreamstime|123rf|alamy|depositphotos|tiktok|onlyfans|subscribe|giveaway|promo|sale|discount|voucher|coupon|test gif|placeholder|birthday|wedding|selfie|menu|invoice|media_violation|user_guidelines|content_removed|photo_unavailable|gnarled maple|shallow water|shallow stream|shallow river|yellow mushrooms|mossy log|mossy rocks|gutter downpipe|metal pot on a stovetop|christmas tree|ferris wheel|strong stream|armory show|kienholz|oh my, you are ugly|you call me ugly|georgia guidestones)\b/i;
+
+const DISLIKED_MEDIA_HASH_REGEX =
+  /54330883231_b9c71a0974|54330851301_b05cf80c96|3669599505_7529aea916|4420896912_d25569085a|8a46c9efb938fadc|6dfc62d684cd81f7|a6bcea8084176f6a/i;
 
 export function isIrritatingOrSpamAsset(item: {
   title?: string;
@@ -430,6 +433,7 @@ export function isIrritatingOrSpamAsset(item: {
   const url = (item.imageUrl || '').trim();
   if (!url) return true;
   if (TAKEN_DOWN_URL_PATTERN.test(url)) return true;
+  if (DISLIKED_MEDIA_HASH_REGEX.test(url)) return true;
   if (item.width && item.height && (item.width < 180 || item.height < 180)) {
     return true;
   }

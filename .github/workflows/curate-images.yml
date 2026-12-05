@@ -1,9 +1,9 @@
 name: Curate Images
 
 on:
+  # Matches pappater/mockpoet tumblr-poem-bot.yml schedule (GitHub Actions throttles/drops sub-hourly crons)
   schedule:
-    # Runs once every hour at :17 past the hour to avoid :00/:05 GitHub Actions cron drops
-    - cron: '17 * * * *'
+    - cron: '0 * * * *'
   workflow_dispatch:
     inputs:
       target_additions:
@@ -11,15 +11,9 @@ on:
         required: false
         default: '8'
         type: string
-  repository_dispatch:
-    types: [curate_images]
 
 permissions:
   contents: write
-
-concurrency:
-  group: 'curate-images'
-  cancel-in-progress: true
 
 jobs:
   curate:
@@ -33,13 +27,12 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Curate feeling-matched visuals & purge removed placeholders
+      - name: Run O Engine visual curation & purge disliked plates
         env:
           GIST_ID: ${{ vars.GIST_ID || secrets.GIST_ID }}
           GIST_TOKEN: ${{ secrets.GIST_TOKEN }}
-          PINTEREST_BOARD_RSS: ${{ vars.PINTEREST_BOARD_RSS }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          TARGET_ADDITIONS: ${{ inputs.target_additions || github.event.client_payload.target_additions || '8' }}
+          TARGET_ADDITIONS: ${{ inputs.target_additions || '8' }}
         run: |
           node scripts/curate.mjs
           if [ -n "$(git status --porcelain public/curated-archive.json)" ]; then
@@ -47,7 +40,7 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
             git add public/curated-archive.json
-            git commit -m "chore(archive): curate new high-stimulation plates"
+            git commit -m "chore(archive): curate new O Engine plates"
             git pull --rebase origin "$BRANCH" || true
             git push origin "HEAD:$BRANCH"
           fi
