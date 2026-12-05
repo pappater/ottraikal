@@ -11,7 +11,38 @@ interface StrokeSpec {
   alpha: number;
   phase: number;
   amp: number;
+  curveMeta?: {
+    baseY: number;
+    freq: number;
+    waveIdx: number;
+  };
 }
+
+interface SpriteRegion {
+  rx: number;
+  ry: number;
+  rw: number;
+  rh: number;
+  curveIdx: number;
+  speed: number;
+  offset: number;
+  scale: number;
+}
+
+const ROAMING_SPRITE_REGIONS: SpriteRegion[] = [
+  // Red stippled horned cigarette head
+  { rx: 0.04, ry: 0.34, rw: 0.42, rh: 0.31, curveIdx: 0, speed: 0.048, offset: 0.08, scale: 68 },
+  // Black spiky yellow/pink mask head
+  { rx: 0.48, ry: 0.26, rw: 0.47, rh: 0.30, curveIdx: 1, speed: -0.042, offset: 0.36, scale: 72 },
+  // Terracotta weeping horned devil head
+  { rx: 0.04, ry: 0.66, rw: 0.42, rh: 0.32, curveIdx: 2, speed: 0.052, offset: 0.64, scale: 70 },
+  // Etched B&W Mayan devil mask with tongue
+  { rx: 0.48, ry: 0.56, rw: 0.48, rh: 0.32, curveIdx: 3, speed: -0.046, offset: 0.88, scale: 72 },
+  // Tracksuit horned devil sitting
+  { rx: 0.03, ry: 0.02, rw: 0.41, rh: 0.31, curveIdx: 1, speed: 0.036, offset: 0.72, scale: 74 },
+  // Spiral rainbow-outlined palm hand
+  { rx: 0.43, ry: 0.03, rw: 0.52, rh: 0.23, curveIdx: 2, speed: -0.038, offset: 0.22, scale: 66 },
+];
 
 function createPrng(seed: number) {
   let s = seed >>> 0;
@@ -19,6 +50,21 @@ function createPrng(seed: number) {
     s = (s * 1664525 + 1013904223) >>> 0;
     return s / 4294967296;
   };
+}
+
+function evalScribbleWavePoint(u: number, waveIdx: number): [number, number] {
+  const baseY = 0.22 + waveIdx * 0.19;
+  const freq = 9 + waveIdx * 3.5;
+  const x =
+    0.04 +
+    u * 0.92 +
+    Math.sin(u * Math.PI * freq) * 0.018 +
+    Math.cos(u * Math.PI * (freq * 0.45)) * 0.012;
+  const y =
+    baseY +
+    Math.sin(u * Math.PI * freq + waveIdx) * (0.055 + 0.035 * Math.sin(u * 5.0)) +
+    Math.cos(u * Math.PI * 2.5 + waveIdx * 1.4) * 0.04;
+  return [x, Math.max(0.06, Math.min(0.94, y))];
 }
 
 /**
@@ -32,7 +78,7 @@ function buildArtisticStrokes(seed = 1973): {
   const rand = createPrng(seed);
   const ribbons: StrokeSpec[] = [];
 
-  // 1. Dense frantic pen-scribble clusters (echoing chaotic lower-right ink cross-hatch)
+  // 1. Dense frantic pen-scribble clusters
   for (let cluster = 0; cluster < 3; cluster += 1) {
     const cx = cluster === 0 ? 0.68 : cluster === 1 ? 0.31 : 0.54;
     const cy = cluster === 0 ? 0.62 : cluster === 1 ? 0.45 : 0.28;
@@ -49,10 +95,8 @@ function buildArtisticStrokes(seed = 1973): {
     for (let i = 0; i < steps; i += 1) {
       const t = i / steps;
       angle += (rand() - 0.48) * 2.55;
-      const stepX = Math.cos(angle) * (0.025 + rand() * 0.055);
-      const stepY = Math.sin(angle) * (0.065 + rand() * 0.11);
-      x += stepX;
-      y += stepY;
+      x += Math.cos(angle) * (0.025 + rand() * 0.055);
+      y += Math.sin(angle) * (0.065 + rand() * 0.11);
 
       x = x * 0.72 + (cx + (rand() - 0.5) * spreadX * 1.4) * 0.28;
       y = y * 0.72 + (cy + (rand() - 0.5) * spreadY * 1.4) * 0.28;
@@ -72,27 +116,17 @@ function buildArtisticStrokes(seed = 1973): {
     });
   }
 
-  // 2. Expressive sweeping calligraphic script loops across full width
+  // 2. Expressive sweeping calligraphic script loops across full width (tracks for roaming heads)
   for (let w = 0; w < 4; w += 1) {
     const pts: Array<[number, number]> = [];
     const widths: number[] = [];
-    const baseY = 0.22 + w * 0.19;
     const segs = 120;
     const freq = 9 + w * 3.5;
 
     for (let i = 0; i <= segs; i += 1) {
       const u = i / segs;
-      const x =
-        0.04 +
-        u * 0.92 +
-        Math.sin(u * Math.PI * freq) * 0.018 +
-        Math.cos(u * Math.PI * (freq * 0.45)) * 0.012;
-      const y =
-        baseY +
-        Math.sin(u * Math.PI * freq + w) * (0.055 + 0.035 * Math.sin(u * 5.0)) +
-        Math.cos(u * Math.PI * 2.5 + w * 1.4) * 0.04;
-
-      pts.push([x, Math.max(0.05, Math.min(0.95, y))]);
+      const [x, y] = evalScribbleWavePoint(u, w);
+      pts.push([x, y]);
       const speedMod = 0.5 + 0.5 * Math.abs(Math.cos(u * Math.PI * freq));
       widths.push(0.0018 + speedMod * 0.0038);
     }
@@ -104,6 +138,7 @@ function buildArtisticStrokes(seed = 1973): {
       alpha: w === 1 ? 0.68 : 0.78,
       phase: w * 2.1,
       amp: 0.0055,
+      curveMeta: { baseY: 0.22 + w * 0.19, freq, waveIdx: w },
     });
   }
 
@@ -170,6 +205,112 @@ function buildRibbonTriangleStrip(
     out[ptr++] = u;
   }
   return out;
+}
+
+/**
+ * Extracts each character sprite from the uploaded reference sheet and knocks out
+ * ONLY exterior paper white using border-connected flood fill so internal whites
+ * (teeth, cigarette, eyes, etched lines) stay crisp and opaque.
+ */
+function extractCutoutSprite(
+  img: HTMLImageElement,
+  region: SpriteRegion
+): HTMLCanvasElement | null {
+  const sx = Math.floor(region.rx * img.naturalWidth);
+  const sy = Math.floor(region.ry * img.naturalHeight);
+  const sw = Math.max(16, Math.floor(region.rw * img.naturalWidth));
+  const sh = Math.max(16, Math.floor(region.rh * img.naturalHeight));
+
+  const c = document.createElement('canvas');
+  c.width = sw;
+  c.height = sh;
+  const ctx = c.getContext('2d');
+  if (!ctx) return null;
+
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+  const frame = ctx.getImageData(0, 0, sw, sh);
+  const data = frame.data;
+  const visited = new Uint8Array(sw * sh);
+  const queue = new Int32Array(sw * sh);
+  let qHead = 0;
+  let qTail = 0;
+
+  const isOuterPaper = (idx: number) => {
+    const p = idx * 4;
+    const r = data[p];
+    const g = data[p + 1];
+    const b = data[p + 2];
+    const maxC = Math.max(r, g, b);
+    const minC = Math.min(r, g, b);
+    return r > 224 && g > 224 && b > 224 && maxC - minC < 32;
+  };
+
+  const enqueue = (x: number, y: number) => {
+    if (x < 0 || y < 0 || x >= sw || y >= sh) return;
+    const idx = y * sw + x;
+    if (visited[idx] || !isOuterPaper(idx)) return;
+    visited[idx] = 1;
+    queue[qTail++] = idx;
+  };
+
+  for (let x = 0; x < sw; x += 1) {
+    enqueue(x, 0);
+    enqueue(x, sh - 1);
+  }
+  for (let y = 0; y < sh; y += 1) {
+    enqueue(0, y);
+    enqueue(sw - 1, y);
+  }
+
+  while (qHead < qTail) {
+    const idx = queue[qHead++];
+    data[idx * 4 + 3] = 0;
+    const x = idx % sw;
+    const y = (idx - x) / sw;
+    enqueue(x + 1, y);
+    enqueue(x - 1, y);
+    enqueue(x, y + 1);
+    enqueue(x, y - 1);
+  }
+
+  ctx.putImageData(frame, 0, 0);
+
+  // Tight-trim transparent margins around extracted artwork
+  let minX = sw;
+  let minY = sh;
+  let maxX = 0;
+  let maxY = 0;
+  for (let y = 0; y < sh; y += 1) {
+    for (let x = 0; x < sw; x += 1) {
+      if (data[(y * sw + x) * 4 + 3] > 20) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX <= minX || maxY <= minY) return c;
+
+  const pad = 2;
+  const tw = Math.min(sw, maxX - minX + 1 + pad * 2);
+  const th = Math.min(sh, maxY - minY + 1 + pad * 2);
+  const trimmed = document.createElement('canvas');
+  trimmed.width = tw;
+  trimmed.height = th;
+  const tCtx = trimmed.getContext('2d');
+  tCtx?.drawImage(
+    c,
+    Math.max(0, minX - pad),
+    Math.max(0, minY - pad),
+    tw,
+    th,
+    0,
+    0,
+    tw,
+    th
+  );
+  return trimmed;
 }
 
 const BG_VERTEX_SRC = `
@@ -312,7 +453,8 @@ function createProgram(
 }
 
 export function PenScribbleWebGL({ isDark }: PenScribbleWebGLProps) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const glCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const spriteCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const isDarkRef = useRef(isDark);
   const renderOnceRef = useRef<(() => void) | null>(null);
   isDarkRef.current = isDark;
@@ -322,16 +464,17 @@ export function PenScribbleWebGL({ isDark }: PenScribbleWebGLProps) {
   }, [isDark]);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+    const glCanvas = glCanvasRef.current;
+    const spriteCanvas = spriteCanvasRef.current;
+    if (!glCanvas || !spriteCanvas) return;
 
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
     const gl =
-      canvas.getContext('webgl', { alpha: false, antialias: true }) ||
-      (canvas.getContext('experimental-webgl', {
+      glCanvas.getContext('webgl', { alpha: false, antialias: true }) ||
+      (glCanvas.getContext('experimental-webgl', {
         alpha: false,
         antialias: true,
       }) as WebGLRenderingContext | null);
@@ -343,6 +486,22 @@ export function PenScribbleWebGL({ isDark }: PenScribbleWebGLProps) {
     if (!bgProg || !inkProg) return;
 
     const { ribbons, hairlines } = buildArtisticStrokes(2026);
+
+    // Load multiple roaming folk-art heads/characters from attached reference image
+    const extractedSprites: Array<{
+      canvas: HTMLCanvasElement;
+      spec: SpriteRegion;
+    }> = [];
+    const sheetImg = new Image();
+    sheetImg.decoding = 'async';
+    sheetImg.src = './assets/aistudio/button_roam_f01b1530.jpg';
+    sheetImg.onload = () => {
+      for (const reg of ROAMING_SPRITE_REGIONS) {
+        const cut = extractCutoutSprite(sheetImg, reg);
+        if (cut) extractedSprites.push({ canvas: cut, spec: reg });
+      }
+      renderOnceRef.current?.();
+    };
 
     const quadBuf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
@@ -383,22 +542,24 @@ export function PenScribbleWebGL({ isDark }: PenScribbleWebGLProps) {
     const pointer = { x: 0.65, y: 0.55, tx: 0.65, ty: 0.55 };
 
     const handlePointerMove = (e: PointerEvent) => {
-      const rect = canvas.getBoundingClientRect();
+      const rect = glCanvas.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
       pointer.tx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
       pointer.ty = Math.max(0, Math.min(1, 1 - (e.clientY - rect.top) / rect.height));
     };
-    canvas.addEventListener('pointermove', handlePointerMove, { passive: true });
+    glCanvas.addEventListener('pointermove', handlePointerMove, { passive: true });
 
     let lastW = 0;
     let lastH = 0;
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(300, Math.floor(canvas.clientWidth * dpr));
-      const h = Math.max(180, Math.floor(canvas.clientHeight * dpr));
+      const w = Math.max(300, Math.floor(glCanvas.clientWidth * dpr));
+      const h = Math.max(180, Math.floor(glCanvas.clientHeight * dpr));
       if (w !== lastW || h !== lastH) {
-        canvas.width = w;
-        canvas.height = h;
+        glCanvas.width = w;
+        glCanvas.height = h;
+        spriteCanvas.width = w;
+        spriteCanvas.height = h;
         lastW = w;
         lastH = h;
         gl.viewport(0, 0, w, h);
@@ -408,7 +569,7 @@ export function PenScribbleWebGL({ isDark }: PenScribbleWebGLProps) {
     resize();
 
     const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
+    ro.observe(glCanvas);
 
     let rafId = 0;
     let isVisible = true;
@@ -420,7 +581,9 @@ export function PenScribbleWebGL({ isDark }: PenScribbleWebGLProps) {
       },
       { threshold: 0.02 }
     );
-    io.observe(canvas);
+    io.observe(glCanvas);
+
+    const spriteCtx = spriteCanvas.getContext('2d');
 
     const renderScene = (nowMs: number) => {
       const elapsed = prefersReducedMotion ? 0 : (nowMs - startMs) * 0.001;
@@ -437,7 +600,7 @@ export function PenScribbleWebGL({ isDark }: PenScribbleWebGLProps) {
       gl.vertexAttribPointer(aPosLoc, 2, gl.FLOAT, false, 0, 0);
 
       gl.uniform1f(gl.getUniformLocation(bgProg, 'u_time'), elapsed);
-      gl.uniform2f(gl.getUniformLocation(bgProg, 'u_res'), canvas.width, canvas.height);
+      gl.uniform2f(gl.getUniformLocation(bgProg, 'u_res'), glCanvas.width, glCanvas.height);
       gl.uniform2f(gl.getUniformLocation(bgProg, 'u_pointer'), pointer.x, pointer.y);
       gl.uniform1f(gl.getUniformLocation(bgProg, 'u_dark'), dark ? 1.0 : 0.0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -485,6 +648,59 @@ export function PenScribbleWebGL({ isDark }: PenScribbleWebGLProps) {
 
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, item.count);
       }
+
+      // Draw multiple roaming heads gliding along the curved scribble tracks
+      if (spriteCtx && extractedSprites.length > 0) {
+        const w = spriteCanvas.width;
+        const h = spriteCanvas.height;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        spriteCtx.clearRect(0, 0, w, h);
+
+        for (const item of extractedSprites) {
+          const { canvas: spr, spec } = item;
+          const rawU = (spec.offset + elapsed * spec.speed) % 1;
+          const u = rawU < 0 ? rawU + 1 : rawU;
+          // Ping-pong smoothly across [0.06 .. 0.94] so heads turn gracefully at edges
+          const pingPong = u <= 0.5 ? u * 2 : (1 - u) * 2;
+          const uPos = 0.06 + pingPong * 0.88;
+          const dir = u <= 0.5 ? 1 : -1;
+
+          const [nx, ny] = evalScribbleWavePoint(uPos, spec.curveIdx);
+          const [nx2, ny2] = evalScribbleWavePoint(
+            Math.min(0.99, uPos + 0.012),
+            spec.curveIdx
+          );
+
+          // Apply matching wave wobble as WebGL ink vertex shader
+          const phase = spec.curveIdx * 2.1;
+          const wobbleX = prefersReducedMotion
+            ? 0
+            : Math.sin(elapsed * 0.65 + uPos * 14.0 + phase) * 0.0028;
+          const wobbleY = prefersReducedMotion
+            ? 0
+            : Math.cos(elapsed * 0.45 - uPos * 9.0 + phase) * 0.004;
+
+          const px = (nx + wobbleX) * w;
+          const py = (ny + wobbleY) * h;
+
+          const slope = Math.atan2((ny2 - ny) * h, (nx2 - nx) * w);
+          const tilt = slope * 0.42 + Math.sin(elapsed * 2.2 + spec.offset * 10) * 0.07;
+
+          const targetH = spec.scale * dpr;
+          const aspect = spr.width / Math.max(1, spr.height);
+          const drawH = targetH;
+          const drawW = targetH * aspect;
+
+          spriteCtx.save();
+          spriteCtx.translate(px, py);
+          spriteCtx.rotate(tilt);
+          if (spec.speed * dir < 0) spriteCtx.scale(-1, 1);
+          spriteCtx.shadowColor = dark ? 'rgba(0,0,0,0.65)' : 'rgba(0,0,0,0.22)';
+          spriteCtx.shadowBlur = 10 * dpr;
+          spriteCtx.drawImage(spr, -drawW / 2, -drawH / 2, drawW, drawH);
+          spriteCtx.restore();
+        }
+      }
     };
 
     renderOnceRef.current = () => renderScene(performance.now());
@@ -503,7 +719,7 @@ export function PenScribbleWebGL({ isDark }: PenScribbleWebGLProps) {
     return () => {
       renderOnceRef.current = null;
       window.cancelAnimationFrame(rafId);
-      canvas.removeEventListener('pointermove', handlePointerMove);
+      glCanvas.removeEventListener('pointermove', handlePointerMove);
       ro.disconnect();
       io.disconnect();
       for (const item of ribbonBuffers) gl.deleteBuffer(item.buf);
@@ -515,11 +731,16 @@ export function PenScribbleWebGL({ isDark }: PenScribbleWebGLProps) {
   }, []);
 
   return (
-    <div className="relative w-full h-56 sm:h-72 overflow-hidden border-t border-neutral-200 dark:border-neutral-800/80">
+    <div className="relative w-full h-64 sm:h-80 overflow-hidden border-t border-neutral-200 dark:border-neutral-800/80">
       <canvas
-        ref={canvasRef}
+        ref={glCanvasRef}
         aria-label="Monochrome halftone and artistic pen-scribble WebGL composition"
         className="block w-full h-full cursor-crosshair"
+      />
+      <canvas
+        ref={spriteCanvasRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 w-full h-full"
       />
     </div>
   );

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Bookmark, Maximize2 } from 'lucide-react';
 import { verifyUrlIsNotTakedown } from '../services/scraper';
 import type { ArchiveItem } from '../types/archive';
@@ -7,6 +7,7 @@ import { ProceduralVisual } from './ProceduralVisual';
 
 interface MasonryStreamProps {
   items: ArchiveItem[];
+  resetKey?: string;
   isLoading?: boolean;
   isSignedIn: boolean;
   onSelect: (item: ArchiveItem) => void;
@@ -40,6 +41,15 @@ const SKELETON_ASPECTS = [
   '4 / 5',
 ];
 
+function getResponsiveColumnCount(): number {
+  if (typeof window === 'undefined') return 4;
+  const w = window.innerWidth;
+  if (w >= 1280) return 4;
+  if (w >= 1024) return 3;
+  if (w >= 640) return 2;
+  return 1;
+}
+
 function ArchiveCard({
   item,
   isSignedIn,
@@ -69,7 +79,7 @@ function ArchiveCard({
       /\.(mp4|webm|m4v)(\?|$)/i.test(item.imageUrl)
   );
 
-  // Lazy media activation & viewport-aware video playback
+  // Viewport-aware video play/pause without reordering or auto-paginating
   useEffect(() => {
     const el = cardRef.current;
     if (!el) return;
@@ -127,7 +137,7 @@ function ArchiveCard({
   }
 
   return (
-    <article ref={cardRef} className="break-inside-avoid mb-7 group">
+    <article ref={cardRef} className="mb-7 group">
       <div className="relative overflow-hidden bg-neutral-200/60 dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800/80">
         <button
           type="button"
@@ -142,8 +152,8 @@ function ArchiveCard({
             {item.proceduralPreset ? (
               <ProceduralVisual
                 preset={item.proceduralPreset}
-                className={`transition-transform duration-300 ease-out group-hover:scale-[1.02] ${
-                  item.kind === 'motion' ? 'cinema-grade cinema-gate-drift' : ''
+                className={`grayscale contrast-[1.08] group-hover:grayscale-0 group-hover:contrast-100 transition-[filter,transform] duration-300 ease-out group-hover:scale-[1.02] ${
+                  item.kind === 'motion' ? 'cinema-gate-drift' : ''
                 }`}
               />
             ) : isVideo ? (
@@ -158,8 +168,8 @@ function ArchiveCard({
                   preload="metadata"
                   onLoadedData={() => setMediaLoaded(true)}
                   onError={() => setImgFailed(true)}
-                  className={`w-full h-full object-cover transition-[transform,opacity] duration-300 ease-out group-hover:scale-[1.03] ${
-                    item.kind === 'motion' ? 'cinema-grade cinema-gate-drift' : ''
+                  className={`w-full h-full object-cover grayscale contrast-[1.12] group-hover:grayscale-0 group-hover:contrast-100 transition-[filter,transform,opacity] duration-300 ease-out group-hover:scale-[1.03] ${
+                    item.kind === 'motion' ? 'cinema-gate-drift' : ''
                   } ${mediaLoaded ? 'opacity-100' : 'opacity-0'}`}
                 />
               ) : (
@@ -183,19 +193,13 @@ function ArchiveCard({
                   }
                   setMediaLoaded(true);
                 }}
-                className={`w-full h-full object-cover ${
-                  item.kind === 'motion'
-                    ? 'cinema-grade cinema-gate-drift'
-                    : ''
-                } transition-[transform,opacity] duration-300 ease-out group-hover:scale-[1.02] ${
-                  mediaLoaded ? 'opacity-100' : 'opacity-0'
-                }`}
+                className={`w-full h-full object-cover grayscale contrast-[1.08] group-hover:grayscale-0 group-hover:contrast-100 transition-[filter,transform,opacity] duration-300 ease-out group-hover:scale-[1.02] ${
+                  item.kind === 'motion' ? 'cinema-gate-drift' : ''
+                } ${mediaLoaded ? 'opacity-100' : 'opacity-0'}`}
               />
             )}
 
-            {item.kind === 'motion' && (
-              <CinemaFilterOverlay variant="card" />
-            )}
+            {item.kind === 'motion' && <CinemaFilterOverlay variant="card" />}
           </div>
 
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end justify-between p-4">
@@ -278,6 +282,7 @@ function ArchiveCard({
 
 export function MasonryStream({
   items,
+  resetKey = '',
   isLoading = false,
   isSignedIn,
   onSelect,
@@ -287,44 +292,42 @@ export function MasonryStream({
   emptyMessage,
 }: MasonryStreamProps) {
   const [visibleLimit, setVisibleLimit] = useState(INITIAL_BATCH);
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
-
-  // Reset visible window smoothly when filter/view changes significantly
-  const filterKey = items.length > 0 ? `${items[0]?.id ?? ''}:${items.length}` : '0';
-  const prevLenRef = useRef(items.length);
-  useEffect(() => {
-    if (Math.abs(items.length - prevLenRef.current) > 4) {
-      setVisibleLimit(INITIAL_BATCH);
-    }
-    prevLenRef.current = items.length;
-  }, [filterKey, items.length]);
+  const [columnCount, setColumnCount] = useState<number>(getResponsiveColumnCount);
 
   useEffect(() => {
-    const sentinel = sentinelRef.current;
-    if (!sentinel || visibleLimit >= items.length) return;
+    const onResize = () => setColumnCount(getResponsiveColumnCount());
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setVisibleLimit((prev) => Math.min(items.length, prev + BATCH_STEP));
-        }
-      },
-      { rootMargin: '500px 0px' }
-    );
+  // Only reset visible count when user switches filter, tab, or search query
+  useEffect(() => {
+    setVisibleLimit(INITIAL_BATCH);
+  }, [resetKey]);
 
-    io.observe(sentinel);
-    return () => io.disconnect();
-  }, [visibleLimit, items.length]);
+  const displayedItems = useMemo(
+    () => items.slice(0, visibleLimit),
+    [items, visibleLimit]
+  );
+
+  // Distribute items strictly round-robin so appending more NEVER shuffles earlier columns
+  const columnBuckets = useMemo(() => {
+    const cols: ArchiveItem[][] = Array.from({ length: columnCount }, () => []);
+    displayedItems.forEach((item, idx) => {
+      cols[idx % columnCount].push(item);
+    });
+    return cols;
+  }, [displayedItems, columnCount]);
 
   if (isLoading) {
     return (
       <div
         aria-busy="true"
         aria-label="Loading archival stream"
-        className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-6"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 items-start"
       >
-        {SKELETON_ASPECTS.map((aspect, idx) => (
-          <div key={idx} className="break-inside-avoid mb-7">
+        {SKELETON_ASPECTS.slice(0, columnCount * 2).map((aspect, idx) => (
+          <div key={idx} className="mb-7">
             <div
               className="w-full bg-neutral-200/70 dark:bg-neutral-900 border border-neutral-200/60 dark:border-neutral-800/60 animate-pulse"
               style={{ aspectRatio: aspect }}
@@ -349,38 +352,44 @@ export function MasonryStream({
     );
   }
 
-  const displayedItems = items.slice(0, visibleLimit);
   const hasMore = visibleLimit < items.length;
+  const remainingCount = items.length - displayedItems.length;
 
   return (
     <>
-      <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-6 transition-opacity duration-200">
-        {displayedItems.map((item) => (
-          <ArchiveCard
-            key={item.id}
-            item={item}
-            isSignedIn={isSignedIn}
-            onSelect={onSelect}
-            onToggleSave={onToggleSave}
-            onRequireSignIn={onRequireSignIn}
-            onDeadMediaDetected={onDeadMediaDetected}
-          />
+      <div
+        className="grid gap-6 items-start"
+        style={{
+          gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))`,
+        }}
+      >
+        {columnBuckets.map((colItems, colIdx) => (
+          <div key={colIdx} className="min-w-0">
+            {colItems.map((item) => (
+              <ArchiveCard
+                key={item.id}
+                item={item}
+                isSignedIn={isSignedIn}
+                onSelect={onSelect}
+                onToggleSave={onToggleSave}
+                onRequireSignIn={onRequireSignIn}
+                onDeadMediaDetected={onDeadMediaDetected}
+              />
+            ))}
+          </div>
         ))}
       </div>
 
       {hasMore && (
-        <div
-          ref={sentinelRef}
-          className="mt-8 py-6 flex items-center justify-center text-xs font-mono text-neutral-500 dark:text-neutral-500"
-        >
+        <div className="mt-10 flex items-center justify-center">
           <button
             type="button"
             onClick={() =>
               setVisibleLimit((prev) => Math.min(items.length, prev + BATCH_STEP))
             }
-            className="hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors cursor-pointer"
+            className="px-6 py-2.5 text-xs font-mono border border-neutral-300 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 hover:border-neutral-950 dark:hover:border-white hover:bg-neutral-950 hover:text-white dark:hover:bg-neutral-100 dark:hover:text-neutral-950 transition-colors cursor-pointer"
           >
-            Loading more plates ({displayedItems.length} / {items.length})
+            Load more ({displayedItems.length} / {items.length} · {remainingCount} remaining)
           </button>
         </div>
       )}

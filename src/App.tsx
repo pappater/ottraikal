@@ -7,13 +7,11 @@ import {
   Moon,
   Search,
   Sun,
-  X,
 } from 'lucide-react';
 import { Header, type AppView } from './components/Header';
 import { LightboxModal } from './components/LightboxModal';
 import { MasonryStream } from './components/MasonryStream';
 import { PenScribbleWebGL } from './components/PenScribbleWebGL';
-import { ScraperPanel } from './components/ScraperPanel';
 import { ScribbleStudio } from './components/ScribbleStudio';
 import { TvMode } from './components/TvMode';
 import { SEED_ARCHIVE_ITEMS } from './data/seedArchive';
@@ -109,8 +107,6 @@ export default function App() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isTvOpen, setIsTvOpen] = useState(false);
   const [isScribbleOpen, setIsScribbleOpen] = useState(false);
-  const [isScraperOpen, setIsScraperOpen] = useState(false);
-  const scraperRef = useRef<HTMLElement | null>(null);
   const streamLoadedRef = useRef(false);
   const streamPlateIdsRef = useRef<Set<string>>(new Set());
   const streamPlateKeysRef = useRef<Set<string>>(new Set());
@@ -456,7 +452,8 @@ export default function App() {
       const timeA = Date.parse(a.curatedAt || '') || 0;
       const timeB = Date.parse(b.curatedAt || '') || 0;
       if (timeB !== timeA) return timeB - timeA;
-      return b.indexNumber - a.indexNumber;
+      if (b.indexNumber !== a.indexNumber) return b.indexNumber - a.indexNumber;
+      return a.id.localeCompare(b.id);
     });
   }, [items, activeView, user, mediaFilter, searchQuery]);
 
@@ -520,7 +517,6 @@ export default function App() {
   };
 
   const handleDeadMediaDetected = (id: string) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
     if (isAdmin && user) {
       void deleteStreamPlateFromFirestore(id).catch(() => {
         // Ignore if plate came only from static JSON
@@ -581,26 +577,6 @@ export default function App() {
     }
   };
 
-  const handleAddItems = (newItems: ArchiveItem[]) => {
-    setItems((prev) => deduplicatePlates([...newItems, ...prev]));
-
-    if (user) {
-      for (const plate of newItems) {
-        if (plate.saved) {
-          void createPlateInFirestore(user.uid, plate);
-        }
-        if (
-          canStoreUrlInStreamCatalog(plate) &&
-          !isDisallowedSourcePlate(plate) &&
-          !isIrritatingOrSpamAsset(plate)
-        ) {
-          syncedToStreamRef.current.add(plate.id);
-          void createStreamPlateInFirestore(user.uid, plate);
-        }
-      }
-    }
-  };
-
   const handleCycleLightbox = (direction: -1 | 1) => {
     if (!selectedItem || visibleItems.length === 0) return;
     const idx = visibleItems.findIndex((i) => i.id === selectedItem.id);
@@ -610,27 +586,12 @@ export default function App() {
     setSelectedId(visibleItems[nextIdx].id);
   };
 
-  const handleOpenScraperBelow = () => {
-    setIsScraperOpen(true);
-    window.requestAnimationFrame(() => {
-      scraperRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  };
-
   return (
     <div className="min-h-screen flex flex-col bg-neutral-50 text-neutral-950 dark:bg-[#08080A] dark:text-neutral-100">
       <Header
-        activeView={activeView}
         user={user}
         authReady={authReady}
-        onNavigate={(view) => {
-          if (view === 'saved' && !user) return;
-          setActiveView(view);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
         onOpenScribble={() => setIsScribbleOpen(true)}
-        onOpenTv={() => setIsTvOpen(true)}
-        onOpenScraper={handleOpenScraperBelow}
         onSignIn={handleSignIn}
         onSignOut={handleSignOut}
       />
@@ -674,12 +635,12 @@ export default function App() {
               </button>
             ))}
 
-            <span className="h-3.5 w-px bg-neutral-300 dark:bg-neutral-800 md:hidden" />
+            <span className="h-3.5 w-px bg-neutral-300 dark:bg-neutral-800" />
 
             <button
               type="button"
               onClick={() => setIsTvOpen(true)}
-              className="md:hidden py-1 whitespace-nowrap shrink-0 text-neutral-500 dark:text-neutral-400 cursor-pointer"
+              className="py-1 border-b border-transparent whitespace-nowrap shrink-0 text-neutral-500 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-neutral-100 transition-colors cursor-pointer"
             >
               TV
             </button>
@@ -690,10 +651,10 @@ export default function App() {
                 onClick={() =>
                   setActiveView((v) => (v === 'saved' ? 'stream' : 'saved'))
                 }
-                className={`md:hidden py-1 whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`py-1 border-b whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   activeView === 'saved'
-                    ? 'text-rose-600 font-semibold'
-                    : 'text-neutral-500 dark:text-neutral-400'
+                    ? 'text-rose-600 border-rose-600 font-semibold'
+                    : 'text-neutral-500 dark:text-neutral-400 border-transparent hover:text-neutral-950 dark:hover:text-neutral-100'
                 }`}
               >
                 Saved
@@ -777,6 +738,7 @@ export default function App() {
         {/* Pure Visual Masonry Stream */}
         <MasonryStream
           items={visibleItems}
+          resetKey={`${activeView}:${mediaFilter}:${searchQuery.trim().toLowerCase()}`}
           isLoading={isInitialHydrating}
           isSignedIn={Boolean(user)}
           onSelect={(item) => setSelectedId(item.id)}
@@ -789,39 +751,6 @@ export default function App() {
               : 'No plates match this filter.'
           }
         />
-
-        {/* On-demand Scraper Drawer (hidden by default from bottom of stream) */}
-        {isScraperOpen && (
-          <section
-            ref={scraperRef}
-            id="scraper-section"
-            className="mt-14 pt-8 border-t border-neutral-200 dark:border-neutral-800"
-          >
-            <div className="flex items-center justify-between gap-4 mb-6">
-              <h2 className="font-display text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-                Import & Visual Discovery
-              </h2>
-              <button
-                type="button"
-                onClick={() => setIsScraperOpen(false)}
-                className="flex items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-neutral-100 cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-                <span>Close</span>
-              </button>
-            </div>
-
-            <ScraperPanel
-              existingItems={items}
-              isSignedIn={Boolean(user)}
-              onAddItems={handleAddItems}
-              onInspectItem={(item) => {
-                handleAddItems([item]);
-                setSelectedId(item.id);
-              }}
-            />
-          </section>
-        )}
       </main>
 
       {/* Bottom WebGL Artistic Pen-Scribble Graphic */}

@@ -36,6 +36,64 @@ interface FipChannel {
   metaStationId: number;
 }
 
+interface TvFilterPreset {
+  id: string;
+  label: string;
+  mediaClass: string;
+  overlayEnabled: boolean;
+}
+
+const TV_FILTERS: TvFilterPreset[] = [
+  {
+    id: 'silver',
+    label: 'Silver Gelatin',
+    mediaClass: 'grayscale contrast-[1.16] brightness-[1.04]',
+    overlayEnabled: false,
+  },
+  {
+    id: 'classic35',
+    label: '35mm Classic',
+    mediaClass: 'cinema-grade cinema-gate-drift',
+    overlayEnabled: true,
+  },
+  {
+    id: 'noir',
+    label: 'Noir B&W',
+    mediaClass: 'grayscale contrast-[1.34] brightness-[0.94] cinema-gate-drift',
+    overlayEnabled: true,
+  },
+  {
+    id: 'kodachrome',
+    label: 'Kodachrome 70s',
+    mediaClass: 'contrast-[1.16] saturate-[1.35] sepia-[0.14] cinema-gate-drift',
+    overlayEnabled: true,
+  },
+  {
+    id: 'bleach',
+    label: 'Bleach Bypass',
+    mediaClass: 'contrast-[1.34] saturate-[0.40] brightness-[0.92] cinema-gate-drift',
+    overlayEnabled: true,
+  },
+  {
+    id: 'nitrate',
+    label: 'Sepia Nitrate',
+    mediaClass: 'sepia-[0.58] contrast-[1.18] brightness-[0.94] cinema-gate-drift',
+    overlayEnabled: true,
+  },
+  {
+    id: 'midnight',
+    label: 'Midnight Blue',
+    mediaClass: 'contrast-[1.18] saturate-[0.72] hue-rotate-[-14deg] brightness-[0.92]',
+    overlayEnabled: true,
+  },
+  {
+    id: 'raw',
+    label: 'Raw Original',
+    mediaClass: '',
+    overlayEnabled: false,
+  },
+];
+
 const FIP_CHANNELS: FipChannel[] = [
   {
     id: 'fip',
@@ -188,14 +246,14 @@ export function TvMode({
   const [cursor, setCursor] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [intervalSec, setIntervalSec] = useState(5);
-  const [cinemaEffect, setCinemaEffect] = useState(true);
+  const [filterId, setFilterId] = useState<string>('silver');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [isBrowserFullscreen, setIsBrowserFullscreen] = useState(false);
   const [hudVisible, setHudVisible] = useState(true);
 
-  // FIP Radio France state
-  const [soundOn, setSoundOn] = useState(false);
-  const [channelId, setChannelId] = useState<string>('fip-jazz');
+  // FIP Radio France state — defaults to main FIP station & autoplays on switch to TV
+  const [soundOn, setSoundOn] = useState(true);
+  const [channelId, setChannelId] = useState<string>('fip');
   const [nowPlaying, setNowPlaying] = useState<string>('');
   const [audioFallbackActive, setAudioFallbackActive] = useState(false);
 
@@ -206,6 +264,10 @@ export function TvMode({
   const activeChannel = useMemo(
     () => FIP_CHANNELS.find((c) => c.id === channelId) ?? FIP_CHANNELS[0],
     [channelId]
+  );
+  const activeFilter = useMemo(
+    () => TV_FILTERS.find((f) => f.id === filterId) ?? TV_FILTERS[0],
+    [filterId]
   );
 
   const deckLength = shuffledOrder.length;
@@ -256,7 +318,7 @@ export function TvMode({
     };
   }, [revealHud]);
 
-  // Fixed auto-advance timer (no progress ticks or red timeline bar)
+  // Fixed auto-advance timer
   useEffect(() => {
     if (!isPlaying || deckLength <= 1) return;
     const timer = window.setTimeout(() => {
@@ -383,46 +445,43 @@ export function TvMode({
     setAudioFallbackActive(false);
   }, []);
 
-  const startFipChannel = useCallback(
-    async (channel: FipChannel) => {
-      synthRef.current?.stop();
-      synthRef.current = null;
-      setAudioFallbackActive(false);
+  const startFipChannel = useCallback(async (channel: FipChannel) => {
+    synthRef.current?.stop();
+    synthRef.current = null;
+    setAudioFallbackActive(false);
 
-      if (!audioRef.current) {
-        audioRef.current = new Audio();
-        audioRef.current.crossOrigin = 'anonymous';
-        audioRef.current.volume = 0.72;
-      }
+    if (!audioRef.current) {
+      audioRef.current = new Audio();
+      audioRef.current.crossOrigin = 'anonymous';
+      audioRef.current.volume = 0.72;
+    }
 
-      const audio = audioRef.current;
-      audio.src = channel.streamUrl;
+    const audio = audioRef.current;
+    audio.src = channel.streamUrl;
+    try {
+      await audio.play();
+      setSoundOn(true);
+    } catch {
       try {
-        await audio.play();
+        const synth = createAmbientFallbackSynth();
+        if (synth.ctx.state === 'suspended') await synth.ctx.resume();
+        synth.setVolume(0.2);
+        synthRef.current = synth;
+        setAudioFallbackActive(true);
         setSoundOn(true);
       } catch {
-        // Graceful offline/sandbox fallback to warm synth pad
-        try {
-          const synth = createAmbientFallbackSynth();
-          if (synth.ctx.state === 'suspended') await synth.ctx.resume();
-          synth.setVolume(0.2);
-          synthRef.current = synth;
-          setAudioFallbackActive(true);
-          setSoundOn(true);
-        } catch {
-          setSoundOn(false);
-        }
+        setSoundOn(false);
       }
-    },
-    []
-  );
+    }
+  }, []);
 
-  // Cleanup audio on unmount
+  // Auto-play FIP Radio France immediately when switching to TV Mode
   useEffect(() => {
+    void startFipChannel(FIP_CHANNELS[0]);
     return () => {
       stopAllAudio();
     };
-  }, [stopAllAudio]);
+  }, [startFipChannel, stopAllAudio]);
 
   const toggleSound = async () => {
     if (soundOn) {
@@ -435,11 +494,7 @@ export function TvMode({
 
   const handleSelectChannel = async (channel: FipChannel) => {
     setChannelId(channel.id);
-    if (soundOn) {
-      await startFipChannel(channel);
-    } else {
-      await startFipChannel(channel);
-    }
+    await startFipChannel(channel);
   };
 
   if (!currentItem) {
@@ -492,7 +547,9 @@ export function TvMode({
             muted
             playsInline
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 w-full h-full object-cover scale-125 blur-3xl brightness-[0.42] saturate-125"
+            className={`pointer-events-none absolute inset-0 w-full h-full object-cover scale-125 blur-3xl brightness-[0.42] ${
+              filterId === 'noir' || filterId === 'silver' ? 'grayscale' : 'saturate-125'
+            }`}
           />
         ) : currentItem.imageUrl ? (
           <img
@@ -501,7 +558,9 @@ export function TvMode({
             alt=""
             aria-hidden="true"
             referrerPolicy="no-referrer"
-            className="pointer-events-none absolute inset-0 w-full h-full object-cover scale-125 blur-3xl brightness-[0.42] saturate-125"
+            className={`pointer-events-none absolute inset-0 w-full h-full object-cover scale-125 blur-3xl brightness-[0.42] ${
+              filterId === 'noir' || filterId === 'silver' ? 'grayscale' : 'saturate-125'
+            }`}
           />
         ) : null}
 
@@ -509,9 +568,7 @@ export function TvMode({
         <div className="relative z-[1] w-full h-full flex items-center justify-center">
           {currentItem.proceduralPreset ? (
             <div
-              className={`w-full h-full max-w-full max-h-full overflow-hidden drop-shadow-[0_24px_60px_rgba(0,0,0,0.85)] ${
-                cinemaEffect ? 'cinema-grade cinema-gate-drift' : ''
-              }`}
+              className={`w-full h-full max-w-full max-h-full overflow-hidden drop-shadow-[0_24px_60px_rgba(0,0,0,0.85)] ${activeFilter.mediaClass}`}
               style={{ aspectRatio: currentItem.aspectRatio }}
             >
               <ProceduralVisual preset={currentItem.proceduralPreset} />
@@ -530,9 +587,7 @@ export function TvMode({
                 onDeadMediaDetected?.(currentItem.id);
                 advanceNext();
               }}
-              className={`w-full h-full object-contain drop-shadow-[0_24px_60px_rgba(0,0,0,0.85)] ${
-                cinemaEffect ? 'cinema-grade cinema-gate-drift' : ''
-              }`}
+              className={`w-full h-full object-contain drop-shadow-[0_24px_60px_rgba(0,0,0,0.85)] ${activeFilter.mediaClass}`}
             />
           ) : (
             <img
@@ -571,14 +626,15 @@ export function TvMode({
                   );
                 }
               }}
-              className={`w-full h-full object-contain drop-shadow-[0_24px_60px_rgba(0,0,0,0.85)] ${
-                cinemaEffect ? 'cinema-grade cinema-gate-drift' : ''
-              }`}
+              className={`w-full h-full object-contain drop-shadow-[0_24px_60px_rgba(0,0,0,0.85)] ${activeFilter.mediaClass}`}
             />
           )}
         </div>
 
-        <CinemaFilterOverlay variant="player" enabled={cinemaEffect} />
+        <CinemaFilterOverlay
+          variant="player"
+          enabled={activeFilter.overlayEnabled}
+        />
       </div>
 
       {/* Top Z-Indexed Minimal Floating Header (z-20) */}
@@ -625,7 +681,7 @@ export function TvMode({
           <button
             type="button"
             onClick={() => setSettingsOpen((o) => !o)}
-            aria-label="TV & FIP Radio settings"
+            aria-label="TV Filters & FIP Radio settings"
             aria-expanded={settingsOpen}
             className={`p-2 backdrop-blur-md border transition-colors cursor-pointer ${
               settingsOpen
@@ -664,10 +720,10 @@ export function TvMode({
 
       {/* Z-Indexed Minimal Settings Popover (z-30) */}
       {settingsOpen && (
-        <div className="fixed top-16 right-4 sm:right-6 z-30 w-72 bg-[#0B0B0F]/95 backdrop-blur-xl border border-white/15 p-4 text-xs shadow-2xl space-y-4">
+        <div className="fixed top-16 right-4 sm:right-6 z-30 w-80 max-h-[80vh] overflow-y-auto bg-[#0B0B0F]/95 backdrop-blur-xl border border-white/15 p-4 text-xs shadow-2xl space-y-4">
           <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
             <span className="font-mono uppercase tracking-wider text-[11px] text-neutral-300">
-              TV Stream & Audio
+              TV Filters & FIP Radio
             </span>
             <button
               type="button"
@@ -677,6 +733,32 @@ export function TvMode({
             >
               <X className="w-3.5 h-3.5" />
             </button>
+          </div>
+
+          {/* Visual Film Filters */}
+          <div>
+            <span className="block text-neutral-400 mb-2">
+              Cinema Filter
+            </span>
+            <div className="grid grid-cols-2 gap-1">
+              {TV_FILTERS.map((preset) => {
+                const selected = preset.id === activeFilter.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => setFilterId(preset.id)}
+                    className={`px-2 py-1.5 text-left border transition-colors cursor-pointer truncate ${
+                      selected
+                        ? 'border-white text-white bg-white/10'
+                        : 'border-white/10 text-neutral-300 hover:border-white/30'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Curated FIP Radio France Station Selector */}
@@ -720,44 +802,27 @@ export function TvMode({
             </div>
           </div>
 
-          {/* Slide Pace & 35mm Film Look */}
-          <div className="space-y-3">
-            <div>
-              <span className="block text-neutral-400 mb-2">
-                Motion interval
-              </span>
-              <div className="grid grid-cols-4 gap-1">
-                {[3, 5, 8, 12].map((sec) => (
-                  <button
-                    key={sec}
-                    type="button"
-                    onClick={() => setIntervalSec(sec)}
-                    className={`py-1.5 font-mono border transition-colors cursor-pointer ${
-                      intervalSec === sec
-                        ? 'border-white text-white bg-white/10'
-                        : 'border-white/10 text-neutral-400 hover:border-white/30'
-                    }`}
-                  >
-                    {sec}s
-                  </button>
-                ))}
-              </div>
+          {/* Slide Pace */}
+          <div>
+            <span className="block text-neutral-400 mb-2">
+              Motion interval
+            </span>
+            <div className="grid grid-cols-4 gap-1">
+              {[3, 5, 8, 12].map((sec) => (
+                <button
+                  key={sec}
+                  type="button"
+                  onClick={() => setIntervalSec(sec)}
+                  className={`py-1.5 font-mono border transition-colors cursor-pointer ${
+                    intervalSec === sec
+                      ? 'border-white text-white bg-white/10'
+                      : 'border-white/10 text-neutral-400 hover:border-white/30'
+                  }`}
+                >
+                  {sec}s
+                </button>
+              ))}
             </div>
-
-            <button
-              type="button"
-              onClick={() => setCinemaEffect((v) => !v)}
-              className={`w-full px-2.5 py-1.5 border transition-colors flex items-center justify-between cursor-pointer ${
-                cinemaEffect
-                  ? 'border-rose-500/80 bg-rose-950/30 text-white'
-                  : 'border-white/10 text-neutral-400 hover:border-white/30'
-              }`}
-            >
-              <span>Classic 35mm film grain</span>
-              <span className="font-mono text-[10px]">
-                {cinemaEffect ? 'ON' : 'OFF'}
-              </span>
-            </button>
           </div>
 
           {/* Actions */}

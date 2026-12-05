@@ -2,8 +2,8 @@ name: Curate Images
 
 on:
   schedule:
-    # Staggered 5-minute schedule avoids GitHub's :00/:05 peak-load cron drops
-    - cron: '2,7,12,17,22,27,32,37,42,47,52,57 * * * *'
+    # Runs once every hour at :17 past the hour to avoid :00/:05 GitHub Actions cron drops
+    - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       target_additions:

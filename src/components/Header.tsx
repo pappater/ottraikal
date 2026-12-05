@@ -1,94 +1,75 @@
+import { useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
 
 export type AppView = 'stream' | 'saved';
 
 interface HeaderProps {
-  activeView: AppView;
   user: User | null;
   authReady: boolean;
-  onNavigate: (view: AppView) => void;
   onOpenScribble: () => void;
-  onOpenTv: () => void;
-  onOpenScraper: () => void;
   onSignIn: () => void;
   onSignOut: () => void;
 }
 
 export function Header({
-  activeView,
   user,
   authReady,
-  onNavigate,
   onOpenScribble,
-  onOpenTv,
-  onOpenScraper,
   onSignIn,
   onSignOut,
 }: HeaderProps) {
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 40);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   return (
-    <header className="fixed top-0 inset-x-0 z-40 border-b border-neutral-200/80 dark:border-neutral-800/80 bg-neutral-50/90 dark:bg-[#08080A]/90 backdrop-blur-md">
+    <header
+      className={`fixed top-0 inset-x-0 z-40 transition-colors duration-200 ${
+        isScrolled
+          ? 'pointer-events-none bg-transparent border-transparent'
+          : 'pointer-events-auto border-b border-neutral-200/80 dark:border-neutral-800/80 bg-neutral-50/90 dark:bg-[#08080A]/90 backdrop-blur-md'
+      }`}
+    >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-8">
-        {/* Zone 1: Floating top-left wordmark — opens Scribble Studio */}
+        {/* Zone 1: Full wordmark at top; oversized bold transparent ஒ when scrolled */}
         <button
           type="button"
           onClick={onOpenScribble}
           title="Open Scribble Studio"
-          className="flex items-baseline gap-2 font-display tracking-tight text-neutral-950 dark:text-neutral-50 hover:text-rose-600 dark:hover:text-rose-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose-600"
+          className={`pointer-events-auto flex items-baseline gap-2 font-display tracking-tight text-neutral-950 dark:text-neutral-50 hover:text-rose-600 dark:hover:text-rose-400 transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose-600 ${
+            isScrolled ? 'bg-transparent border-transparent pt-2' : ''
+          }`}
           aria-label="ஒற்றைக்கல் Ottraikal — open Scribble Studio"
         >
-          <span className="text-base sm:text-lg font-bold">ஒற்றைக்கல்</span>
-          <span className="text-xs sm:text-sm font-medium text-neutral-500 dark:text-neutral-400">
-            Ottraikal
-          </span>
+          {isScrolled ? (
+            <span className="text-4xl sm:text-5xl font-black leading-none select-none">
+              ஒ
+            </span>
+          ) : (
+            <>
+              <span className="text-base sm:text-lg font-bold">ஒற்றைக்கல்</span>
+              <span className="text-xs sm:text-sm font-medium text-neutral-500 dark:text-neutral-400">
+                Ottraikal
+              </span>
+            </>
+          )}
         </button>
 
-        {/* Zone 2: 4 clean single-line text nav links */}
-        <nav
-          aria-label="Primary"
-          className="hidden md:flex items-center gap-7 text-xs font-medium text-neutral-500 dark:text-neutral-400"
+        {/* Zone 2: Google Sign In / Account (hidden smoothly on scroll) */}
+        <div
+          className={`flex items-center shrink-0 transition-all duration-200 ${
+            isScrolled
+              ? 'opacity-0 -translate-y-2 pointer-events-none'
+              : 'opacity-100 translate-y-0'
+          }`}
         >
-          <button
-            type="button"
-            onClick={() => onNavigate('stream')}
-            className={`whitespace-nowrap shrink-0 py-1 border-b transition-colors cursor-pointer ${
-              activeView === 'stream'
-                ? 'text-neutral-950 dark:text-neutral-50 border-neutral-950 dark:border-neutral-50'
-                : 'border-transparent hover:text-neutral-950 dark:hover:text-neutral-100'
-            }`}
-          >
-            Stream
-          </button>
-          <button
-            type="button"
-            onClick={onOpenTv}
-            className="whitespace-nowrap shrink-0 py-1 border-b border-transparent hover:text-neutral-950 dark:hover:text-neutral-100 transition-colors cursor-pointer"
-          >
-            TV
-          </button>
-          {user && (
-            <button
-              type="button"
-              onClick={() => onNavigate('saved')}
-              className={`whitespace-nowrap shrink-0 py-1 border-b transition-colors cursor-pointer ${
-                activeView === 'saved'
-                  ? 'text-neutral-950 dark:text-neutral-50 border-neutral-950 dark:border-neutral-50'
-                  : 'border-transparent hover:text-neutral-950 dark:hover:text-neutral-100'
-              }`}
-            >
-              Saved
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onOpenScraper}
-            className="whitespace-nowrap shrink-0 py-1 border-b border-transparent hover:text-neutral-950 dark:hover:text-neutral-100 transition-colors cursor-pointer"
-          >
-            Scraper
-          </button>
-        </nav>
-
-        {/* Zone 3: 1 primary action (Google Sign In / Account) */}
-        <div className="flex items-center shrink-0">
           {!authReady ? (
             <span className="text-xs text-neutral-400 whitespace-nowrap shrink-0">
               Loading

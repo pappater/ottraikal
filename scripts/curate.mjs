@@ -19,8 +19,8 @@ import path from 'node:path';
 const ARCHIVE_PATH = path.resolve(process.cwd(), 'public', 'curated-archive.json');
 const GIST_CONFIG_PATH = path.resolve(process.cwd(), 'src', 'config', 'gist-config.json');
 const FIREBASE_CONFIG_PATH = path.resolve(process.cwd(), 'firebase-applet-config.json');
-const MIN_SCORE = 72;
-const MIN_FEELING_MATCH = 70;
+const MIN_SCORE = 74;
+const MIN_FEELING_MATCH = 75;
 const TARGET_ADDITIONS = Math.max(
   1,
   Math.min(25, Number(process.env.TARGET_ADDITIONS) || 8)
@@ -102,7 +102,38 @@ const TAKEN_DOWN_URL_PATTERN =
   /media_violation|user_guidelines|assets\.tumblr\.com\/images\/|photo_unavailable|image_not_found|content_removed/i;
 
 const REJECTED_PATTERNS =
-  /\b(discord|meme|catgun|swank events|flyer|emoji|emoticon|avatar|pfp|wallpaper pack|logo_thick|archillect_tv|favicon|clipart|shutterstock|gettyimages|istockphoto|dreamstime|123rf|alamy|depositphotos|giveaway|promo|sale|discount|voucher|coupon|placeholder|birthday|wedding|selfie|menu|invoice|media_violation|user_guidelines|content_removed|photo_unavailable)\b/i;
+  /\b(discord|meme|catgun|swank events|flyer|emoji|emoticon|avatar|pfp|wallpaper pack|logo_thick|archillect_tv|favicon|clipart|shutterstock|gettyimages|istockphoto|dreamstime|123rf|alamy|depositphotos|giveaway|promo|sale|discount|voucher|coupon|placeholder|birthday|wedding|selfie|menu|invoice|media_violation|user_guidelines|content_removed|photo_unavailable|pastel|sunny|daylight|beach|rainbow|kawaii|cartoon|anime|confetti|puppy|kitten|brunch|tutorial|screenshot|dashboard)\b/i;
+
+const MOOD_HIGHLIGHT_TERMS = [
+  'monochrome',
+  'black and white',
+  'noir',
+  'shadow',
+  'silhouette',
+  'chiaroscuro',
+  'brutalis',
+  'concrete',
+  'monolith',
+  'surreal',
+  'occult',
+  'etching',
+  'engraving',
+  'lithograph',
+  'woodcut',
+  'sculpture',
+  'mask',
+  'anatom',
+  'cinemagraph',
+  'nocturn',
+  'night',
+  'fog',
+  'mist',
+  'grain',
+  '35mm',
+  'silver gelatin',
+  'glitch',
+  'loop',
+];
 
 function isDisallowedSource(item = {}) {
   if (
@@ -211,6 +242,25 @@ function parseImageDimensions(buf) {
   return null;
 }
 
+function estimateGifMeanLuma(buf) {
+  if (!buf || buf.length < 16) return null;
+  if (buf[0] !== 0x47 || buf[1] !== 0x49 || buf[2] !== 0x46) return null;
+  const packed = buf[10];
+  if ((packed & 0x80) === 0) return null;
+  const tableSize = 1 << ((packed & 0x07) + 1);
+  if (buf.length < 13 + tableSize * 3) return null;
+
+  let lumaSum = 0;
+  for (let i = 0; i < tableSize; i += 1) {
+    const offset = 13 + i * 3;
+    const r = buf[offset];
+    const g = buf[offset + 1];
+    const b = buf[offset + 2];
+    lumaSum += (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  }
+  return lumaSum / tableSize;
+}
+
 async function inspectRemoteImage(imageUrl, expectedKind = 'still') {
   if (!imageUrl || !/^https?:\/\//i.test(imageUrl)) return { ok: false };
   if (TAKEN_DOWN_URL_PATTERN.test(imageUrl)) return { ok: false };
@@ -245,6 +295,12 @@ async function inspectRemoteImage(imageUrl, expectedKind = 'still') {
     const buf = Buffer.from(await res.arrayBuffer());
     if (buf.length < 4000) return { ok: false };
 
+    const gifLuma = estimateGifMeanLuma(buf);
+    if (gifLuma !== null && gifLuma > 0.62) {
+      // Reject overly bright GIF palettes
+      return { ok: false };
+    }
+
     const contentHash = crypto
       .createHash('sha256')
       .update(buf.subarray(0, 65536))
@@ -256,9 +312,15 @@ async function inspectRemoteImage(imageUrl, expectedKind = 'still') {
       if (dims.width < 280 || dims.height < 280) return { ok: false };
       const ratio = dims.width / dims.height;
       if (ratio > 2.4 || ratio < 0.42) return { ok: false };
-      return { ok: true, width: dims.width, height: dims.height, contentHash };
+      return {
+        ok: true,
+        width: dims.width,
+        height: dims.height,
+        contentHash,
+        meanLuma: gifLuma ?? undefined,
+      };
     }
-    return { ok: true, contentHash };
+    return { ok: true, contentHash, meanLuma: gifLuma ?? undefined };
   } catch {
     return { ok: false };
   } finally {
@@ -321,10 +383,11 @@ function deterministicScore(seed, kind) {
 }
 
 function computeReferenceFeelingMatch(raw, refProfile, dims) {
-  const haystack = `${raw.title || ''} ${raw.creator || ''} ${(raw.tags || []).join(' ')}`.toLowerCase();
+  const haystack = `${raw.title || ''} ${raw.creator || ''} ${raw.sourceLabel || ''} ${(raw.tags || []).join(' ')}`.toLowerCase();
   const termHits = refProfile.refTerms.filter((t) => haystack.includes(t)).length;
+  const moodHits = MOOD_HIGHLIGHT_TERMS.filter((t) => haystack.includes(t)).length;
 
-  let score = 58;
+  let score = 56;
   if (
     raw.source === 'met' ||
     raw.source === 'cleveland' ||
@@ -332,18 +395,31 @@ function computeReferenceFeelingMatch(raw, refProfile, dims) {
     raw.source === 'openverse' ||
     raw.source === 'url'
   ) {
-    score += 12;
+    score += 11;
   } else if (raw.source === 'flickr') {
-    score += 7;
+    score += 6;
   }
 
   if (raw.kind === 'motion' || raw.kind === 'figure') {
-    score += 8;
+    score += 7;
   }
 
   if (termHits >= 2) score += 16;
   else if (termHits === 1) score += 9;
-  else score -= 6;
+  else score -= 8;
+
+  if (moodHits >= 2) score += 10;
+  else if (moodHits === 1) score += 5;
+
+  // Favor moody / darker lightness metadata when available
+  if (typeof raw.lightness === 'number') {
+    if (raw.lightness > 58) score -= 24;
+    else if (raw.lightness <= 40) score += 8;
+  }
+  if (typeof dims?.meanLuma === 'number') {
+    if (dims.meanLuma > 0.60) score -= 22;
+    else if (dims.meanLuma <= 0.44) score += 7;
+  }
 
   // Compare aspect ratio harmony against sampled Archillect + pappater.tumblr.com mean aspect ratio
   const w = dims?.width || raw.width;
@@ -351,7 +427,7 @@ function computeReferenceFeelingMatch(raw, refProfile, dims) {
   if (w && h) {
     const ratio = w / h;
     const diff = Math.abs(ratio - (refProfile.refAspectMean || 0.92));
-    if (diff <= 0.42) score += 7;
+    if (diff <= 0.42) score += 6;
   }
 
   return Math.max(0, Math.min(99, score));
@@ -605,12 +681,17 @@ async function fetchCleveland(query) {
 async function fetchArtic(query) {
   const url = `https://api.artic.edu/api/v1/artworks/search?q=${encodeURIComponent(
     query
-  )}&fields=id,title,artist_title,image_id,classification_title&limit=6`;
+  )}&fields=id,title,artist_title,image_id,classification_title,color&limit=8`;
   const res = await fetch(url);
   if (!res.ok) return [];
   const json = await res.json();
   return (json.data || [])
-    .filter((d) => d.image_id && d.title)
+    .filter((d) => {
+      if (!d.image_id || !d.title) return false;
+      // Exclude bright/high-key artworks
+      if (typeof d.color?.l === 'number' && d.color.l > 58) return false;
+      return true;
+    })
     .map((d) => ({
       title: d.title.slice(0, 72),
       creator: d.artist_title || 'Art Institute Collection',
@@ -622,6 +703,7 @@ async function fetchArtic(query) {
       sourceUrl: `https://www.artic.edu/artworks/${d.id}`,
       creditUrl: `https://www.artic.edu/artworks/${d.id}`,
       imageUrl: `https://www.artic.edu/iiif/2/${d.image_id}/full/843,/0/default.jpg`,
+      lightness: typeof d.color?.l === 'number' ? d.color.l : undefined,
       aspectRatio: '3/4',
       tags: [d.classification_title || 'Fine Art', query].filter(Boolean),
     }));
@@ -1035,13 +1117,15 @@ async function main() {
   ]).slice(0, 2);
 
   const motionFeeds = shuffleArray([
-    ['mastodon.social', 'perfectloop'],
     ['mastodon.social', 'cinemagraph'],
-    ['mastodon.social', 'creativecoding'],
-    ['mastodon.social', 'mastoart'],
-    ['merveilles.town', 'generative'],
+    ['mastodon.social', 'monochrome'],
+    ['mastodon.social', 'blackandwhite'],
+    ['mastodon.social', 'perfectloop'],
     ['mastodon.social', 'glitchart'],
-  ]).slice(0, 3);
+    ['mastodon.social', 'analog'],
+    ['mastodon.social', 'brutalism'],
+    ['merveilles.town', 'generative'],
+  ]).slice(0, 4);
 
   const queryTopics = shuffleArray([...BASE_TOPICS, ...refProfile.refTopics]).slice(0, 4);
   console.log(
