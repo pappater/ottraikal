@@ -21,6 +21,7 @@ import path from 'node:path';
 
 const ARCHIVE_PATH = path.resolve(process.cwd(), 'public', 'curated-archive.json');
 const GIST_CONFIG_PATH = path.resolve(process.cwd(), 'src', 'config', 'gist-config.json');
+const O_ENGINE_PROFILE_PATH = path.resolve(process.cwd(), 'src', 'config', 'o-engine-profile.json');
 const FIREBASE_CONFIG_PATH = path.resolve(process.cwd(), 'firebase-applet-config.json');
 const MIN_SCORE = 72;
 const MIN_FEELING_MATCH = 74;
@@ -29,7 +30,7 @@ const TARGET_ADDITIONS = Math.max(
   Math.min(25, Number(process.env.TARGET_ADDITIONS) || 8)
 );
 
-// Tuned directly from the 7 visual reference styles (posters, ephemera, 35mm, zine, riso, still life)
+// Tuned from attached reference visuals (Polish collage, Swiss ephemera, 35mm, zine, riso, Japanese woodblock, folk mask, halftone screenprint)
 const O_ENGINE_TOPICS = [
   'polish poster design',
   'torn paper collage',
@@ -40,6 +41,11 @@ const O_ENGINE_TOPICS = [
   'two color risograph print',
   'bilingual typography poster',
   'woodblock heritage poster',
+  'japanese woodblock creature print',
+  'folk art mask poster',
+  'weathered newsprint collage',
+  'coarse halftone screenprint',
+  'red and black screenprint poster',
   '35mm documentary photography',
   'analog film portrait',
   'poetic window light still life',
@@ -51,6 +57,7 @@ const O_ENGINE_TOPICS = [
   'constructivist graphic poster',
   'halftone portrait collage',
   'modernist print ephemera',
+  'cubist inspired art',
 ];
 
 const CORE_FEELING_TERMS = [
@@ -133,6 +140,14 @@ const MOOD_HIGHLIGHT_TERMS = [
   'stopmotion',
   'shader',
   'pixel',
+  'ukiyo-e',
+  'folk mask',
+  'newsprint',
+  'halftone screenprint',
+  'propaganda poster',
+  'seal stamp',
+  'cubist',
+  'bali mask',
 ];
 
 const TAKEN_DOWN_URL_PATTERN =
@@ -1211,7 +1226,18 @@ async function main() {
   let nextIdx =
     existing.reduce((max, item) => Math.max(max, item.indexNumber || 0), 16) + 1;
 
-  console.log('1. O Engine calibrating reference feeling from Archillect + pappater.tumblr.com...');
+  console.log('1. O Engine calibrating reference feeling from Archillect, pappater.tumblr.com & Pinterest reference DNA...');
+  let pinterestProfile = { boardKeywords: [], learnedTopics: [], aspectMean: 0.88 };
+  try {
+    const rawProf = await fs.readFile(O_ENGINE_PROFILE_PATH, 'utf8');
+    const parsedProf = JSON.parse(rawProf);
+    if (parsedProf && typeof parsedProf === 'object') {
+      pinterestProfile = parsedProf;
+    }
+  } catch {
+    // Optional profile file not present yet
+  }
+
   const [archSignals, tumblrProfile] = await Promise.all([
     sampleArchillectSignals().catch(() => []),
     sampleTumblrProfile().catch(() => ({
@@ -1221,10 +1247,28 @@ async function main() {
     })),
   ]);
 
+  const pinTerms = [
+    ...(pinterestProfile.boardKeywords || []),
+    ...(pinterestProfile.learnedTopics || []),
+  ]
+    .join(' ')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 4);
+
   const refProfile = {
-    refTerms: Array.from(new Set([...tumblrProfile.refTerms, ...archSignals])),
-    refTopics: tumblrProfile.refTopics,
-    refAspectMean: tumblrProfile.refAspectMean,
+    refTerms: Array.from(new Set([...tumblrProfile.refTerms, ...archSignals, ...pinTerms])),
+    refTopics: Array.from(
+      new Set([
+        ...(tumblrProfile.refTopics || []),
+        ...(pinterestProfile.boardKeywords || []),
+        ...(pinterestProfile.learnedTopics || []),
+      ])
+    ),
+    refAspectMean:
+      pinterestProfile.aspectMean && tumblrProfile.refAspectMean
+        ? (pinterestProfile.aspectMean + tumblrProfile.refAspectMean) / 2
+        : pinterestProfile.aspectMean || tumblrProfile.refAspectMean,
   };
 
   // Curated design/motion channels replacing generic outdoor nature cinemagraphs
