@@ -1,7 +1,7 @@
 {
   "boardUrl": "https://in.pinterest.com/pratantada/xkiopechirom/",
-  "lastSyncedAt": "2026-12-07T15:41:50.380Z",
-  "totalTrackedPins": 26,
+  "lastSyncedAt": "2026-12-08T15:41:05.325Z",
+  "totalTrackedPins": 44,
   "seenPinKeys": [
     "0f2932558bc6c78f8ea92a79df124e3f",
     "40c1b58d94333e2fdb554c5e73531699",
@@ -28,7 +28,25 @@
     "900c56f9e4bba344f58e1e6a91facc8c",
     "f9d2be0ec54819ecbe43135c390a2c2d",
     "b695c62f8b91471082045b7f8c853494",
-    "8fd15047a4adce9045cbe8037c82dee9"
+    "8fd15047a4adce9045cbe8037c82dee9",
+    "0179d2b7b4a69a37d8f85c6b2e8df0b5",
+    "14a0414c754a814a4c7a5f50aef590b4",
+    "3732518bdae49e5b0c5a0cbd31d4ff79",
+    "8a6e1e013767431d46bdb50489f5c6b2",
+    "c38cfe25af43d33a95f455be0af274a3",
+    "e081482b17539a2178216d4cecd46804",
+    "935c27507d0570f5a32b23b88f5725e5",
+    "4c19ea476b1f36a67107beb2da5fefb8",
+    "38079a7ad4095de1c2699243de4e286e",
+    "d76066b71f2577491f6b56cb96f75ad4",
+    "c0f06a136ff6542ffc34aaa92664dd89",
+    "3c5c8e0b0f534ed02e6520778bb5849f",
+    "7e32df3fa1711fef3367f59a17ad1c0e",
+    "951a987fb47e7909a810da46552b1518",
+    "b42491b9525fc416e55ed296872cfe6f",
+    "ed8df9d4fa1b6448c9923eb78c38922c",
+    "9c9bcd71fb6f5feadcc80d10930b8803",
+    "4a96039f4472122d0fa23b6ee8729244"
   ],
   "boardKeywords": [
     "cubist inspired art",
@@ -60,15 +78,17 @@
     "vintage woodblock poster",
     "folk art mask collage",
     "japanese woodblock print",
-    "two color risograph print"
+    "two color risograph print",
+    "surreal zine illustration"
   ],
   "paletteToneCounts": {
-    "aged-paper": 10,
-    "vermilion-oxblood": 4,
+    "aged-paper": 17,
+    "vermilion-oxblood": 8,
     "monochrome-ink": 5,
-    "ochre-vellum": 6,
-    "cobalt-cyan": 1
+    "ochre-vellum": 9,
+    "cobalt-cyan": 2,
+    "olive-emerald": 2
   },
-  "aspectMean": 0.921,
-  "lumaMean": 0.532
+  "aspectMean": 0.841,
+  "lumaMean": 0.573
 }
