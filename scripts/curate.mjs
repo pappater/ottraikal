@@ -24,7 +24,7 @@ const GIST_CONFIG_PATH = path.resolve(process.cwd(), 'src', 'config', 'gist-conf
 const O_ENGINE_PROFILE_PATH = path.resolve(process.cwd(), 'src', 'config', 'o-engine-profile.json');
 const FIREBASE_CONFIG_PATH = path.resolve(process.cwd(), 'firebase-applet-config.json');
 const MIN_SCORE = 72;
-const MIN_FEELING_MATCH = 74;
+const MIN_FEELING_MATCH = 76;
 const TARGET_ADDITIONS = Math.max(
   1,
   Math.min(25, Number(process.env.TARGET_ADDITIONS) || 8)
@@ -159,10 +159,10 @@ const DISLIKED_MEDIA_HASH_PATTERN =
 
 // Reject noisy spam, generic tourist museum snapshots, code/CSS screencaps, cute stationery flat-lays, puzzle explainers, and bland Victorian catalog clutter
 const REJECTED_PATTERNS =
-  /\b(discord|meme|catgun|swank events|flyer|emoji|emoticon|avatar|pfp|wallpaper pack|logo_thick|archillect_tv|favicon|clipart|stock photo|shutterstock|gettyimages|istockphoto|dreamstime|123rf|alamy|depositphotos|giveaway|promo|sale|discount|voucher|coupon|placeholder|birthday|wedding|selfie|menu|invoice|media_violation|user_guidelines|content_removed|photo_unavailable|sunny beach|confetti|puppy|kitten|brunch|tutorial|screenshot|dashboard|gnarled maple|shallow water|shallow stream|shallow river|small stream|yellow mushrooms|mossy log|mossy rocks|mushroom|fungi|moss|creek|waterfall|birdfeeder|squirrel|hiking trail|flowerbed|gutter downpipe|metal pot on a stovetop|wooden spoon|christmas tree|living room|lake beachfront|ferris wheel|strong stream|thin branches|armory show|installation view|gallery view|kienholz|oh my, you are ugly|you call me ugly|georgia guidestones|font-feature-settings|opentype|scrolling article|50 fonts|screen capture|python code|source code|cute notepad|product picture|riso printer|sitting on top of a riso|spread over a wooden table|zine game|daily cryptic|answer explanation|crossword|blender plugin|weird al|etsy|available in my shop|pre-order|kickstarter|desk setup|stationery|silver cup|maqdala|lime kilns|cooling tower|gas holder|water tower|pit head|three graces cameo|goose with outspread|herd of sheffield|kirkham gate|raisin bread|davisville road|quonset|furnishing fabric|bilbo|anthropomorphic fox|brothers eberhard|canal lock|eternal sunshine|bt artbox|raw bronze anatomical|teapot|turned his portfolio|playable gta|branding agency|rebrand|ui\/ux|dsc_?\d+|img_?\d{4})\b/i;
+  /\b(discord|meme|catgun|swank events|flyer|emoji|emoticon|avatar|pfp|wallpaper pack|logo_thick|archillect_tv|favicon|clipart|stock photo|shutterstock|gettyimages|istockphoto|dreamstime|123rf|alamy|depositphotos|giveaway|promo|sale|discount|voucher|coupon|placeholder|birthday|wedding|selfie|menu|invoice|media_violation|user_guidelines|content_removed|photo_unavailable|sunny beach|confetti|puppy|kitten|brunch|tutorial|screenshot|dashboard|gnarled maple|shallow water|shallow stream|shallow river|small stream|yellow mushrooms|mossy log|mossy rocks|mushroom|fungi|moss|creek|waterfall|birdfeeder|squirrel|hiking trail|flowerbed|gutter downpipe|metal pot on a stovetop|wooden spoon|christmas tree|living room|lake beachfront|ferris wheel|strong stream|thin branches|armory show|installation view|gallery view|kienholz|oh my, you are ugly|you call me ugly|georgia guidestones|font-feature-settings|opentype|scrolling article|50 fonts|screen capture|python code|source code|cute notepad|product picture|riso printer|sitting on top of a riso|spread over a wooden table|zine game|daily cryptic|answer explanation|crossword|blender plugin|weird al|etsy|available in my shop|pre-order|kickstarter|desk setup|stationery|silver cup|maqdala|lime kilns|cooling tower|gas holder|water tower|pit head|three graces cameo|goose with outspread|herd of sheffield|kirkham gate|raisin bread|davisville road|quonset|furnishing fabric|bilbo|anthropomorphic fox|brothers eberhard|canal lock|eternal sunshine|bt artbox|raw bronze anatomical|teapot|turned his portfolio|playable gta|branding agency|rebrand|ui\/ux|podcast|leica camera|camera body|detective conan|nazis?|insidious|leatherface|may the devil take you|king richard|border incident|daniel spoerri|quaint dessert dishes|goethe and schiller|art of kite flying|fairytale ball|sweden scroll|glass delusion|krishna and rādhā|herland|gingerbread house|jesley lau|jack emery|dsc_?\d+|img_?\d{4})\b|inside\s*\(200[78]\)/i;
 
 const REJECTED_URL_PATTERNS =
-  /\b(discord|catgun|logo_thick|archillect_tv|favicon|clipart|shutterstock|gettyimages|istockphoto|dreamstime|123rf|alamy|depositphotos|media_violation|user_guidelines|content_removed|photo_unavailable)\b/i;
+  /\b(discord|catgun|logo_thick|archillect_tv|favicon|clipart|shutterstock|gettyimages|istockphoto|dreamstime|123rf|alamy|depositphotos|media_violation|user_guidelines|content_removed|photo_unavailable)\b|screen[-_ ]?shot[-_ ]?\d/i;
 
 const FILENAME_LIKE_TITLE_PATTERN =
   /^(?:\d{4,}_|\d+x\d+|img[-_ ]?\d+|dsc[-_ ]?\d+|screenshot|[a-f0-9-]{14,}|.+\.(?:jpe?g|png|gif|webp|mp4|mov))/i;
@@ -212,14 +212,14 @@ function isDisallowedSource(item = {}) {
     return true;
   }
   if (
-    /wikimedia|nasa|internet archive|pappater\.tumblr\.com|archillect|openverse\s*·\s*flickr|typo\.social|mastodon\.social\s*·\s*(?:risograph|creativecoding|stopmotion)/i.test(
+    /wikimedia|nasa|internet archive|pappater\.tumblr\.com|archillect|openverse\s*·\s*flickr|typo\.social|mastodon\.social\s*·\s*(?:risograph|creativecoding|stopmotion)|public domain review|creative boom|designboom/i.test(
       `${item.sourceLabel || ''} ${item.creator || ''}`
     )
   ) {
     return true;
   }
   return [item.imageUrl, item.sourceUrl, item.creditUrl].some((u) =>
-    /wikimedia\.org|images\.nasa\.gov|archive\.org|pappater\.tumblr\.com|archillect\.com|typo\.social/i.test(
+    /wikimedia\.org|images\.nasa\.gov|archive\.org|pappater\.tumblr\.com|archillect\.com|typo\.social|pratantada\/xkiopechirom/i.test(
       u || ''
     )
   );
@@ -485,21 +485,31 @@ function computeOEngineMatch(raw, refProfile, dims) {
 
   let score = 48;
   const lbl = raw.sourceLabel || '';
-  if (lbl.startsWith('Are.na') || lbl === 'FilmGrab' || lbl === 'Hi-Fructose' || lbl === 'Booooooom') {
-    score += 14;
+  if (
+    lbl.startsWith('Same Energy') ||
+    lbl.startsWith('Are.na') ||
+    lbl === 'Poster House' ||
+    lbl === 'Monster Brains'
+  ) {
+    score += 17;
   } else if (
-    lbl === 'Public Domain Review' ||
+    lbl === 'FilmGrab' ||
+    lbl === 'Hi-Fructose' ||
+    lbl === 'Booooooom' ||
+    lbl === 'Socks Studio' ||
+    lbl === 'C41 Magazine'
+  ) {
+    score += 15;
+  } else if (
     lbl === 'Europeana' ||
-    lbl === 'Creative Boom' ||
     lbl === 'Digital Commonwealth' ||
     lbl === 'Colossal' ||
-    lbl === 'PRINT Magazine' ||
-    lbl === 'Designboom'
+    lbl === 'PRINT Magazine'
   ) {
-    score += 11;
+    score += 12;
   } else if (lbl === 'Sakuga Motion' || raw.kind === 'motion') {
-    score += 10;
-  } else if (raw.source === 'met' || raw.source === 'artic' || lbl === 'SMK Denmark') {
+    score += 12;
+  } else if (raw.source === 'met' || raw.source === 'artic') {
     score += 6;
   } else {
     score += 4;
@@ -507,10 +517,10 @@ function computeOEngineMatch(raw, refProfile, dims) {
 
   if (raw.kind === 'motion') score += 5;
 
-  if (termHits >= 3) score += 16;
-  else if (termHits === 2) score += 11;
+  if (termHits >= 3) score += 15;
+  else if (termHits === 2) score += 10;
   else if (termHits === 1) score += 6;
-  else score -= 4;
+  else score -= 3;
 
   if (moodHits >= 2) score += 12;
   else if (moodHits === 1) score += 6;
@@ -530,7 +540,7 @@ function computeOEngineMatch(raw, refProfile, dims) {
     if (diff <= 0.45) score += 4;
   }
 
-  return Math.max(0, Math.min(96, score));
+  return Math.max(0, Math.min(97, score));
 }
 
 async function fetchVisualSampleForAi(url) {
@@ -573,14 +583,19 @@ async function evaluateCandidateWithGemini(raw, refProfile, apiKey) {
 
   const aestheticBrief =
     refProfile.aestheticSummary ||
-    'Tactile mixed-media collage, found-object assemblage, Swiss modernist posters, two-color risograph prints, folk masks, Japanese woodblocks, 35mm poetic shadows, underground zine art, and retro-surrealist animation.';
+    'Tactile mixed-media collage, Polish & Swiss graphic exhibition posters, two-color risograph prints with vermilion/cobalt/black ink, Japanese woodblock prints with red seals, grotesque painted folk masks on weathered paper, bold underground comix, 35mm documentary & arthouse film poetry, and kinetic/glitch loops.';
   const negativeList = (refProfile.negativeCriteria || []).join(', ');
 
   const prompt =
-    'You are the visual curator for Ottraikal (O Engine). Strictly judge whether this image/frame strongly belongs on our target Pinterest aesthetic board (pratantada/xkiopechirom).\n' +
-    `TARGET AESTHETIC: ${aestheticBrief}\n` +
-    'REWARD HIGHLY (80-98): bold Swiss/Polish graphic posters, distressed risograph/screenprints, mixed-media/torn-paper collages, surreal or folkloric masks, expressionist/outsider painting, underground zine/comix art, tactile found-object sculptures, poetic 35mm cinema/documentary stills, brutalist architectural compositions, and striking hand-drawn/kinetic/retro-anime animation frames.\n' +
-    `REJECT IMMEDIATELY (accept=false, score<50) IF IT IS: boring Victorian/19th-century industrial tower/kiln surveys (plain water towers, gas holders, lime kilns), antique museum tableware/silver cups/porcelain dishes/cameos, bland amateur street snapshots, trendy café interiors, software/web/CSS UI demos, scrolling web articles, Python/terminal code captures, cute stationery flat-lays, photos of printers or cards on tables, crossword puzzle explainers, corporate stock, or celebrity memes.${negativeList ? ` Also reject: ${negativeList}.` : ''}\n` +
+    'You are the strict Lead Visual Director for Ottraikal (O Engine). Judge ONLY by visual taste and craft whether this candidate has the striking editorial charisma of our target Pinterest board (pratantada/xkiopechirom).\n' +
+    `TARGET AESTHETIC DNA: ${aestheticBrief}\n` +
+    'BENCHMARK VISUAL ARCHETYPES TO ACCEPT (score 82-98):\n' +
+    '- Bold Polish/Swiss/Cuban exhibition posters, torn-paper photomontage portraits, two-color risograph/screenprint graphic posters with distressed halftone grain.\n' +
+    '- Japanese woodblock/ukiyo-e/pulp prints with bold calligraphy & vermilion seal stamps; raw painted folkloric or surreal character masks on weathered newsprint.\n' +
+    '- Punchy underground comix/pop illustration, tactile found-object assemblage sculpture, brutalist concrete geometry.\n' +
+    '- Poetic 35mm arthouse cinema & raw documentary stills (Tarkovsky, Parajanov, Antonioni framing, luminous window-light shadows), hypnotic retro-cel or experimental glitch motion.\n' +
+    'REJECT IMMEDIATELY (accept=false, score<45) IF IT IS:\n' +
+    `- Plain museum artifacts (silverware, dishes, teapots, cameos, pottery, botanical/medical manuscript pages, dessert plates), horror slasher gore, commercial agency/website promos, cute lifestyle/stationery/café photos, corporate stock, clean SaaS vectors, UI screenshots, generic anime sword-fights, or forgettable tourist snapshots.${negativeList ? ` Also reject: ${negativeList}.` : ''}\n` +
     `Candidate metadata — title: "${raw.title}", source: "${raw.sourceLabel}".\n` +
     'Return strictly valid JSON: { "accept": boolean, "similarityScore": number (0-100), "title": string (crisp 2-6 word archival gallery title, no hashtags/filenames), "tags": string[] (3 short lowercase tags) }.';
 
@@ -786,6 +801,12 @@ async function fetchArena(query) {
           /\.gif(\?|$)/i.test(b.image?.original?.url || imgUrl);
         const kind = isGif ? 'motion' : 'still';
         const channelTitle = String(ch.title || query).trim();
+        const cleanChannelLabel = Array.from(
+          channelTitle.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '').replace(/\s+/g, ' ').trim()
+        )
+          .slice(0, 24)
+          .join('')
+          .trim() || 'Archive';
         const title = sanitizeEditorialTitle(
           b.title || b.generated_title,
           channelTitle
@@ -798,7 +819,7 @@ async function fetchArena(query) {
           creator,
           kind,
           source: 'openverse',
-          sourceLabel: `Are.na · ${channelTitle.slice(0, 24)}`,
+          sourceLabel: `Are.na · ${cleanChannelLabel}`,
           sourceUrl: `https://www.are.na/block/${b.id}`,
           creditUrl: `https://www.are.na/${ch.owner_slug || ''}/${ch.slug}`,
           imageUrl: isGif ? b.image?.original?.url || imgUrl : b.image?.display?.url || imgUrl,
@@ -1116,7 +1137,7 @@ async function fetchWordPressArtFeed(baseUrl, label, page = 1) {
     const postUrl = post.link || baseUrl;
     const imgSet = new Set();
     const featured = post._embedded?.['wp:featuredmedia']?.[0]?.source_url;
-    if (featured && /^https?:\/\//i.test(featured) && !/IMG_\d{4}|Screenshot|DSC_/i.test(featured)) {
+    if (featured && /^https?:\/\//i.test(featured) && !/IMG_\d{4}|Screen[-_ ]?Shot|DSC_/i.test(featured)) {
       imgSet.add(featured);
     }
     const content = String(post.content?.rendered || '');
@@ -1125,7 +1146,7 @@ async function fetchWordPressArtFeed(baseUrl, label, page = 1) {
     )) {
       const u = decodeHtmlEntities(m[0]);
       if (
-        /-\d{2,3}x\d{2,3}\.(?:jpe?g|png|webp)|favicon|logo|avatar|gravatar|author|banner|badge|sponsor|150x150|300x300|IMG_\d{4}|DSC_\d{4}|Screenshot/i.test(
+        /-\d{2,3}x\d{2,3}\.(?:jpe?g|png|webp)|favicon|logo|avatar|gravatar|author|banner|badge|sponsor|150x150|300x300|IMG_\d{4}|DSC_\d{4}|Screen[-_ ]?Shot/i.test(
           u
         )
       ) {
@@ -1155,44 +1176,262 @@ async function fetchWordPressArtFeed(baseUrl, label, page = 1) {
 }
 
 /**
- * FilmGrab — iconic 35mm cinematography frames, moody chiaroscuro, architectural compositions.
+ * FilmGrab Arthouse Cinema — curated iconic 35mm masters (Tarkovsky, Parajanov, Antonioni, Kurosawa, Fellini, Kubrick, etc.).
  */
-async function fetchFilmGrab(page = 1) {
+const ARTHOUSE_FILM_MASTERS = [
+  'tarkovsky',
+  'parajanov',
+  'antonioni',
+  'kurosawa',
+  'fellini',
+  'kubrick',
+  'bergman',
+  'godard',
+  'varda',
+  'obayashi',
+  'jodorowsky',
+  'lynch',
+  'wong',
+  'bresson',
+];
+
+async function fetchFilmGrabArthouse() {
+  const queries = shuffleArray(ARTHOUSE_FILM_MASTERS).slice(0, 2);
+  const batches = await Promise.all(
+    queries.map((q) =>
+      fetchJsonWithTimeout(
+        `https://film-grab.com/wp-json/wp/v2/posts?search=${encodeURIComponent(q)}&per_page=5&_embed`,
+        { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; OttraikalBot/2.1)' } },
+        9000
+      )
+    )
+  );
+  const results = [];
+  for (const posts of batches) {
+    if (!Array.isArray(posts)) continue;
+    for (const post of posts) {
+      const filmName = sanitizeEditorialTitle(
+        String(post.title?.rendered || '').replace(/<[^>]+>/g, ''),
+        'Cinema Frame'
+      );
+      if (/\b(suitable flesh|boxing helena)\b/i.test(filmName)) continue;
+      const postUrl = post.link || 'https://film-grab.com/';
+      const imgSet = new Set();
+      const featured = post._embedded?.['wp:featuredmedia']?.[0]?.source_url;
+      if (featured && /^https?:\/\//i.test(featured)) imgSet.add(featured);
+      const content = String(post.content?.rendered || '');
+      for (const m of content.matchAll(
+        /https:\/\/film-grab\.com\/wp-content\/uploads\/[^"'\s<>]+\.(?:jpe?g|png|webp)/gi
+      )) {
+        if (!/thumb|-\d{2,3}x\d{2,3}/i.test(m[0])) {
+          imgSet.add(decodeHtmlEntities(m[0]));
+          if (imgSet.size >= 2) break;
+        }
+      }
+      for (const imgUrl of imgSet) {
+        results.push({
+          title: `${filmName} · 35mm Frame`,
+          creator: 'FilmGrab Cinema Archive',
+          kind: 'still',
+          source: 'openverse',
+          sourceLabel: 'FilmGrab',
+          sourceUrl: postUrl,
+          creditUrl: postUrl,
+          imageUrl: imgUrl,
+          aspectRatio: '16/9',
+          tags: ['35mm', 'film', 'shadow'],
+        });
+      }
+    }
+  }
+  return results;
+}
+
+/**
+ * Same.Energy visual embedding engine — searches verified aesthetic tags then hops via ?i=id for coherent visual siblings.
+ */
+const SAME_ENERGY_TOPICS = [
+  'polish poster',
+  'swiss typography',
+  'screenprint poster',
+  'woodblock print',
+  'collage art',
+  'brutalist architecture',
+  'expressionist painting',
+  'experimental film',
+  'vintage poster',
+  'folk art',
+  'underground comic',
+  'surreal collage',
+  'japanese woodblock',
+  'dada',
+  'outsider art',
+  'ink drawing',
+  'minimalist poster',
+];
+
+async function querySameEnergyNdjson(paramStr) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 7500);
+  try {
+    const res = await fetch(`https://imageapi.same.energy/search?${paramStr}`, {
+      signal: controller.signal,
+      headers: { 'User-Agent': 'Mozilla/5.0' },
+    });
+    if (!res.ok) return [];
+    const text = await res.text();
+    for (const line of text.trim().split('\n')) {
+      try {
+        const parsed = JSON.parse(line);
+        if (parsed?.kind === 'success' && Array.isArray(parsed.payload?.images)) {
+          return parsed.payload.images;
+        }
+      } catch {
+        // Ignore progress lines
+      }
+    }
+    return [];
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function mapSameEnergyRecord(img, topicLabel) {
+  if (!img || !img.id || img.metadata?.nsfw) return null;
+  if ((img.width || 0) < 320 || (img.height || 0) < 320) return null;
+  const rawTitle = String(img.metadata?.title || '').trim();
+  if (/\b(quotes|bedroom|living room|logo interior|wedding|lookbook|product)\b/i.test(rawTitle)) {
+    return null;
+  }
+  const sha = String(img.sha1 || '');
+  const imgUrl =
+    img.prefix && sha.length >= 4
+      ? `https://blobcdn.same.energy/${img.prefix}/${sha.slice(0, 2)}/${sha.slice(2, 4)}/${sha}`
+      : `https://imageapi.same.energy/image?id=${encodeURIComponent(img.id)}`;
+  const postUrl = String(img.metadata?.post_url || '').trim();
+  if (/pratantada\/xkiopechirom/i.test(postUrl)) return null;
+  const safeUrl =
+    postUrl && /^https?:\/\//i.test(postUrl)
+      ? postUrl
+      : `https://same.energy/search?i=${encodeURIComponent(img.id)}`;
+  const title = sanitizeEditorialTitle(
+    rawTitle && rawTitle.toLowerCase() !== 'art' && rawTitle.toLowerCase() !== 'design'
+      ? rawTitle
+      : '',
+    `${topicLabel} Study`
+  );
+  const w = Number(img.width || 0);
+  const h = Number(img.height || 0);
+  return {
+    title,
+    creator: 'Same Energy Visual Graph',
+    kind: 'still',
+    source: 'openverse',
+    sourceLabel: 'Same Energy',
+    sourceUrl: safeUrl,
+    creditUrl: safeUrl,
+    imageUrl: imgUrl,
+    width: w || undefined,
+    height: h || undefined,
+    aspectRatio: w && h ? (w / h >= 1.25 ? '4/3' : w / h <= 0.85 ? '3/4' : '1/1') : '3/4',
+    tags: [topicLabel.split(' ')[0], 'collage', 'poster'].slice(0, 3),
+  };
+}
+
+async function fetchSameEnergy() {
+  const pickedQueries = shuffleArray(SAME_ENERGY_TOPICS).slice(0, 2);
+  const seedLists = await Promise.all(
+    pickedQueries.map((q) => querySameEnergyNdjson(`text=${encodeURIComponent(q)}&n=20`))
+  );
+  const rawCollected = [];
+  for (let i = 0; i < pickedQueries.length; i += 1) {
+    const imgs = seedLists[i] || [];
+    for (const img of imgs) {
+      const mapped = mapSameEnergyRecord(img, pickedQueries[i]);
+      if (mapped) rawCollected.push(mapped);
+    }
+  }
+  const flatImgs = seedLists.flat().filter((x) => x?.id && !x.metadata?.nsfw);
+  if (flatImgs.length > 0) {
+    const anchor = shuffleArray(flatImgs)[0];
+    const simImgs = await querySameEnergyNdjson(`i=${encodeURIComponent(anchor.id)}&n=24`);
+    for (const img of simImgs) {
+      const mapped = mapSameEnergyRecord(img, pickedQueries[0]);
+      if (mapped) rawCollected.push(mapped);
+    }
+  }
+  return shuffleArray(rawCollected);
+}
+
+/**
+ * Poster House — museum dedicated solely to graphic posters (Cuban cinema, Polish plakaty, Swiss/protest lithography).
+ */
+async function fetchPosterHouse(page = 1) {
   const posts = await fetchJsonWithTimeout(
-    `https://film-grab.com/wp-json/wp/v2/posts?per_page=8&page=${page}&_embed`,
+    `https://posterhouse.org/wp-json/wp/v2/posts?per_page=8&page=${page}&_embed`,
     { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; OttraikalBot/2.1)' } },
     9000
   );
   if (!Array.isArray(posts)) return [];
   const results = [];
   for (const post of posts) {
-    const filmName = sanitizeEditorialTitle(
+    const title = sanitizeEditorialTitle(
       String(post.title?.rendered || '').replace(/<[^>]+>/g, ''),
-      'Cinema Frame'
+      'Poster House Exhibition'
     );
-    const postUrl = post.link || 'https://film-grab.com/';
-    const imgSet = new Set();
-    const featured = post._embedded?.['wp:featuredmedia']?.[0]?.source_url;
-    if (featured && /^https?:\/\//i.test(featured)) imgSet.add(featured);
-    const content = String(post.content?.rendered || '');
-    for (const m of content.matchAll(/https:\/\/film-grab\.com\/wp-content\/uploads\/[^"'\s<>]+\.(?:jpe?g|png|webp)/gi)) {
-      if (!/thumb|-\d{2,3}x\d{2,3}/i.test(m[0])) {
-        imgSet.add(m[0]);
-        if (imgSet.size >= 3) break;
-      }
-    }
-    for (const imgUrl of imgSet) {
+    const feat = post._embedded?.['wp:featuredmedia']?.[0]?.source_url;
+    if (!feat || !/^https?:\/\//i.test(feat)) continue;
+    const postUrl = post.link || 'https://posterhouse.org/';
+    results.push({
+      title,
+      creator: 'Poster House',
+      kind: 'still',
+      source: 'openverse',
+      sourceLabel: 'Poster House',
+      sourceUrl: postUrl,
+      creditUrl: postUrl,
+      imageUrl: decodeHtmlEntities(feat),
+      aspectRatio: '3/4',
+      tags: ['poster', 'exhibition', 'screenprint'],
+    });
+  }
+  return results;
+}
+
+/**
+ * Monster Brains — legendary archive of surreal illustration, Japanese yokai/manga ink, Eastern European posters.
+ */
+async function fetchMonsterBrains() {
+  const startIdx = Math.floor(Math.random() * 80) + 1;
+  const json = await fetchJsonWithTimeout(
+    `https://monsterbrains.blogspot.com/feeds/posts/default?alt=json&start-index=${startIdx}&max-results=8`,
+    { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; OttraikalBot/2.1)' } },
+    9000
+  );
+  const entries = json?.feed?.entry || [];
+  const results = [];
+  for (const entry of entries) {
+    const title = sanitizeEditorialTitle(entry.title?.$t || '', 'Monster Brains Archive');
+    const link =
+      entry.link?.find((l) => l.rel === 'alternate')?.href || 'https://monsterbrains.blogspot.com/';
+    const html = String(entry.content?.$t || '');
+    const imgs = [
+      ...html.matchAll(/https?:\/\/[^"'\s<>]+\.(?:jpe?g|png|webp|gif)/gi),
+    ].map((m) => decodeHtmlEntities(m[0]));
+    for (const imgUrl of Array.from(new Set(imgs)).slice(0, 2)) {
       results.push({
-        title: `${filmName} · Frame`,
-        creator: 'FilmGrab Cinema Archive',
-        kind: 'still',
-        source: 'openverse',
-        sourceLabel: 'FilmGrab',
-        sourceUrl: postUrl,
-        creditUrl: postUrl,
+        title,
+        creator: 'Monster Brains',
+        kind: /\.gif(\?|$)/i.test(imgUrl) ? 'motion' : 'still',
+        source: /\.gif(\?|$)/i.test(imgUrl) ? 'url' : 'openverse',
+        sourceLabel: 'Monster Brains',
+        sourceUrl: link,
+        creditUrl: link,
         imageUrl: imgUrl,
-        aspectRatio: '16/9',
-        tags: ['35mm', 'film', 'shadow'],
+        aspectRatio: '3/4',
+        tags: ['illustration', 'surreal', 'comix'],
       });
     }
   }
@@ -1200,54 +1439,13 @@ async function fetchFilmGrab(page = 1) {
 }
 
 /**
- * Designboom — brutalist architecture, sculpture, installation, collectible objects.
+ * Socks Studio & C41 Magazine RSS — brutalist spatial collage, raw 35mm documentary photography.
  */
-async function fetchDesignboomArtFeed(page = 1) {
-  const posts = await fetchJsonWithTimeout(
-    `https://www.designboom.com/wp-json/wp/v2/posts?per_page=8&page=${page}`,
-    { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; OttraikalBot/2.1)' } },
-    8500
-  );
-  if (!Array.isArray(posts)) return [];
-  const results = [];
-  for (const post of posts) {
-    const title = sanitizeEditorialTitle(
-      String(post.title?.rendered || '').replace(/<[^>]+>/g, ''),
-      'Designboom Study'
-    );
-    if (/\b(car|suv|ev|smartphone|sneaker|shoe|tableware|ceramic plates|hotel|resort|yacht|jet)\b/i.test(title)) {
-      continue;
-    }
-    const postUrl = post.link || 'https://www.designboom.com/';
-    const content = String(post.content?.rendered || '');
-    const imgMatch = content.match(
-      /https:\/\/www\.designboom\.com\/wp-content\/uploads\/[^"'\s<>]+\.(?:jpe?g|png|webp)/i
-    );
-    if (!imgMatch) continue;
-    results.push({
-      title,
-      creator: 'Designboom',
-      kind: 'still',
-      source: 'openverse',
-      sourceLabel: 'Designboom',
-      sourceUrl: postUrl,
-      creditUrl: postUrl,
-      imageUrl: imgMatch[0],
-      aspectRatio: '4/3',
-      tags: ['sculpture', 'brutalist', 'architecture'],
-    });
-  }
-  return results;
-}
-
-/**
- * Creative Boom RSS — graphic design, illustration, photography, zine & print spotlights.
- */
-async function fetchCreativeBoomRss() {
+async function fetchEditorialImageRss(feedUrl, label, imgHostRegex, defaultTags) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8000);
   try {
-    const res = await fetch('https://www.creativeboom.com/feed/', {
+    const res = await fetch(feedUrl, {
       signal: controller.signal,
       headers: { 'User-Agent': 'Mozilla/5.0 (compatible; OttraikalBot/2.1)' },
     });
@@ -1257,23 +1455,24 @@ async function fetchCreativeBoomRss() {
     for (const itemMatch of xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)) {
       const block = itemMatch[1];
       const rawTitle = block.match(/<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/i)?.[1] || '';
-      const link = block.match(/<link>([^<]+)<\/link>/i)?.[1]?.trim() || 'https://www.creativeboom.com/';
-      const title = sanitizeEditorialTitle(rawTitle, 'Creative Boom Spotlight');
-      const imgs = [
-        ...block.matchAll(/https:\/\/media\.creativeboom\.com\/[^"'\s<>]+\.(?:jpe?g|png|webp|gif)/gi),
-      ].map((m) => m[0]);
+      const link = block.match(/<link>([^<]+)<\/link>/i)?.[1]?.trim() || feedUrl;
+      const title = sanitizeEditorialTitle(rawTitle, label);
+      const imgs = [...block.matchAll(imgHostRegex)]
+        .map((m) => decodeHtmlEntities(m[0]))
+        .filter((u) => !/-150x150|-300x300|avatar|logo/i.test(u));
       for (const imgUrl of Array.from(new Set(imgs)).slice(0, 2)) {
+        const isGif = /\.gif(\?|$)/i.test(imgUrl);
         results.push({
           title,
-          creator: 'Creative Boom',
-          kind: /\.gif(\?|$)/i.test(imgUrl) ? 'motion' : 'still',
-          source: /\.gif(\?|$)/i.test(imgUrl) ? 'url' : 'openverse',
-          sourceLabel: 'Creative Boom',
+          creator: label,
+          kind: isGif ? 'motion' : 'still',
+          source: isGif ? 'url' : 'openverse',
+          sourceLabel: label,
           sourceUrl: link,
           creditUrl: link,
           imageUrl: imgUrl,
           aspectRatio: '3/4',
-          tags: ['illustration', 'graphic', 'poster'],
+          tags: defaultTags,
         });
       }
     }
@@ -1335,7 +1534,7 @@ async function fetchBooooooomRss() {
       const title = sanitizeEditorialTitle(rawTitle, 'Booooooom Spotlight');
       const imgs = [
         ...block.matchAll(/https:\/\/cdn\.booooooom\.com\/wp-content\/uploads\/[^"'\s<>]+\.(?:jpe?g|png|webp|gif)/gi),
-      ].map((m) => m[0]);
+      ].map((m) => decodeHtmlEntities(m[0]));
       for (const imgUrl of Array.from(new Set(imgs)).slice(0, 2)) {
         const isGif = /\.gif(\?|$)/i.test(imgUrl);
         results.push({
@@ -1351,48 +1550,6 @@ async function fetchBooooooomRss() {
           tags: ['booooooom', isGif ? 'motion' : 'illustration', 'analog'],
         });
       }
-    }
-    return results;
-  } catch {
-    return [];
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-/**
- * The Public Domain Review RSS — strange archival prints, surreal ephemera, woodblocks.
- */
-async function fetchPublicDomainReviewRss() {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
-  try {
-    const res = await fetch('https://publicdomainreview.org/rss.xml', {
-      signal: controller.signal,
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; OttraikalBot/2.1)' },
-    });
-    if (!res.ok) return [];
-    const xml = await res.text();
-    const results = [];
-    for (const itemMatch of xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)) {
-      const block = itemMatch[1];
-      const rawTitle = block.match(/<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/i)?.[1] || '';
-      const link =
-        block.match(/<link>([^<]+)<\/link>/i)?.[1]?.trim() || 'https://publicdomainreview.org/';
-      const img = block.match(/https:\/\/pdr-assets\.b-cdn\.net\/\/?[^"'\s<>]+\.(?:jpe?g|png|webp)/i)?.[0];
-      if (!img) continue;
-      results.push({
-        title: sanitizeEditorialTitle(rawTitle, 'Public Domain Review'),
-        creator: 'The Public Domain Review',
-        kind: 'still',
-        source: 'openverse',
-        sourceLabel: 'Public Domain Review',
-        sourceUrl: link,
-        creditUrl: link,
-        imageUrl: img.replace('b-cdn.net//', 'b-cdn.net/'),
-        aspectRatio: '3/4',
-        tags: ['ephemera', 'woodblock', 'surreal'],
-      });
     }
     return results;
   } catch {
@@ -1432,19 +1589,20 @@ async function fetchEuropeana(query) {
 }
 
 /**
- * Sakugabooru safe hand-drawn animation loops (strictly rating:s, with still preview_url for AI Vision).
+ * Sakugabooru curated atmospheric/effects hand-drawn animation loops (strictly rating:s, inspected by AI Vision).
  */
 async function fetchSakugabooru() {
-  const [fxPosts, randPosts] = await Promise.all([
-    fetchJsonWithTimeout('https://www.sakugabooru.com/post.json?limit=10&tags=rating:s+effects+order:random'),
-    fetchJsonWithTimeout('https://www.sakugabooru.com/post.json?limit=10&tags=rating:s+order:random'),
+  const [fxPosts, bgPosts] = await Promise.all([
+    fetchJsonWithTimeout('https://www.sakugabooru.com/post.json?limit=8&tags=rating:s+effects+1980s+order:random'),
+    fetchJsonWithTimeout('https://www.sakugabooru.com/post.json?limit=8&tags=rating:s+background_animation+order:random'),
   ]);
-  const combined = [...(Array.isArray(fxPosts) ? fxPosts : []), ...(Array.isArray(randPosts) ? randPosts : [])];
+  const combined = [...(Array.isArray(fxPosts) ? fxPosts : []), ...(Array.isArray(bgPosts) ? bgPosts : [])];
   const seenIds = new Set();
   return combined
     .filter((p) => {
       if (!p || seenIds.has(p.id)) return false;
       seenIds.add(p.id);
+      if (/\b(?:detective_conan|cgi|pokemon|precure)\b/i.test(p.tags || '')) return false;
       return (
         p.rating === 's' &&
         p.file_url &&
@@ -1846,7 +2004,7 @@ async function main() {
     'risograph motion poster',
     'glitch collage gif',
     'retro anime loop gif',
-  ]).slice(0, 2);
+  ]).slice(0, 3);
 
   const figureTopics = shuffleArray([
     'anatomical engraving',
@@ -1864,7 +2022,6 @@ async function main() {
   );
 
   const randomWpPage = Math.floor(Math.random() * 4) + 1;
-  const randomFilmPage = Math.floor(Math.random() * 20) + 1;
   const europeanaQuery = shuffleArray([
     'polish poster OR plakat',
     'constructivism OR dada collage',
@@ -1878,47 +2035,49 @@ async function main() {
   ])[0];
 
   const [
+    sameEnergyBatch,
+    posterHouseBatch,
+    monsterBrainsBatch,
+    socksStudioBatch,
+    c41Batch,
     booooooomBatch,
     colossalBatch,
     hiFructoseBatch,
     printMagBatch,
-    creativeBoomBatch,
     filmGrabBatch,
-    designboomBatch,
-    pdrBatch,
     europeanaBatch,
     digitalCommonwealthBatch,
     sakugaBatch,
     arenaStillBatches,
-    museumStillBatches,
     arenaMotionBatches,
     openverseGifBatches,
     figureBatches,
     fediverseBatches,
   ] = await Promise.all([
+    fetchSameEnergy().catch(() => []),
+    fetchPosterHouse(Math.floor(Math.random() * 3) + 1).catch(() => []),
+    fetchMonsterBrains().catch(() => []),
+    fetchEditorialImageRss(
+      'https://socks-studio.com/feed/',
+      'Socks Studio',
+      /https:\/\/socks-studio\.com\/img\/[^"'\s<>]+\.(?:jpe?g|png|webp|gif)/gi,
+      ['collage', 'brutalist', 'architecture']
+    ).catch(() => []),
+    fetchEditorialImageRss(
+      'https://www.c41magazine.com/feed/',
+      'C41 Magazine',
+      /https:\/\/www\.c41magazine\.com\/wp-content\/uploads\/[^"'\s<>]+\.(?:jpe?g|png|webp)/gi,
+      ['35mm', 'portrait', 'documentary']
+    ).catch(() => []),
     fetchBooooooomRss().catch(() => []),
     fetchWordPressArtFeed('https://www.thisiscolossal.com', 'Colossal', randomWpPage).catch(() => []),
     fetchWordPressArtFeed('https://hifructose.com', 'Hi-Fructose', randomWpPage).catch(() => []),
     fetchWordPressArtFeed('https://www.printmag.com', 'PRINT Magazine', randomWpPage).catch(() => []),
-    fetchCreativeBoomRss().catch(() => []),
-    fetchFilmGrab(randomFilmPage).catch(() => []),
-    fetchDesignboomArtFeed(randomWpPage).catch(() => []),
-    fetchPublicDomainReviewRss().catch(() => []),
+    fetchFilmGrabArthouse().catch(() => []),
     fetchEuropeana(europeanaQuery).catch(() => []),
     fetchDigitalCommonwealth(digitalCommonwealthQuery).catch(() => []),
     fetchSakugabooru().catch(() => []),
     Promise.all(queryTopics.map((topic) => fetchArena(topic).catch(() => []))),
-    Promise.all(
-      queryTopics.slice(0, 2).map(async (topic) => {
-        const [met, artic, smk, openverse] = await Promise.all([
-          fetchMet(topic).catch(() => []),
-          fetchArtic(topic).catch(() => []),
-          fetchSmk(topic).catch(() => []),
-          fetchOpenverse(topic).catch(() => []),
-        ]);
-        return [...met, ...artic, ...smk, ...openverse];
-      })
-    ),
     Promise.all(arenaMotionQueries.map((q) => fetchArena(q).catch(() => []))),
     Promise.all(
       ['kinetic optical', 'experimental collage', 'glitch animation'].map((q) =>
@@ -1941,28 +2100,27 @@ async function main() {
     ),
   ]);
 
-  // Prioritize curated art magazines, FilmGrab, Are.na, Europeana, Digital Commonwealth & motion over dry museum catalogs
-  const prioritizedStillPool = [
-    ...shuffleArray([
-      ...booooooomBatch,
-      ...hiFructoseBatch,
-      ...colossalBatch,
-      ...printMagBatch,
-      ...creativeBoomBatch,
-      ...filmGrabBatch,
-      ...designboomBatch,
-      ...pdrBatch,
-      ...digitalCommonwealthBatch,
-      ...arenaStillBatches.flat(),
-      ...europeanaBatch,
-    ]),
-    ...shuffleArray(museumStillBatches.flat()),
-  ];
+  // Prioritize visual embedding matches, Poster House, Monster Brains, Are.na, Arthouse FilmGrab, Hi-Fructose, Booooooom & Socks Studio
+  const prioritizedStillPool = shuffleArray([
+    ...sameEnergyBatch,
+    ...posterHouseBatch,
+    ...monsterBrainsBatch,
+    ...socksStudioBatch,
+    ...c41Batch,
+    ...booooooomBatch,
+    ...hiFructoseBatch,
+    ...colossalBatch,
+    ...printMagBatch,
+    ...filmGrabBatch,
+    ...digitalCommonwealthBatch,
+    ...arenaStillBatches.flat(),
+    ...europeanaBatch,
+  ]);
 
   const prioritizedMotionPool = shuffleArray([
-    ...sakugaBatch,
     ...arenaMotionBatches.flat(),
     ...fediverseBatches.flat(),
+    ...sakugaBatch,
     ...openverseGifBatches.flat(),
     ...prioritizedStillPool.filter((r) => r.kind === 'motion'),
   ]);
@@ -1971,26 +2129,31 @@ async function main() {
   const stillPool = prioritizedStillPool.filter((r) => r.kind === 'still');
   const figurePool = shuffleArray(figureBatches.flat().filter((r) => r.kind === 'figure'));
 
-  // Keep figures light: 50% motion, ~40-50% still, 0-10% figure
+  // Keep figures light: ~40% motion, ~55% still, 0-1 figure
   const existingStillCount = existing.filter((i) => i.kind === 'still').length;
   const existingFigureCount = existing.filter((i) => i.kind === 'figure').length;
-  const figuresHeavyAlready = existingFigureCount > Math.max(12, existingStillCount * 0.45);
+  const figuresHeavyAlready = existingFigureCount > Math.max(10, existingStillCount * 0.4);
 
-  const motionTarget = Math.ceil(TARGET_ADDITIONS * 0.5);
+  const motionTarget = Math.max(2, Math.floor(TARGET_ADDITIONS * 0.4));
   const remaining = TARGET_ADDITIONS - motionTarget;
   const figureTarget = figuresHeavyAlready ? 0 : Math.max(0, Math.min(1, Math.floor(TARGET_ADDITIONS * 0.125)));
   const stillTarget = remaining - figureTarget;
 
   const pickedByKind = { motion: [], still: [], figure: [] };
+  const pickedCountBySource = new Map();
+  const MAX_PER_SOURCE = 2;
   const geminiKey = String(process.env.GEMINI_API_KEY || '').trim();
   const aiUsedByKind = { motion: 0, still: 0, figure: 0 };
-  const MAX_AI_BY_KIND = { motion: 12, still: 16, figure: 3 };
+  const MAX_AI_BY_KIND = { motion: 14, still: 26, figure: 2 };
   console.log(
     `3. Candidate pools ready (${motionPool.length} motion, ${stillPool.length} still, ${figurePool.length} figure); running AI Vision matching...`
   );
 
   async function tryPickCandidate(raw) {
     if (!isCleanCandidate(raw)) return null;
+    const sourceKey = String(raw.sourceLabel || raw.source || 'archive').split(' · ')[0];
+    if ((pickedCountBySource.get(sourceKey) || 0) >= MAX_PER_SOURCE) return null;
+
     const urlKey = canonicalUrlKey(raw.imageUrl);
     const titleKey = normalizedTitleKey(raw.title);
     if (seenUrls.has(urlKey) || (titleKey && seenTitles.has(titleKey))) return null;
@@ -2003,24 +2166,33 @@ async function main() {
     if (probe.contentHash && seenHashes.has(probe.contentHash)) return null;
 
     let feelingScore = computeOEngineMatch(raw, refProfile, probe);
-    const useAi = Boolean(geminiKey) && !geminiQuotaExhausted && aiUsedByKind[raw.kind === 'motion' || raw.kind === 'figure' ? raw.kind : 'still'] < MAX_AI_BY_KIND[raw.kind === 'motion' || raw.kind === 'figure' ? raw.kind : 'still'];
-    const minBaseline = useAi ? 44 : MIN_FEELING_MATCH;
+    const kindKey = raw.kind === 'motion' || raw.kind === 'figure' ? raw.kind : 'still';
+    const aiAvailable = Boolean(geminiKey) && !geminiQuotaExhausted;
+
+    // Never allow unvetted candidates to bypass Gemini AI Vision when API key is healthy
+    if (aiAvailable && aiUsedByKind[kindKey] >= MAX_AI_BY_KIND[kindKey]) {
+      return null;
+    }
+
+    const minBaseline = aiAvailable ? 44 : MIN_FEELING_MATCH;
     if (feelingScore < minBaseline) return null;
 
     let finalTitle = raw.title;
     let finalTags = raw.tags;
-    const kindKey = raw.kind === 'motion' || raw.kind === 'figure' ? raw.kind : 'still';
 
-    if (useAi) {
+    if (aiAvailable) {
       aiUsedByKind[kindKey] += 1;
       const verdict = await evaluateCandidateWithGemini(raw, refProfile, geminiKey);
       if (verdict) {
-        if (!verdict.accept || verdict.similarityScore < 76) {
+        if (!verdict.accept || verdict.similarityScore < 80) {
           return null;
         }
         feelingScore = verdict.similarityScore;
         if (verdict.title) finalTitle = verdict.title;
         if (verdict.tags?.length) finalTags = verdict.tags;
+      } else if (!geminiQuotaExhausted) {
+        // Transient single-frame fetch failure when AI is healthy: reject rather than bypass
+        return null;
       } else if (feelingScore < MIN_FEELING_MATCH) {
         return null;
       }
@@ -2028,7 +2200,9 @@ async function main() {
       return null;
     }
 
+    if ((pickedCountBySource.get(sourceKey) || 0) >= MAX_PER_SOURCE) return null;
     if (seenUrls.has(urlKey) || (titleKey && seenTitles.has(titleKey))) return null;
+    pickedCountBySource.set(sourceKey, (pickedCountBySource.get(sourceKey) || 0) + 1);
     seenUrls.add(urlKey);
     if (titleKey) seenTitles.add(titleKey);
     if (probe.contentHash) seenHashes.add(probe.contentHash);
@@ -2085,7 +2259,7 @@ async function main() {
   await Promise.all([
     fillCategory(motionPool, pickedByKind.motion, motionTarget, 36),
     fillCategory(stillPool, pickedByKind.still, stillTarget, 54),
-    fillCategory(figurePool, pickedByKind.figure, figureTarget, 12),
+    fillCategory(figurePool, pickedByKind.figure, figureTarget, 10),
   ]);
 
   const additions = [];
@@ -2100,9 +2274,9 @@ async function main() {
     if (pickedByKind.figure[i]) additions.push(pickedByKind.figure[i]);
   }
 
-  // Backfill from motion + stills first (capped for fast reliable runtime)
+  // Backfill from curated stills + motion while strictly honoring AI gatekeeper when active
   if (additions.length < TARGET_ADDITIONS) {
-    const backfillPool = [...stillPool.slice(0, 18), ...motionPool.slice(0, 14)];
+    const backfillPool = [...stillPool.slice(0, 20), ...motionPool.slice(0, 12)];
     for (let i = 0; i < backfillPool.length && additions.length < TARGET_ADDITIONS; i += 6) {
       const batch = backfillPool.slice(i, i + 6);
       const res = await Promise.all(batch.map((raw) => tryPickCandidate(raw)));
