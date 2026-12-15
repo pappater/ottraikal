@@ -5,6 +5,7 @@ import {
   Copy,
   Download,
   Moon,
+  RefreshCw,
   Search,
   Sun,
 } from 'lucide-react';
@@ -108,6 +109,8 @@ export default function App() {
   const [isTvOpen, setIsTvOpen] = useState(false);
   const [isScribbleOpen, setIsScribbleOpen] = useState(false);
   const [showBottomScribble, setShowBottomScribble] = useState(false);
+  const [isSyncingArchive, setIsSyncingArchive] = useState(false);
+  const manualRefreshRef = useRef<(() => Promise<void>) | null>(null);
   const streamLoadedRef = useRef(false);
   const streamPlateIdsRef = useRef<Set<string>>(new Set());
   const streamPlateKeysRef = useRef<Set<string>>(new Set());
@@ -256,10 +259,11 @@ export default function App() {
     return () => unsub();
   }, [authReady, user]);
 
-  // Hydrate curated archive from GitHub Gist (single source of truth) with repo/local fallback
+  // Hydrate curated archive from GitHub Gist (single source of truth) with rate-limit-free CDN & repo fallback
   useEffect(() => {
     let cancelled = false;
     let lastFetchAt = 0;
+    let apiRateLimitedUntil = 0;
 
     const extractGistId = (rawValue?: string): string => {
       const trimmed = String(rawValue || '').trim();
@@ -292,6 +296,11 @@ export default function App() {
       }
     }
 
+    const gistOwner =
+      (typeof gistConfig.owner === 'string' && gistConfig.owner.trim()) ||
+      (repoSlug ? repoSlug.split('/')[0] : '') ||
+      'pappater';
+
     const applyRemoteItems = (remoteItems: ArchiveItem[]) => {
       const sanitized = remoteItems.filter(
         (r) => !isDisallowedSourcePlate(r) && !isIrritatingOrSpamAsset(r)
@@ -316,92 +325,129 @@ export default function App() {
       return true;
     };
 
-    const fetchFromGist = async (): Promise<boolean> => {
+    const fetchFromGist = async (forceApi = false): Promise<boolean> => {
       if (!gistId) return false;
-      try {
-        const res = await fetch(
-          `https://api.github.com/gists/${encodeURIComponent(gistId)}`,
-          {
-            cache: 'no-store',
-            headers: { Accept: 'application/vnd.github+json' },
-          }
-        );
-        if (!res.ok) return false;
-        const gist = (await res.json()) as {
-          files?: Record<
-            string,
-            { filename?: string; content?: string; raw_url?: string; truncated?: boolean }
-          >;
-        };
-        const files = gist?.files || {};
-        const fileObj =
-          files[gistFilename] ||
-          Object.values(files).find((f) => f?.filename?.endsWith('.json'));
-        if (!fileObj) return true; // Gist exists; treat as authoritative source
+      const now = Date.now();
 
-        let rawText = fileObj.content || '';
-        if (fileObj.truncated || !rawText) {
-          if (!fileObj.raw_url) return true;
-          const rawRes = await fetch(fileObj.raw_url, { cache: 'no-store' });
-          if (!rawRes.ok) return false;
-          rawText = await rawRes.text();
+      // 1. Try uncached GitHub Gist API first (unless recently rate-limited)
+      if (forceApi || now >= apiRateLimitedUntil) {
+        try {
+          const res = await fetch(
+            `https://api.github.com/gists/${encodeURIComponent(gistId)}?t=${now}`,
+            {
+              cache: 'no-store',
+              headers: { Accept: 'application/vnd.github+json' },
+            }
+          );
+          if (res.status === 403 || res.status === 429) {
+            apiRateLimitedUntil = now + 600000;
+          } else if (res.ok) {
+            const gist = (await res.json()) as {
+              files?: Record<
+                string,
+                { filename?: string; content?: string; raw_url?: string; truncated?: boolean }
+              >;
+            };
+            const files = gist?.files || {};
+            const fileObj =
+              files[gistFilename] ||
+              Object.values(files).find((f) => f?.filename?.endsWith('.json'));
+            if (!fileObj) return true;
+
+            let rawText = fileObj.content || '';
+            if (fileObj.truncated || !rawText) {
+              if (!fileObj.raw_url) return true;
+              const rawRes = await fetch(fileObj.raw_url, { cache: 'no-store' });
+              if (!rawRes.ok) return false;
+              rawText = await rawRes.text();
+            }
+            const parsed = JSON.parse(rawText) as ArchiveItem[] | null;
+            if (cancelled || !Array.isArray(parsed)) return true;
+            if (parsed.length > 0) applyRemoteItems(parsed);
+            return true;
+          }
+        } catch {
+          // Fall through to rate-limit-free gist.githubusercontent.com CDN
         }
-        const parsed = JSON.parse(rawText) as ArchiveItem[] | null;
-        if (cancelled || !Array.isArray(parsed)) return true;
-        if (parsed.length > 0) applyRemoteItems(parsed);
-        return true;
-      } catch {
-        return false;
       }
+
+      // 2. Fallback to gist.githubusercontent.com (no 60 req/hr API rate limit)
+      if (gistOwner) {
+        try {
+          const cdnRes = await fetch(
+            `https://gist.githubusercontent.com/${encodeURIComponent(gistOwner)}/${encodeURIComponent(
+              gistId
+            )}/raw/${encodeURIComponent(gistFilename)}?t=${now}`,
+            { cache: 'no-store' }
+          );
+          if (cdnRes.ok) {
+            const parsed = (await cdnRes.json()) as ArchiveItem[] | null;
+            if (cancelled || !Array.isArray(parsed)) return true;
+            if (parsed.length > 0) applyRemoteItems(parsed);
+            return true;
+          }
+        } catch {
+          // Fall through to repo/local archive
+        }
+      }
+
+      return false;
     };
 
-    const fetchLatestArchive = async () => {
+    const fetchLatestArchive = async (force = false) => {
       if (cancelled) return;
       const now = Date.now();
-      if (now - lastFetchAt < 45000) return;
+      if (!force && now - lastFetchAt < 5000) return;
       lastFetchAt = now;
+      if (force) setIsSyncingArchive(true);
 
-      if (gistId) {
-        const loadedFromGist = await fetchFromGist();
-        if (loadedFromGist || cancelled) return;
-      }
-
-      const cacheBucket = Math.floor(now / 60000);
-      const candidates: Array<{ url: string; headers?: Record<string, string> }> = [];
-
-      if (repoSlug) {
-        candidates.push({
-          url: `https://api.github.com/repos/${repoSlug}/contents/public/curated-archive.json?ref=${encodeURIComponent(
-            envRef
-          )}`,
-          headers: { Accept: 'application/vnd.github.raw+json' },
-        });
-        candidates.push({
-          url: `https://raw.githubusercontent.com/${repoSlug}/${encodeURIComponent(
-            envRef
-          )}/public/curated-archive.json?t=${cacheBucket}`,
-        });
-      }
-      candidates.push({ url: `./curated-archive.json?t=${cacheBucket}` });
-
-      for (const candidate of candidates) {
-        if (cancelled) return;
-        try {
-          const res = await fetch(candidate.url, {
-            cache: 'no-store',
-            headers: candidate.headers,
-          });
-          if (!res.ok) continue;
-          const remoteItems = (await res.json()) as ArchiveItem[] | null;
-          if (cancelled || !Array.isArray(remoteItems) || remoteItems.length === 0) {
-            continue;
-          }
-          if (applyRemoteItems(remoteItems)) return;
-        } catch {
-          // Try next fallback URL
+      try {
+        if (gistId) {
+          const loadedFromGist = await fetchFromGist(force);
+          if (loadedFromGist || cancelled) return;
         }
+
+        const cacheBucket = force ? now : Math.floor(now / 60000);
+        const candidates: Array<{ url: string; headers?: Record<string, string> }> = [];
+
+        if (repoSlug) {
+          candidates.push({
+            url: `https://api.github.com/repos/${repoSlug}/contents/public/curated-archive.json?ref=${encodeURIComponent(
+              envRef
+            )}`,
+            headers: { Accept: 'application/vnd.github.raw+json' },
+          });
+          candidates.push({
+            url: `https://raw.githubusercontent.com/${repoSlug}/${encodeURIComponent(
+              envRef
+            )}/public/curated-archive.json?t=${cacheBucket}`,
+          });
+        }
+        candidates.push({ url: `./curated-archive.json?t=${cacheBucket}` });
+
+        for (const candidate of candidates) {
+          if (cancelled) return;
+          try {
+            const res = await fetch(candidate.url, {
+              cache: 'no-store',
+              headers: candidate.headers,
+            });
+            if (!res.ok) continue;
+            const remoteItems = (await res.json()) as ArchiveItem[] | null;
+            if (cancelled || !Array.isArray(remoteItems) || remoteItems.length === 0) {
+              continue;
+            }
+            if (applyRemoteItems(remoteItems)) return;
+          } catch {
+            // Try next fallback URL
+          }
+        }
+      } finally {
+        if (force && !cancelled) setIsSyncingArchive(false);
       }
     };
+
+    manualRefreshRef.current = () => fetchLatestArchive(true);
 
     const safetyTimer = window.setTimeout(() => {
       if (!cancelled) setIsInitialHydrating(false);
@@ -414,20 +460,23 @@ export default function App() {
 
     const intervalId = window.setInterval(() => {
       void fetchLatestArchive();
-    }, 300000);
+    }, 60000);
 
-    const handleVisibility = () => {
+    const handleVisibilityOrFocus = () => {
       if (document.visibilityState === 'visible') {
         void fetchLatestArchive();
       }
     };
-    document.addEventListener('visibilitychange', handleVisibility);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    window.addEventListener('focus', handleVisibilityOrFocus);
 
     return () => {
       cancelled = true;
+      manualRefreshRef.current = null;
       window.clearTimeout(safetyTimer);
       window.clearInterval(intervalId);
-      document.removeEventListener('visibilitychange', handleVisibility);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+      window.removeEventListener('focus', handleVisibilityOrFocus);
     };
   }, []);
 
@@ -711,6 +760,19 @@ export default function App() {
                 className="w-full pl-8 pr-2.5 py-1 text-xs bg-transparent border-b border-neutral-200 dark:border-neutral-800 text-neutral-950 dark:text-neutral-100 focus:outline-none focus:border-neutral-900 dark:focus:border-neutral-300"
               />
             </div>
+
+            <button
+              type="button"
+              onClick={() => void manualRefreshRef.current?.()}
+              disabled={isSyncingArchive}
+              aria-label="Sync latest curated plates"
+              title="Sync latest curated plates"
+              className="p-1.5 text-neutral-500 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw
+                className={`w-4 h-4 ${isSyncingArchive ? 'animate-spin' : ''}`}
+              />
+            </button>
 
             <button
               type="button"

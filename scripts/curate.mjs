@@ -159,10 +159,10 @@ const DISLIKED_MEDIA_HASH_PATTERN =
 
 // Reject noisy spam, generic tourist museum snapshots, code/CSS screencaps, cute stationery flat-lays, puzzle explainers, and bland Victorian catalog clutter
 const REJECTED_PATTERNS =
-  /\b(discord|meme|catgun|swank events|flyer|emoji|emoticon|avatar|pfp|wallpaper pack|logo_thick|archillect_tv|favicon|clipart|stock photo|shutterstock|gettyimages|istockphoto|dreamstime|123rf|alamy|depositphotos|giveaway|promo|sale|discount|voucher|coupon|placeholder|birthday|wedding|selfie|menu|invoice|media_violation|user_guidelines|content_removed|photo_unavailable|sunny beach|confetti|puppy|kitten|brunch|tutorial|screenshot|dashboard|gnarled maple|shallow water|shallow stream|shallow river|small stream|yellow mushrooms|mossy log|mossy rocks|mushroom|fungi|moss|creek|waterfall|birdfeeder|squirrel|hiking trail|flowerbed|gutter downpipe|metal pot on a stovetop|wooden spoon|christmas tree|living room|lake beachfront|ferris wheel|strong stream|thin branches|armory show|installation view|gallery view|kienholz|oh my, you are ugly|you call me ugly|georgia guidestones|font-feature-settings|opentype|scrolling article|50 fonts|screen capture|python code|source code|cute notepad|product picture|riso printer|sitting on top of a riso|spread over a wooden table|zine game|daily cryptic|answer explanation|crossword|blender plugin|weird al|etsy|available in my shop|pre-order|kickstarter|desk setup|stationery|silver cup|maqdala|lime kilns|cooling tower|gas holder|water tower|pit head|three graces cameo|goose with outspread|herd of sheffield|kirkham gate|raisin bread|davisville road|quonset|furnishing fabric|bilbo|anthropomorphic fox|brothers eberhard|canal lock|eternal sunshine|bt artbox|raw bronze anatomical|teapot|turned his portfolio|playable gta|branding agency|rebrand|ui\/ux|podcast|leica camera|camera body|detective conan|nazis?|insidious|leatherface|may the devil take you|king richard|border incident|daniel spoerri|quaint dessert dishes|goethe and schiller|art of kite flying|fairytale ball|sweden scroll|glass delusion|krishna and rādhā|herland|gingerbread house|jesley lau|jack emery|dsc_?\d+|img_?\d{4})\b|inside\s*\(200[78]\)/i;
+  /\b(discord|meme|catgun|swank events|flyer|emoji|emoticon|avatar|pfp|wallpaper pack|logo_thick|archillect_tv|favicon|clipart|stock photo|shutterstock|gettyimages|istockphoto|dreamstime|123rf|alamy|depositphotos|giveaway|promo|sale|discount|voucher|coupon|placeholder|birthday|wedding|selfie|menu|invoice|media_violation|user_guidelines|content_removed|photo_unavailable|sunny beach|confetti|puppy|kitten|brunch|tutorial|screenshot|dashboard|gnarled maple|shallow water|shallow stream|shallow river|small stream|yellow mushrooms|mossy log|mossy rocks|mushroom|fungi|moss|creek|waterfall|birdfeeder|squirrel|hiking trail|flowerbed|gutter downpipe|metal pot on a stovetop|wooden spoon|christmas tree|living room|lake beachfront|ferris wheel|strong stream|thin branches|armory show|installation view|gallery view|kienholz|oh my, you are ugly|you call me ugly|georgia guidestones|font-feature-settings|opentype|scrolling article|50 fonts|screen capture|python code|source code|cute notepad|product picture|riso printer|sitting on top of a riso|spread over a wooden table|zine game|daily cryptic|answer explanation|crossword|blender plugin|weird al|etsy|available in my shop|pre-order|kickstarter|desk setup|stationery|silver cup|maqdala|lime kilns|cooling tower|gas holder|water tower|pit head|three graces cameo|goose with outspread|herd of sheffield|kirkham gate|raisin bread|davisville road|quonset|furnishing fabric|bilbo|anthropomorphic fox|brothers eberhard|canal lock|eternal sunshine|bt artbox|raw bronze anatomical|teapot|turned his portfolio|playable gta|branding agency|rebrand|ui\/ux|podcast|leica camera|camera body|detective conan|nazis?|insidious|leatherface|may the devil take you|king richard|border incident|daniel spoerri|quaint dessert dishes|goethe and schiller|art of kite flying|fairytale ball|sweden scroll|glass delusion|krishna and rādhā|herland|gingerbread house|jesley lau|jack emery|nike tech|hotel hana|pearlfisher|a place we like|always in motion|mcsweeney|dsc_?\d+|img_?\d{4})\b|inside\s*\(200[78]\)/i;
 
 const REJECTED_URL_PATTERNS =
-  /\b(discord|catgun|logo_thick|archillect_tv|favicon|clipart|shutterstock|gettyimages|istockphoto|dreamstime|123rf|alamy|depositphotos|media_violation|user_guidelines|content_removed|photo_unavailable)\b|screen[-_ ]?shot[-_ ]?\d/i;
+  /\b(discord|catgun|logo_thick|archillect_tv|favicon|clipart|shutterstock|gettyimages|istockphoto|dreamstime|123rf|alamy|depositphotos|media_violation|user_guidelines|content_removed|photo_unavailable)\b|screen[-_ ]?shot[-_ ]?\d|\/dsc\d+/i;
 
 const FILENAME_LIKE_TITLE_PATTERN =
   /^(?:\d{4,}_|\d+x\d+|img[-_ ]?\d+|dsc[-_ ]?\d+|screenshot|[a-f0-9-]{14,}|.+\.(?:jpe?g|png|gif|webp|mp4|mov))/i;
@@ -569,6 +569,21 @@ async function fetchVisualSampleForAi(url) {
 
 let geminiQuotaExhausted = false;
 let gemini429Streak = 0;
+let geminiQueue = Promise.resolve();
+let lastGeminiCallAt = 0;
+
+function runGeminiPaced(task) {
+  const next = geminiQueue.then(async () => {
+    const elapsed = Date.now() - lastGeminiCallAt;
+    if (elapsed < 750) {
+      await new Promise((r) => setTimeout(r, 750 - elapsed));
+    }
+    lastGeminiCallAt = Date.now();
+    return task();
+  });
+  geminiQueue = next.catch(() => {});
+  return next;
+}
 
 async function evaluateCandidateWithGemini(raw, refProfile, apiKey) {
   if (!apiKey || geminiQuotaExhausted) return null;
@@ -595,7 +610,7 @@ async function evaluateCandidateWithGemini(raw, refProfile, apiKey) {
     '- Punchy underground comix/pop illustration, tactile found-object assemblage sculpture, brutalist concrete geometry.\n' +
     '- Poetic 35mm arthouse cinema & raw documentary stills (Tarkovsky, Parajanov, Antonioni framing, luminous window-light shadows), hypnotic retro-cel or experimental glitch motion.\n' +
     'REJECT IMMEDIATELY (accept=false, score<45) IF IT IS:\n' +
-    `- Plain museum artifacts (silverware, dishes, teapots, cameos, pottery, botanical/medical manuscript pages, dessert plates), horror slasher gore, commercial agency/website promos, cute lifestyle/stationery/café photos, corporate stock, clean SaaS vectors, UI screenshots, generic anime sword-fights, or forgettable tourist snapshots.${negativeList ? ` Also reject: ${negativeList}.` : ''}\n` +
+    `- Plain museum artifacts (silverware, dishes, teapots, cameos, pottery, botanical/medical manuscript pages, dessert plates), horror slasher gore, commercial agency/brand/hotel/fashion promos, cute lifestyle/stationery/café photos, corporate stock, clean SaaS vectors, UI screenshots, generic anime sword-fights, or forgettable tourist snapshots.${negativeList ? ` Also reject: ${negativeList}.` : ''}\n` +
     `Candidate metadata — title: "${raw.title}", source: "${raw.sourceLabel}".\n` +
     'Return strictly valid JSON: { "accept": boolean, "similarityScore": number (0-100), "title": string (crisp 2-6 word archival gallery title, no hashtags/filenames), "tags": string[] (3 short lowercase tags) }.';
 
@@ -604,68 +619,70 @@ async function evaluateCandidateWithGemini(raw, refProfile, apiKey) {
     { inline_data: { mime_type: imgSample.mimeType, data: imgSample.data } },
   ];
 
-  const models = ['gemini-3.5-flash-lite', 'gemini-4-hydrogen'];
-  for (let i = 0; i < models.length; i += 1) {
-    if (geminiQuotaExhausted) return null;
-    try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 9000);
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${models[i]}:generateContent`,
-        {
-          method: 'POST',
-          signal: controller.signal,
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey,
-            'User-Agent': 'aistudio-build',
-          },
-          body: JSON.stringify({
-            contents: [{ parts }],
-            generationConfig: { responseMimeType: 'application/json' },
-          }),
-        }
-      ).finally(() => clearTimeout(timer));
+  return runGeminiPaced(async () => {
+    const models = ['gemini-3.5-flash-lite', 'gemini-4-hydrogen'];
+    for (let i = 0; i < models.length; i += 1) {
+      if (geminiQuotaExhausted) return null;
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 9000);
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${models[i]}:generateContent`,
+          {
+            method: 'POST',
+            signal: controller.signal,
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey,
+              'User-Agent': 'aistudio-build',
+            },
+            body: JSON.stringify({
+              contents: [{ parts }],
+              generationConfig: { responseMimeType: 'application/json' },
+            }),
+          }
+        ).finally(() => clearTimeout(timer));
 
-      if (res.status === 429) {
-        gemini429Streak += 1;
-        const errTxt = await res.text().catch(() => '');
-        if (/exceeded your current quota|quota/i.test(errTxt) || gemini429Streak >= 3) {
-          geminiQuotaExhausted = true;
-          console.warn('Gemini AI Vision quota exceeded; switching remaining candidates to calibrated heuristic matching.');
-          return null;
+        if (res.status === 429) {
+          gemini429Streak += 1;
+          const errTxt = await res.text().catch(() => '');
+          if (/exceeded your current quota|quota/i.test(errTxt) || gemini429Streak >= 5) {
+            geminiQuotaExhausted = true;
+            console.warn('Gemini AI Vision quota exceeded; switching remaining candidates to calibrated heuristic matching.');
+            return null;
+          }
+          await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+          continue;
         }
-        await new Promise((r) => setTimeout(r, 400 * (i + 1)));
-        continue;
+        if (res.status === 503) {
+          await new Promise((r) => setTimeout(r, 700 * (i + 1)));
+          continue;
+        }
+        if (!res.ok) continue;
+        gemini429Streak = 0;
+        const j = await res.json();
+        const txt = j?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!txt) continue;
+        const parsed = JSON.parse(txt);
+        if (parsed && typeof parsed === 'object') {
+          return {
+            accept: Boolean(parsed.accept),
+            similarityScore: Number(parsed.similarityScore || 0),
+            title:
+              typeof parsed.title === 'string' && parsed.title.trim().length >= 3
+                ? parsed.title.trim().slice(0, 72)
+                : raw.title,
+            tags: Array.isArray(parsed.tags)
+              ? parsed.tags.map((t) => String(t).trim().toLowerCase()).filter(Boolean).slice(0, 4)
+              : raw.tags,
+          };
+        }
+      } catch {
+        // Try next fallback model
       }
-      if (res.status === 503) {
-        await new Promise((r) => setTimeout(r, 500 * (i + 1)));
-        continue;
-      }
-      if (!res.ok) continue;
-      gemini429Streak = 0;
-      const j = await res.json();
-      const txt = j?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!txt) continue;
-      const parsed = JSON.parse(txt);
-      if (parsed && typeof parsed === 'object') {
-        return {
-          accept: Boolean(parsed.accept),
-          similarityScore: Number(parsed.similarityScore || 0),
-          title:
-            typeof parsed.title === 'string' && parsed.title.trim().length >= 3
-              ? parsed.title.trim().slice(0, 72)
-              : raw.title,
-          tags: Array.isArray(parsed.tags)
-            ? parsed.tags.map((t) => String(t).trim().toLowerCase()).filter(Boolean).slice(0, 4)
-            : raw.tags,
-        };
-      }
-    } catch {
-      // Try next fallback model
     }
-  }
-  return null;
+    return null;
+  });
 }
 
 async function sampleArchillectSignals() {
