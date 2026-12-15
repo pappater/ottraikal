@@ -107,10 +107,38 @@ export default function App() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isTvOpen, setIsTvOpen] = useState(false);
   const [isScribbleOpen, setIsScribbleOpen] = useState(false);
+  const [showBottomScribble, setShowBottomScribble] = useState(false);
   const streamLoadedRef = useRef(false);
   const streamPlateIdsRef = useRef<Set<string>>(new Set());
   const streamPlateKeysRef = useRef<Set<string>>(new Set());
   const syncedToStreamRef = useRef<Set<string>>(new Set());
+
+  // Keep bottom scribble studio hidden until the user deep-scrolls to the bottom of the page
+  useEffect(() => {
+    const checkDeepBottom = () => {
+      const doc = document.documentElement;
+      const scrollTop = window.scrollY || doc.scrollTop || 0;
+      const viewportH = window.innerHeight || 0;
+      const scrollH = doc.scrollHeight || 0;
+      const distanceFromBottom = scrollH - (scrollTop + viewportH);
+      const isDeepScrolled = scrollTop > 320 && distanceFromBottom <= 160;
+      const scrolledBackUp = scrollTop < 120;
+
+      setShowBottomScribble((prev) => {
+        if (scrolledBackUp) return false;
+        if (isDeepScrolled) return true;
+        return prev;
+      });
+    };
+
+    checkDeepBottom();
+    window.addEventListener('scroll', checkDeepBottom, { passive: true });
+    window.addEventListener('resize', checkDeepBottom, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', checkDeepBottom);
+      window.removeEventListener('resize', checkDeepBottom);
+    };
+  }, []);
 
   if (firestoreError) {
     throw firestoreError;
@@ -753,28 +781,30 @@ export default function App() {
         />
       </main>
 
-      {/* Bottom WebGL Artistic Pen-Scribble Graphic */}
-      <footer className="mt-8">
-        <button
-          type="button"
-          onClick={() => setIsScribbleOpen(true)}
-          aria-label="Open Scribble Studio"
-          title="Click to open Scribble Studio"
-          className="block w-full text-left cursor-pointer group focus-visible:outline-2 focus-visible:outline-rose-600"
-        >
-          <PenScribbleWebGL isDark={isDark} />
-        </button>
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-neutral-500 dark:text-neutral-500">
+      {/* Bottom WebGL Artistic Pen-Scribble Graphic — revealed only after deep scroll to bottom */}
+      {showBottomScribble && (
+        <footer className="mt-12">
           <button
             type="button"
             onClick={() => setIsScribbleOpen(true)}
-            className="hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors cursor-pointer"
+            aria-label="Open Scribble Studio"
+            title="Click to open Scribble Studio"
+            className="block w-full text-left cursor-pointer group focus-visible:outline-2 focus-visible:outline-rose-600"
           >
-            ஒற்றைக்கல் · Ottraikal — Open Scribble Studio
+            <PenScribbleWebGL isDark={isDark} />
           </button>
-          <span>{items.length} curated plates</span>
-        </div>
-      </footer>
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-neutral-500 dark:text-neutral-500">
+            <button
+              type="button"
+              onClick={() => setIsScribbleOpen(true)}
+              className="hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors cursor-pointer"
+            >
+              ஒற்றைக்கல் · Ottraikal — Open Scribble Studio
+            </button>
+            <span>{items.length} curated plates</span>
+          </div>
+        </footer>
+      )}
 
       <ScribbleStudio
         isOpen={isScribbleOpen}

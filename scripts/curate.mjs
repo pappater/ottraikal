@@ -30,17 +30,25 @@ const TARGET_ADDITIONS = Math.max(
   Math.min(25, Number(process.env.TARGET_ADDITIONS) || 8)
 );
 
-// Tuned from attached reference visuals (Polish collage, Swiss ephemera, 35mm, zine, riso, Japanese woodblock, folk mask, halftone screenprint)
+// Tuned from attached reference visuals + pratantada/xkiopechirom Pinterest board
 const O_ENGINE_TOPICS = [
   'polish poster design',
   'torn paper collage',
   'photomontage portrait',
   'risograph exhibition poster',
+  'risograph print graphic',
+  'swiss modernist poster',
   'swiss typography ephemera',
-  'editorial print design',
-  'two color risograph print',
-  'bilingual typography poster',
-  'woodblock heritage poster',
+  'mixed media collage',
+  'found object sculpture',
+  'art brut assemblage',
+  'folk art assemblage',
+  'industrial rust sculpture',
+  'stenciled print art',
+  'vintage ephemera collage',
+  'contemporary zine art',
+  'surrealist oil painting',
+  'retro anime aesthetic',
   'japanese woodblock creature print',
   'folk art mask poster',
   'weathered newsprint collage',
@@ -49,14 +57,7 @@ const O_ENGINE_TOPICS = [
   '35mm documentary photography',
   'analog film portrait',
   'poetic window light still life',
-  'minimalist domestic shadows',
-  'tactile industrial design object',
   'underground comix illustration',
-  'surreal character zine art',
-  'brutalist architecture shadow',
-  'constructivist graphic poster',
-  'halftone portrait collage',
-  'modernist print ephemera',
   'cubist inspired art',
 ];
 
@@ -154,11 +155,11 @@ const TAKEN_DOWN_URL_PATTERN =
   /media_violation|user_guidelines|assets\.tumblr\.com\/images\/|photo_unavailable|image_not_found|content_removed/i;
 
 const DISLIKED_MEDIA_HASH_PATTERN =
-  /54330883231_b9c71a0974|54330851301_b05cf80c96|3669599505_7529aea916|4420896912_d25569085a|8a46c9efb938fadc|6dfc62d684cd81f7|a6bcea8084176f6a/i;
+  /54330883231_b9c71a0974|54330851301_b05cf80c96|3669599505_7529aea916|4420896912_d25569085a|8a46c9efb938fadc|6dfc62d684cd81f7|a6bcea8084176f6a|4c4af7f990ffd2c2|f6aeb816bd188dbf|1c8d50c2e22ea420|d6f6a06e58584fc0|04cf860724b111f7|ed8bbab9a36f94a3|64726a62f3fb8ba6/i;
 
 // Reject noisy spam, generic tourist museum snapshots, and uncurated outdoor nature/kitchen clips
 const REJECTED_PATTERNS =
-  /\b(discord|meme|catgun|swank events|flyer|emoji|emoticon|avatar|pfp|wallpaper pack|logo_thick|archillect_tv|favicon|clipart|shutterstock|gettyimages|istockphoto|dreamstime|123rf|alamy|depositphotos|giveaway|promo|sale|discount|voucher|coupon|placeholder|birthday|wedding|selfie|menu|invoice|media_violation|user_guidelines|content_removed|photo_unavailable|sunny beach|confetti|puppy|kitten|brunch|tutorial|screenshot|dashboard|gnarled maple|shallow water|shallow stream|shallow river|small stream|yellow mushrooms|mossy log|mossy rocks|mushroom|fungi|moss|creek|waterfall|birdfeeder|squirrel|hiking trail|flowerbed|gutter downpipe|metal pot on a stovetop|wooden spoon|christmas tree|living room|lake beachfront|ferris wheel|strong stream|thin branches|armory show|installation view|gallery view|kienholz|oh my, you are ugly|you call me ugly|georgia guidestones|dsc_?\d+|img_?\d{4})\b/i;
+  /\b(discord|meme|catgun|swank events|flyer|emoji|emoticon|avatar|pfp|wallpaper pack|logo_thick|archillect_tv|favicon|clipart|shutterstock|gettyimages|istockphoto|dreamstime|123rf|alamy|depositphotos|giveaway|promo|sale|discount|voucher|coupon|placeholder|birthday|wedding|selfie|menu|invoice|media_violation|user_guidelines|content_removed|photo_unavailable|sunny beach|confetti|puppy|kitten|brunch|tutorial|screenshot|dashboard|gnarled maple|shallow water|shallow stream|shallow river|small stream|yellow mushrooms|mossy log|mossy rocks|mushroom|fungi|moss|creek|waterfall|birdfeeder|squirrel|hiking trail|flowerbed|gutter downpipe|metal pot on a stovetop|wooden spoon|christmas tree|living room|lake beachfront|ferris wheel|strong stream|thin branches|armory show|installation view|gallery view|kienholz|oh my, you are ugly|you call me ugly|georgia guidestones|font-feature-settings|opentype|scrolling article|50 fonts|screen capture|python code|source code|cute notepad|product picture|riso printer|sitting on top of a riso|spread over a wooden table|zine game|daily cryptic|answer explanation|crossword|blender plugin|weird al|etsy|available in my shop|pre-order|kickstarter|desk setup|stationery|dsc_?\d+|img_?\d{4})\b/i;
 
 const FILENAME_LIKE_TITLE_PATTERN =
   /^(?:\d{4,}_|\d+x\d+|img[-_ ]?\d+|dsc[-_ ]?\d+|screenshot|[a-f0-9-]{14,}|.+\.(?:jpe?g|png|gif|webp|mp4|mov))/i;
@@ -450,8 +451,8 @@ function computeOEngineMatch(raw, refProfile, dims) {
   const moodHits = MOOD_HIGHLIGHT_TERMS.filter((t) => haystack.includes(t)).length;
 
   let score = 54;
-  // Reward strongly curated editorial/design/museum repositories
-  if (raw.sourceLabel?.startsWith('Are.na') || raw.sourceLabel?.startsWith('typo.social')) {
+  // Reward strongly curated visual/editorial/museum repositories
+  if (raw.sourceLabel?.startsWith('Are.na')) {
     score += 16;
   } else if (
     raw.source === 'met' ||
@@ -460,9 +461,9 @@ function computeOEngineMatch(raw, refProfile, dims) {
     raw.sourceLabel === 'V&A Museum' ||
     raw.sourceLabel === 'SMK Denmark'
   ) {
-    score += 12;
+    score += 13;
   } else if (raw.source === 'openverse' || raw.source === 'url') {
-    score += 10;
+    score += 9;
   }
 
   if (raw.kind === 'motion' || raw.kind === 'still') {
@@ -494,6 +495,110 @@ function computeOEngineMatch(raw, refProfile, dims) {
   }
 
   return Math.max(0, Math.min(99, score));
+}
+
+async function fetchVisualSampleForAi(url) {
+  if (!url || !/^https?:\/\//i.test(url)) return null;
+  if (/\.(mp4|webm|m4v)(\?|$)/i.test(url)) return null;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 7000);
+  try {
+    const res = await fetch(url, {
+      redirect: 'follow',
+      signal: controller.signal,
+      headers: { 'User-Agent': 'Mozilla/5.0' },
+    });
+    if (!res.ok) return null;
+    const ct = (res.headers.get('content-type') || '').toLowerCase().split(';')[0];
+    if (!/^image\/(jpeg|jpg|png|webp|gif)$/.test(ct)) return null;
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length < 3500 || buf.length > 4_500_000) return null;
+    return { mimeType: ct === 'image/jpg' ? 'image/jpeg' : ct, data: buf.toString('base64') };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function evaluateCandidateWithGemini(raw, refProfile, apiKey) {
+  if (!apiKey) return null;
+  const inspectUrl = raw.previewUrl || raw.imageUrl;
+  const imgSample = await fetchVisualSampleForAi(inspectUrl);
+  if (!imgSample) {
+    // Do not blindly pass uninspectable mp4 videos when AI Gatekeeper is active
+    if (/\.(mp4|webm|m4v)(\?|$)/i.test(raw.imageUrl || '')) {
+      return { accept: false, similarityScore: 20, title: raw.title, tags: raw.tags };
+    }
+    return null;
+  }
+
+  const aestheticBrief =
+    refProfile.aestheticSummary ||
+    'Tactile mixed-media collage, found-object assemblage, Swiss modernist posters, two-color risograph prints, folk masks, Japanese woodblocks, 35mm poetic shadows, underground zine art, and retro-surrealist animation.';
+  const negativeList = (refProfile.negativeCriteria || []).join(', ');
+
+  const prompt =
+    'You are the visual curator for Ottraikal (O Engine). Judge if this candidate matches our target Pinterest aesthetic board (pratantada/xkiopechirom).\n' +
+    `TARGET AESTHETIC: ${aestheticBrief}\n` +
+    `REJECT IMMEDIATELY IF IT IS: software/web/CSS UI demos, scrolling web articles, Python/terminal code captures, cute stationery/notepad product flat-lays, photos of printers or cards spread on tables, crossword puzzle explainers, 3D software plugin thumbnails, generic tourist/nature snapshots, corporate stock, or celebrity memes.${negativeList ? ` Also reject: ${negativeList}.` : ''}\n` +
+    `Candidate metadata — title: "${raw.title}", source: "${raw.sourceLabel}".\n` +
+    'Return strictly valid JSON: { "accept": boolean, "similarityScore": number (0-100), "title": string (crisp 2-6 word archival gallery title, no hashtags/filenames), "tags": string[] (3 short lowercase tags) }.';
+
+  const parts = [
+    { text: prompt },
+    { inline_data: { mime_type: imgSample.mimeType, data: imgSample.data } },
+  ];
+
+  const models = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite'];
+  for (let i = 0; i < models.length; i += 1) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 14000);
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${models[i]}:generateContent`,
+        {
+          method: 'POST',
+          signal: controller.signal,
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
+            'User-Agent': 'aistudio-build',
+          },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: { responseMimeType: 'application/json' },
+          }),
+        }
+      ).finally(() => clearTimeout(timer));
+
+      if (res.status === 503 || res.status === 429) {
+        await new Promise((r) => setTimeout(r, 700 * (i + 1)));
+        continue;
+      }
+      if (!res.ok) continue;
+      const j = await res.json();
+      const txt = j?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!txt) continue;
+      const parsed = JSON.parse(txt);
+      if (parsed && typeof parsed === 'object') {
+        return {
+          accept: Boolean(parsed.accept),
+          similarityScore: Number(parsed.similarityScore || 0),
+          title:
+            typeof parsed.title === 'string' && parsed.title.trim().length >= 3
+              ? parsed.title.trim().slice(0, 72)
+              : raw.title,
+          tags: Array.isArray(parsed.tags)
+            ? parsed.tags.map((t) => String(t).trim().toLowerCase()).filter(Boolean).slice(0, 4)
+            : raw.tags,
+        };
+      }
+    } catch {
+      // Try next fallback model
+    }
+  }
+  return null;
 }
 
 async function sampleArchillectSignals() {
@@ -924,6 +1029,7 @@ async function fetchFediverseDesignFeed(host, tag, allowStills = false) {
         sourceUrl: post.url || m.url,
         creditUrl: post.account?.url || post.url || m.url,
         imageUrl: m.url,
+        previewUrl: m.preview_url || '',
         width: w || undefined,
         height: h || undefined,
         aspectRatio,
@@ -1227,12 +1333,19 @@ async function main() {
     existing.reduce((max, item) => Math.max(max, item.indexNumber || 0), 16) + 1;
 
   console.log('1. O Engine calibrating reference feeling from Archillect, pappater.tumblr.com & Pinterest reference DNA...');
-  let pinterestProfile = { boardKeywords: [], learnedTopics: [], aspectMean: 0.88 };
+  let pinterestProfile = {
+    boardKeywords: [],
+    learnedTopics: [],
+    coreTerms: [],
+    negativeCriteria: [],
+    aestheticSummary: '',
+    aspectMean: 0.88,
+  };
   try {
     const rawProf = await fs.readFile(O_ENGINE_PROFILE_PATH, 'utf8');
     const parsedProf = JSON.parse(rawProf);
     if (parsedProf && typeof parsedProf === 'object') {
-      pinterestProfile = parsedProf;
+      pinterestProfile = { ...pinterestProfile, ...parsedProf };
     }
   } catch {
     // Optional profile file not present yet
@@ -1249,6 +1362,7 @@ async function main() {
 
   const pinTerms = [
     ...(pinterestProfile.boardKeywords || []),
+    ...(pinterestProfile.coreTerms || []),
     ...(pinterestProfile.learnedTopics || []),
   ]
     .join(' ')
@@ -1260,38 +1374,34 @@ async function main() {
     refTerms: Array.from(new Set([...tumblrProfile.refTerms, ...archSignals, ...pinTerms])),
     refTopics: Array.from(
       new Set([
-        ...(tumblrProfile.refTopics || []),
-        ...(pinterestProfile.boardKeywords || []),
         ...(pinterestProfile.learnedTopics || []),
+        ...(pinterestProfile.boardKeywords || []),
+        ...(tumblrProfile.refTopics || []),
       ])
     ),
+    aestheticSummary: pinterestProfile.aestheticSummary || '',
+    negativeCriteria: pinterestProfile.negativeCriteria || [],
     refAspectMean:
       pinterestProfile.aspectMean && tumblrProfile.refAspectMean
         ? (pinterestProfile.aspectMean + tumblrProfile.refAspectMean) / 2
         : pinterestProfile.aspectMean || tumblrProfile.refAspectMean,
   };
 
-  // Curated design/motion channels replacing generic outdoor nature cinemagraphs
+  // Curated generative/glitch/animation streams (removed typo.social & mastodon riso/creativecoding/stopmotion noise)
   const fediverseDesignFeeds = shuffleArray([
-    ['typo.social', 'risograph', true],
-    ['typo.social', 'poster', true],
-    ['typo.social', 'typography', true],
     ['vis.social', 'generative', false],
     ['vis.social', 'glitch', false],
     ['vis.social', 'animation', false],
-    ['mastodon.social', 'creativecoding', false],
     ['mastodon.social', 'glitchart', false],
-    ['mastodon.social', 'stopmotion', false],
-    ['mastodon.social', 'risograph', true],
-    ['mastodon.social', 'collage', true],
     ['merveilles.town', 'generative', false],
-  ]).slice(0, 5);
+  ]).slice(0, 4);
 
   const arenaMotionQueries = shuffleArray([
     'kinetic typography gif',
     'experimental animation loop',
     'risograph motion poster',
     'glitch collage gif',
+    'retro anime loop gif',
   ]).slice(0, 2);
 
   const figureTopics = shuffleArray([
@@ -1300,7 +1410,11 @@ async function main() {
     'geometric etching',
   ]).slice(0, 1);
 
-  const queryTopics = shuffleArray([...O_ENGINE_TOPICS, ...refProfile.refTopics]).slice(0, 4);
+  const pinterestLead = shuffleArray((pinterestProfile.learnedTopics || []).slice(0, 14)).slice(0, 2);
+  const baselineBlend = shuffleArray([...O_ENGINE_TOPICS, ...refProfile.refTopics]).filter(
+    (t) => !pinterestLead.includes(t)
+  );
+  const queryTopics = [...pinterestLead, ...baselineBlend].slice(0, 4);
   console.log(
     `2. O Engine pulling multi-source candidates for topics: ${queryTopics.join(', ')}`
   );
@@ -1372,6 +1486,9 @@ async function main() {
   const stillTarget = remaining - figureTarget;
 
   const pickedByKind = { motion: [], still: [], figure: [] };
+  const geminiKey = String(process.env.GEMINI_API_KEY || '').trim();
+  let aiEvaluationsUsed = 0;
+  const MAX_AI_EVALUATIONS = 28;
 
   async function tryPickCandidate(raw) {
     if (!isCleanCandidate(raw)) return null;
@@ -1386,8 +1503,28 @@ async function main() {
     if (!probe.ok) return null;
     if (probe.contentHash && seenHashes.has(probe.contentHash)) return null;
 
-    const feelingScore = computeOEngineMatch(raw, refProfile, probe);
-    if (feelingScore < MIN_FEELING_MATCH) return null;
+    let feelingScore = computeOEngineMatch(raw, refProfile, probe);
+    if (feelingScore < MIN_FEELING_MATCH - 6) return null;
+
+    let finalTitle = raw.title;
+    let finalTags = raw.tags;
+
+    if (geminiKey && aiEvaluationsUsed < MAX_AI_EVALUATIONS) {
+      aiEvaluationsUsed += 1;
+      const verdict = await evaluateCandidateWithGemini(raw, refProfile, geminiKey);
+      if (verdict) {
+        if (!verdict.accept || verdict.similarityScore < 75) {
+          return null;
+        }
+        feelingScore = Math.round((feelingScore + verdict.similarityScore * 2) / 3);
+        if (verdict.title) finalTitle = verdict.title;
+        if (verdict.tags?.length) finalTags = verdict.tags;
+      } else if (feelingScore < MIN_FEELING_MATCH) {
+        return null;
+      }
+    } else if (feelingScore < MIN_FEELING_MATCH) {
+      return null;
+    }
 
     if (seenUrls.has(urlKey) || (titleKey && seenTitles.has(titleKey))) return null;
     seenUrls.add(urlKey);
@@ -1410,7 +1547,7 @@ async function main() {
     return {
       id: `auto-${raw.source}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       indexNumber: nextIdx++,
-      title: raw.title,
+      title: finalTitle,
       creator: raw.creator,
       kind: raw.kind,
       source: raw.source,
@@ -1423,8 +1560,8 @@ async function main() {
       width: w,
       height: h,
       palette: ['#09090B', '#27272A', '#71717A', '#D4D4D8', '#FAFAFA'],
-      metrics,
-      tags: raw.tags,
+      metrics: { ...metrics, score: Math.max(metrics.score, feelingScore) },
+      tags: finalTags,
       curatedAt: new Date().toISOString(),
       saved: false,
     };
@@ -1432,7 +1569,7 @@ async function main() {
 
   async function fillCategory(pool, targetArr, quota) {
     if (quota <= 0) return;
-    const chunkSize = 5;
+    const chunkSize = 4;
     for (let i = 0; i < pool.length && targetArr.length < quota; i += chunkSize) {
       const batch = pool.slice(i, i + chunkSize);
       const res = await Promise.all(batch.map((raw) => tryPickCandidate(raw)));

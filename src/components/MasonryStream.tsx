@@ -152,7 +152,7 @@ function ArchiveCard({
             {item.proceduralPreset ? (
               <ProceduralVisual
                 preset={item.proceduralPreset}
-                className={`grayscale contrast-[1.08] group-hover:grayscale-0 group-hover:contrast-100 transition-[filter,transform] duration-300 ease-out group-hover:scale-[1.02] ${
+                className={`transition-transform duration-300 ease-out group-hover:scale-[1.02] ${
                   item.kind === 'motion' ? 'cinema-gate-drift' : ''
                 }`}
               />
@@ -168,7 +168,7 @@ function ArchiveCard({
                   preload="metadata"
                   onLoadedData={() => setMediaLoaded(true)}
                   onError={() => setImgFailed(true)}
-                  className={`w-full h-full object-cover grayscale contrast-[1.12] group-hover:grayscale-0 group-hover:contrast-100 transition-[filter,transform,opacity] duration-300 ease-out group-hover:scale-[1.03] ${
+                  className={`w-full h-full object-cover transition-[transform,opacity] duration-300 ease-out group-hover:scale-[1.03] ${
                     item.kind === 'motion' ? 'cinema-gate-drift' : ''
                   } ${mediaLoaded ? 'opacity-100' : 'opacity-0'}`}
                 />
@@ -193,7 +193,7 @@ function ArchiveCard({
                   }
                   setMediaLoaded(true);
                 }}
-                className={`w-full h-full object-cover grayscale contrast-[1.08] group-hover:grayscale-0 group-hover:contrast-100 transition-[filter,transform,opacity] duration-300 ease-out group-hover:scale-[1.02] ${
+                className={`w-full h-full object-cover transition-[transform,opacity] duration-300 ease-out group-hover:scale-[1.02] ${
                   item.kind === 'motion' ? 'cinema-gate-drift' : ''
                 } ${mediaLoaded ? 'opacity-100' : 'opacity-0'}`}
               />

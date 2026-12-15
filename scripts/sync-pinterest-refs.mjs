@@ -179,45 +179,99 @@ function extractPinsFromRss(xml) {
   return pins;
 }
 
-async function maybeDescribeNewPinWithGemini(imageUrl, apiKey) {
-  if (!apiKey || !imageUrl) return [];
-  try {
-    const imgRes = await fetch(imageUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-    if (!imgRes.ok) return [];
-    const ct = imgRes.headers.get('content-type') || 'image/jpeg';
-    const b64 = Buffer.from(await imgRes.arrayBuffer()).toString('base64');
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
-        apiKey
-      )}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                {
-                  text: 'Give 4 short 2-4 word English visual curation search tags describing the medium, era, and graphic aesthetic of this artwork (e.g. "polish poster collage", "risograph woodblock print", "35mm candid portrait"). Return ONLY a JSON array of 4 strings.',
-                },
-                { inline_data: { mime_type: ct.split(';')[0], data: b64 } },
-              ],
-            },
-          ],
-          generationConfig: { responseMimeType: 'application/json' },
-        }),
+async function callGeminiWithFallback(parts, apiKey) {
+  if (!apiKey) return null;
+  const models = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite'];
+  for (let i = 0; i < models.length; i += 1) {
+    const model = models[i];
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 22000);
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: 'POST',
+          signal: controller.signal,
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
+            'User-Agent': 'aistudio-build',
+          },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: { responseMimeType: 'application/json' },
+          }),
+        }
+      ).finally(() => clearTimeout(timer));
+
+      if (res.status === 503 || res.status === 429) {
+        await new Promise((r) => setTimeout(r, 900 * (i + 1)));
+        continue;
       }
-    );
-    if (!res.ok) return [];
-    const j = await res.json();
-    const raw = j?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed)
-      ? parsed.map((t) => String(t).trim().toLowerCase()).filter(Boolean).slice(0, 4)
-      : [];
-  } catch {
-    return [];
+      if (!res.ok) continue;
+      const j = await res.json();
+      const raw = j?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!raw) continue;
+      return JSON.parse(raw);
+    } catch {
+      // Try next model fallback
+    }
   }
+  return null;
+}
+
+async function analyzeBoardWithGemini(pins, apiKey) {
+  if (!apiKey || !pins || pins.length === 0) return null;
+  const parts = [
+    {
+      text:
+        'These reference artworks are curated on the Pinterest board "pratantada/xkiopechirom". ' +
+        'Analyze their exact shared visual aesthetic, textures, color palette, medium, era, and composition. ' +
+        'Return strictly valid JSON with keys: ' +
+        'aestheticSummary (string, 2-3 rich sentences describing the exact visual DNA), ' +
+        'searchQueries (array of 18 short 2-4 word English search queries suited for open museum/Are.na art archives), ' +
+        'coreTerms (array of 14 single/two-word motif/medium keywords), ' +
+        'negativeCriteria (array of 10 concise visual anti-patterns to reject, including generic web UI screenshots, code captures, cute stationery flat-lays, hardware/printer photos, crossword puzzles, and glossy corporate renders).',
+    },
+  ];
+
+  let attached = 0;
+  for (const pin of pins.slice(0, 12)) {
+    if (!pin?.imageUrl) continue;
+    try {
+      const imgRes = await fetch(pin.imageUrl, {
+        headers: { 'User-Agent': 'Mozilla/5.0' },
+      });
+      if (!imgRes.ok) continue;
+      const ct = (imgRes.headers.get('content-type') || 'image/jpeg').split(';')[0];
+      if (!ct.startsWith('image/')) continue;
+      const b64 = Buffer.from(await imgRes.arrayBuffer()).toString('base64');
+      parts.push({ inline_data: { mime_type: ct, data: b64 } });
+      attached += 1;
+    } catch {
+      // Skip single image download error
+    }
+  }
+  if (attached === 0) return null;
+
+  const parsed = await callGeminiWithFallback(parts, apiKey);
+  if (!parsed || typeof parsed !== 'object') return null;
+
+  return {
+    aestheticSummary:
+      typeof parsed.aestheticSummary === 'string'
+        ? parsed.aestheticSummary.trim().slice(0, 900)
+        : '',
+    searchQueries: Array.isArray(parsed.searchQueries)
+      ? parsed.searchQueries.map((t) => String(t).trim().toLowerCase()).filter(Boolean).slice(0, 20)
+      : [],
+    coreTerms: Array.isArray(parsed.coreTerms)
+      ? parsed.coreTerms.map((t) => String(t).trim().toLowerCase()).filter(Boolean).slice(0, 20)
+      : [],
+    negativeCriteria: Array.isArray(parsed.negativeCriteria)
+      ? parsed.negativeCriteria.map((t) => String(t).trim().toLowerCase()).filter(Boolean).slice(0, 14)
+      : [],
+  };
 }
 
 async function main() {
@@ -227,6 +281,9 @@ async function main() {
     totalTrackedPins: 0,
     seenPinKeys: [],
     boardKeywords: [],
+    aestheticSummary: '',
+    coreTerms: [],
+    negativeCriteria: [],
     learnedTopics: [...BASE_VISUAL_KEYWORDS],
     paletteToneCounts: {},
     aspectMean: 0.88,
@@ -278,13 +335,12 @@ async function main() {
   );
 
   const keywordSet = new Set([...(profile.boardKeywords || []), ...boardKeywords]);
+  const aiDiscoveredQueries = [];
   const topicSet = new Set([...BASE_VISUAL_KEYWORDS, ...(profile.learnedTopics || []), ...boardKeywords]);
   const toneCounts = { ...(profile.paletteToneCounts || {}) };
 
   const ratios = [];
   const lumas = [];
-  const geminiKey = process.env.GEMINI_API_KEY || '';
-  let geminiUsed = 0;
 
   for (const pin of newPins) {
     seenSet.add(pin.key);
@@ -295,15 +351,42 @@ async function main() {
       const info = classifyToneAndQueries(pin.dominantColor);
       toneCounts[info.tone] = (toneCounts[info.tone] || 0) + 1;
       lumas.push(info.luma);
-      for (const q of info.queries) topicSet.add(q);
-    }
-    // Optional Gemini Vision enrichment for newly added pins when secret is configured
-    if (geminiKey && geminiUsed < 4) {
-      const aiTags = await maybeDescribeNewPinWithGemini(pin.imageUrl, geminiKey);
-      for (const t of aiTags) topicSet.add(t);
-      if (aiTags.length > 0) geminiUsed += 1;
+      for (const q of info.queries) aiDiscoveredQueries.push(q);
     }
   }
+
+  const geminiKey = String(process.env.GEMINI_API_KEY || '').trim();
+  const needsAiRefresh =
+    Boolean(geminiKey) &&
+    (newPins.length > 0 || isInitialBootstrap || !profile.aestheticSummary);
+
+  let aiSummary = profile.aestheticSummary || '';
+  const coreTermSet = new Set(Array.isArray(profile.coreTerms) ? profile.coreTerms : []);
+  const negSet = new Set(Array.isArray(profile.negativeCriteria) ? profile.negativeCriteria : []);
+
+  if (needsAiRefresh && allVisiblePins.length > 0) {
+    // Prioritize newest pins first, followed by representative board pins
+    const prioritizedForAi = [
+      ...newPins,
+      ...allVisiblePins.filter((p) => !newPins.some((np) => np.key === p.key)),
+    ].slice(0, 12);
+
+    const aiAnalysis = await analyzeBoardWithGemini(prioritizedForAi, geminiKey);
+    if (aiAnalysis) {
+      if (aiAnalysis.aestheticSummary) aiSummary = aiAnalysis.aestheticSummary;
+      for (const q of aiAnalysis.searchQueries) aiDiscoveredQueries.unshift(q);
+      for (const ct of aiAnalysis.coreTerms) coreTermSet.add(ct);
+      for (const nc of aiAnalysis.negativeCriteria) negSet.add(nc);
+      console.log(
+        `Gemini AI refreshed board aesthetic profile (${aiAnalysis.searchQueries.length} queries, ${aiAnalysis.coreTerms.length} motifs).`
+      );
+    }
+  }
+
+  // Keep newest AI-learned queries near the front while retaining diverse baseline topics
+  const mergedTopics = Array.from(
+    new Set([...aiDiscoveredQueries, ...topicSet])
+  ).slice(0, 48);
 
   const prevCount = profile.seenPinKeys?.length || 0;
   const addedRatioAvg =
@@ -337,13 +420,21 @@ async function main() {
     totalTrackedPins: seenSet.size,
     seenPinKeys: Array.from(seenSet).slice(-1500),
     boardKeywords: Array.from(keywordSet).slice(0, 30),
-    learnedTopics: Array.from(topicSet).slice(0, 48),
+    aestheticSummary: aiSummary,
+    coreTerms: Array.from(coreTermSet).slice(0, 32),
+    negativeCriteria: Array.from(negSet).slice(0, 20),
+    learnedTopics: mergedTopics,
     paletteToneCounts: toneCounts,
     aspectMean: updatedAspectMean,
     lumaMean: updatedLumaMean,
   };
 
-  if (isInitialBootstrap || newPins.length > 0 || boardKeywords.some((k) => !(profile.boardKeywords || []).includes(k))) {
+  if (
+    isInitialBootstrap ||
+    newPins.length > 0 ||
+    (!profile.aestheticSummary && Boolean(aiSummary)) ||
+    boardKeywords.some((k) => !(profile.boardKeywords || []).includes(k))
+  ) {
     await fs.mkdir(path.dirname(PROFILE_PATH), { recursive: true });
     await fs.writeFile(PROFILE_PATH, `${JSON.stringify(nextProfile, null, 2)}\n`, 'utf8');
     console.log(

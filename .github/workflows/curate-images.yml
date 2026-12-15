@@ -32,6 +32,7 @@ jobs:
           GIST_ID: ${{ vars.GIST_ID || secrets.GIST_ID }}
           GIST_TOKEN: ${{ secrets.GIST_TOKEN }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TARGET_ADDITIONS: ${{ inputs.target_additions || '8' }}
         run: |
           node scripts/curate.mjs
