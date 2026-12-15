@@ -157,15 +157,32 @@ const TAKEN_DOWN_URL_PATTERN =
 const DISLIKED_MEDIA_HASH_PATTERN =
   /54330883231_b9c71a0974|54330851301_b05cf80c96|3669599505_7529aea916|4420896912_d25569085a|8a46c9efb938fadc|6dfc62d684cd81f7|a6bcea8084176f6a|4c4af7f990ffd2c2|f6aeb816bd188dbf|1c8d50c2e22ea420|d6f6a06e58584fc0|04cf860724b111f7|ed8bbab9a36f94a3|64726a62f3fb8ba6/i;
 
-// Reject noisy spam, generic tourist museum snapshots, and uncurated outdoor nature/kitchen clips
+// Reject noisy spam, generic tourist museum snapshots, code/CSS screencaps, cute stationery flat-lays, puzzle explainers, and bland Victorian catalog clutter
 const REJECTED_PATTERNS =
-  /\b(discord|meme|catgun|swank events|flyer|emoji|emoticon|avatar|pfp|wallpaper pack|logo_thick|archillect_tv|favicon|clipart|shutterstock|gettyimages|istockphoto|dreamstime|123rf|alamy|depositphotos|giveaway|promo|sale|discount|voucher|coupon|placeholder|birthday|wedding|selfie|menu|invoice|media_violation|user_guidelines|content_removed|photo_unavailable|sunny beach|confetti|puppy|kitten|brunch|tutorial|screenshot|dashboard|gnarled maple|shallow water|shallow stream|shallow river|small stream|yellow mushrooms|mossy log|mossy rocks|mushroom|fungi|moss|creek|waterfall|birdfeeder|squirrel|hiking trail|flowerbed|gutter downpipe|metal pot on a stovetop|wooden spoon|christmas tree|living room|lake beachfront|ferris wheel|strong stream|thin branches|armory show|installation view|gallery view|kienholz|oh my, you are ugly|you call me ugly|georgia guidestones|font-feature-settings|opentype|scrolling article|50 fonts|screen capture|python code|source code|cute notepad|product picture|riso printer|sitting on top of a riso|spread over a wooden table|zine game|daily cryptic|answer explanation|crossword|blender plugin|weird al|etsy|available in my shop|pre-order|kickstarter|desk setup|stationery|dsc_?\d+|img_?\d{4})\b/i;
+  /\b(discord|meme|catgun|swank events|flyer|emoji|emoticon|avatar|pfp|wallpaper pack|logo_thick|archillect_tv|favicon|clipart|stock photo|shutterstock|gettyimages|istockphoto|dreamstime|123rf|alamy|depositphotos|giveaway|promo|sale|discount|voucher|coupon|placeholder|birthday|wedding|selfie|menu|invoice|media_violation|user_guidelines|content_removed|photo_unavailable|sunny beach|confetti|puppy|kitten|brunch|tutorial|screenshot|dashboard|gnarled maple|shallow water|shallow stream|shallow river|small stream|yellow mushrooms|mossy log|mossy rocks|mushroom|fungi|moss|creek|waterfall|birdfeeder|squirrel|hiking trail|flowerbed|gutter downpipe|metal pot on a stovetop|wooden spoon|christmas tree|living room|lake beachfront|ferris wheel|strong stream|thin branches|armory show|installation view|gallery view|kienholz|oh my, you are ugly|you call me ugly|georgia guidestones|font-feature-settings|opentype|scrolling article|50 fonts|screen capture|python code|source code|cute notepad|product picture|riso printer|sitting on top of a riso|spread over a wooden table|zine game|daily cryptic|answer explanation|crossword|blender plugin|weird al|etsy|available in my shop|pre-order|kickstarter|desk setup|stationery|silver cup|maqdala|lime kilns|cooling tower|gas holder|water tower|pit head|three graces cameo|goose with outspread|herd of sheffield|kirkham gate|raisin bread|davisville road|quonset|furnishing fabric|bilbo|anthropomorphic fox|brothers eberhard|canal lock|eternal sunshine|bt artbox|raw bronze anatomical|teapot|turned his portfolio|playable gta|branding agency|rebrand|ui\/ux|dsc_?\d+|img_?\d{4})\b/i;
+
+const REJECTED_URL_PATTERNS =
+  /\b(discord|catgun|logo_thick|archillect_tv|favicon|clipart|shutterstock|gettyimages|istockphoto|dreamstime|123rf|alamy|depositphotos|media_violation|user_guidelines|content_removed|photo_unavailable)\b/i;
 
 const FILENAME_LIKE_TITLE_PATTERN =
   /^(?:\d{4,}_|\d+x\d+|img[-_ ]?\d+|dsc[-_ ]?\d+|screenshot|[a-f0-9-]{14,}|.+\.(?:jpe?g|png|gif|webp|mp4|mov))/i;
 
+function decodeHtmlEntities(str = '') {
+  return String(str)
+    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, '&')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&ndash;/g, '–')
+    .replace(/&mdash;/g, '—');
+}
+
 function sanitizeEditorialTitle(rawTitle, fallbackTopic) {
-  const cleaned = String(rawTitle || '')
+  const cleaned = decodeHtmlEntities(String(rawTitle || ''))
     .replace(/\?.*$/, '')
     .replace(/\s+/g, ' ')
     .trim();
@@ -189,19 +206,20 @@ function isDisallowedSource(item = {}) {
     item.source === 'nasa' ||
     item.source === 'internetarchive' ||
     item.source === 'tumblr' ||
-    item.source === 'curated'
+    item.source === 'curated' ||
+    item.source === 'flickr'
   ) {
     return true;
   }
   if (
-    /wikimedia|nasa|internet archive|pappater\.tumblr\.com|archillect/i.test(
+    /wikimedia|nasa|internet archive|pappater\.tumblr\.com|archillect|openverse\s*·\s*flickr|typo\.social|mastodon\.social\s*·\s*(?:risograph|creativecoding|stopmotion)/i.test(
       `${item.sourceLabel || ''} ${item.creator || ''}`
     )
   ) {
     return true;
   }
   return [item.imageUrl, item.sourceUrl, item.creditUrl].some((u) =>
-    /wikimedia\.org|images\.nasa\.gov|archive\.org|pappater\.tumblr\.com|archillect\.com/i.test(
+    /wikimedia\.org|images\.nasa\.gov|archive\.org|pappater\.tumblr\.com|archillect\.com|typo\.social/i.test(
       u || ''
     )
   );
@@ -211,9 +229,10 @@ function isCleanCandidate(item = {}) {
   if (!item.imageUrl || !/^https?:\/\//i.test(item.imageUrl)) return false;
   if (TAKEN_DOWN_URL_PATTERN.test(item.imageUrl)) return false;
   if (DISLIKED_MEDIA_HASH_PATTERN.test(item.imageUrl)) return false;
+  if (REJECTED_URL_PATTERNS.test(item.imageUrl)) return false;
   if (isDisallowedSource(item)) return false;
-  const haystack = `${item.title || ''} ${item.creator || ''} ${item.imageUrl || ''} ${(item.tags || []).join(' ')}`;
-  if (REJECTED_PATTERNS.test(haystack)) return false;
+  const textHaystack = `${item.title || ''} ${item.creator || ''} ${(item.tags || []).join(' ')}`;
+  if (REJECTED_PATTERNS.test(textHaystack)) return false;
   return true;
 }
 
@@ -445,40 +464,57 @@ function deterministicScore(seed, kind) {
   return { score, contrast, complexity, chroma, symmetry, method: 'heuristic' };
 }
 
+const GENERIC_FILLER_TERMS = new Set([
+  'editorial',
+  'contemporary',
+  'visual',
+  'archive',
+  'museum',
+  'design',
+  'collection',
+  'artwork',
+  'study',
+]);
+
 function computeOEngineMatch(raw, refProfile, dims) {
-  const haystack = `${raw.title || ''} ${raw.creator || ''} ${raw.sourceLabel || ''} ${(raw.tags || []).join(' ')}`.toLowerCase();
-  const termHits = refProfile.refTerms.filter((t) => haystack.includes(t)).length;
+  const cleanTags = (raw.tags || []).filter((t) => !GENERIC_FILLER_TERMS.has(String(t).toLowerCase()));
+  const haystack = `${raw.title || ''} ${raw.creator || ''} ${raw.sourceLabel || ''} ${cleanTags.join(' ')}`.toLowerCase();
+  const specificTerms = refProfile.refTerms.filter((t) => !GENERIC_FILLER_TERMS.has(t));
+  const termHits = specificTerms.filter((t) => haystack.includes(t)).length;
   const moodHits = MOOD_HIGHLIGHT_TERMS.filter((t) => haystack.includes(t)).length;
 
-  let score = 54;
-  // Reward strongly curated visual/editorial/museum repositories
-  if (raw.sourceLabel?.startsWith('Are.na')) {
-    score += 16;
+  let score = 48;
+  const lbl = raw.sourceLabel || '';
+  if (lbl.startsWith('Are.na') || lbl === 'FilmGrab' || lbl === 'Hi-Fructose' || lbl === 'Booooooom') {
+    score += 14;
   } else if (
-    raw.source === 'met' ||
-    raw.source === 'cleveland' ||
-    raw.source === 'artic' ||
-    raw.sourceLabel === 'V&A Museum' ||
-    raw.sourceLabel === 'SMK Denmark'
+    lbl === 'Public Domain Review' ||
+    lbl === 'Europeana' ||
+    lbl === 'Creative Boom' ||
+    lbl === 'Digital Commonwealth' ||
+    lbl === 'Colossal' ||
+    lbl === 'PRINT Magazine' ||
+    lbl === 'Designboom'
   ) {
-    score += 13;
-  } else if (raw.source === 'openverse' || raw.source === 'url') {
-    score += 9;
+    score += 11;
+  } else if (lbl === 'Sakuga Motion' || raw.kind === 'motion') {
+    score += 10;
+  } else if (raw.source === 'met' || raw.source === 'artic' || lbl === 'SMK Denmark') {
+    score += 6;
+  } else {
+    score += 4;
   }
 
-  if (raw.kind === 'motion' || raw.kind === 'still') {
-    score += 6;
-  }
+  if (raw.kind === 'motion') score += 5;
 
   if (termHits >= 3) score += 16;
-  else if (termHits === 2) score += 12;
-  else if (termHits === 1) score += 7;
-  else score -= 8;
+  else if (termHits === 2) score += 11;
+  else if (termHits === 1) score += 6;
+  else score -= 4;
 
   if (moodHits >= 2) score += 12;
   else if (moodHits === 1) score += 6;
 
-  // Allow editorial paper-poster tones while rejecting ultra-bleached sterile high-key photos
   if (typeof raw.lightness === 'number' && raw.lightness > 72) {
     score -= 18;
   }
@@ -491,17 +527,17 @@ function computeOEngineMatch(raw, refProfile, dims) {
   if (w && h) {
     const ratio = w / h;
     const diff = Math.abs(ratio - (refProfile.refAspectMean || 0.92));
-    if (diff <= 0.45) score += 5;
+    if (diff <= 0.45) score += 4;
   }
 
-  return Math.max(0, Math.min(99, score));
+  return Math.max(0, Math.min(96, score));
 }
 
 async function fetchVisualSampleForAi(url) {
   if (!url || !/^https?:\/\//i.test(url)) return null;
   if (/\.(mp4|webm|m4v)(\?|$)/i.test(url)) return null;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 7000);
+  const timer = setTimeout(() => controller.abort(), 6500);
   try {
     const res = await fetch(url, {
       redirect: 'follow',
@@ -521,12 +557,14 @@ async function fetchVisualSampleForAi(url) {
   }
 }
 
+let geminiQuotaExhausted = false;
+let gemini429Streak = 0;
+
 async function evaluateCandidateWithGemini(raw, refProfile, apiKey) {
-  if (!apiKey) return null;
+  if (!apiKey || geminiQuotaExhausted) return null;
   const inspectUrl = raw.previewUrl || raw.imageUrl;
   const imgSample = await fetchVisualSampleForAi(inspectUrl);
   if (!imgSample) {
-    // Do not blindly pass uninspectable mp4 videos when AI Gatekeeper is active
     if (/\.(mp4|webm|m4v)(\?|$)/i.test(raw.imageUrl || '')) {
       return { accept: false, similarityScore: 20, title: raw.title, tags: raw.tags };
     }
@@ -539,9 +577,10 @@ async function evaluateCandidateWithGemini(raw, refProfile, apiKey) {
   const negativeList = (refProfile.negativeCriteria || []).join(', ');
 
   const prompt =
-    'You are the visual curator for Ottraikal (O Engine). Judge if this candidate matches our target Pinterest aesthetic board (pratantada/xkiopechirom).\n' +
+    'You are the visual curator for Ottraikal (O Engine). Strictly judge whether this image/frame strongly belongs on our target Pinterest aesthetic board (pratantada/xkiopechirom).\n' +
     `TARGET AESTHETIC: ${aestheticBrief}\n` +
-    `REJECT IMMEDIATELY IF IT IS: software/web/CSS UI demos, scrolling web articles, Python/terminal code captures, cute stationery/notepad product flat-lays, photos of printers or cards spread on tables, crossword puzzle explainers, 3D software plugin thumbnails, generic tourist/nature snapshots, corporate stock, or celebrity memes.${negativeList ? ` Also reject: ${negativeList}.` : ''}\n` +
+    'REWARD HIGHLY (80-98): bold Swiss/Polish graphic posters, distressed risograph/screenprints, mixed-media/torn-paper collages, surreal or folkloric masks, expressionist/outsider painting, underground zine/comix art, tactile found-object sculptures, poetic 35mm cinema/documentary stills, brutalist architectural compositions, and striking hand-drawn/kinetic/retro-anime animation frames.\n' +
+    `REJECT IMMEDIATELY (accept=false, score<50) IF IT IS: boring Victorian/19th-century industrial tower/kiln surveys (plain water towers, gas holders, lime kilns), antique museum tableware/silver cups/porcelain dishes/cameos, bland amateur street snapshots, trendy café interiors, software/web/CSS UI demos, scrolling web articles, Python/terminal code captures, cute stationery flat-lays, photos of printers or cards on tables, crossword puzzle explainers, corporate stock, or celebrity memes.${negativeList ? ` Also reject: ${negativeList}.` : ''}\n` +
     `Candidate metadata — title: "${raw.title}", source: "${raw.sourceLabel}".\n` +
     'Return strictly valid JSON: { "accept": boolean, "similarityScore": number (0-100), "title": string (crisp 2-6 word archival gallery title, no hashtags/filenames), "tags": string[] (3 short lowercase tags) }.';
 
@@ -550,11 +589,12 @@ async function evaluateCandidateWithGemini(raw, refProfile, apiKey) {
     { inline_data: { mime_type: imgSample.mimeType, data: imgSample.data } },
   ];
 
-  const models = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite'];
+  const models = ['gemini-3.5-flash-lite', 'gemini-4-hydrogen'];
   for (let i = 0; i < models.length; i += 1) {
+    if (geminiQuotaExhausted) return null;
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 14000);
+      const timer = setTimeout(() => controller.abort(), 9000);
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${models[i]}:generateContent`,
         {
@@ -572,11 +612,23 @@ async function evaluateCandidateWithGemini(raw, refProfile, apiKey) {
         }
       ).finally(() => clearTimeout(timer));
 
-      if (res.status === 503 || res.status === 429) {
-        await new Promise((r) => setTimeout(r, 700 * (i + 1)));
+      if (res.status === 429) {
+        gemini429Streak += 1;
+        const errTxt = await res.text().catch(() => '');
+        if (/exceeded your current quota|quota/i.test(errTxt) || gemini429Streak >= 3) {
+          geminiQuotaExhausted = true;
+          console.warn('Gemini AI Vision quota exceeded; switching remaining candidates to calibrated heuristic matching.');
+          return null;
+        }
+        await new Promise((r) => setTimeout(r, 400 * (i + 1)));
+        continue;
+      }
+      if (res.status === 503) {
+        await new Promise((r) => setTimeout(r, 500 * (i + 1)));
         continue;
       }
       if (!res.ok) continue;
+      gemini429Streak = 0;
       const j = await res.json();
       const txt = j?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (!txt) continue;
@@ -709,14 +761,14 @@ async function sampleTumblrProfile() {
  */
 async function fetchArena(query) {
   const searchJson = await fetchJsonWithTimeout(
-    `https://api.are.na/v2/search/channels?q=${encodeURIComponent(query)}&per=4`
+    `https://api.are.na/v2/search/channels?q=${encodeURIComponent(query)}&per=6`
   );
   const channels = (searchJson?.channels || []).filter(
-    (c) => c?.slug && (c.length || 0) >= 4 && !c['nsfw?']
+    (c) => c?.slug && (c.length || 0) >= 6 && !c['nsfw?']
   );
   if (channels.length === 0) return [];
 
-  const pickedChannels = shuffleArray(channels).slice(0, 2);
+  const pickedChannels = shuffleArray(channels).slice(0, 3);
   const results = [];
 
   await Promise.all(
@@ -763,7 +815,9 @@ async function fetchArena(query) {
 }
 
 async function fetchOpenverse(query, extension = '') {
-  const extParam = extension ? `&extension=${encodeURIComponent(extension)}` : '';
+  const extParam = extension
+    ? `&extension=${encodeURIComponent(extension)}`
+    : '&source=brooklynmuseum,smithsonian,museum_victoria';
   const page = Math.floor(Math.random() * 3) + 1;
   const json = await fetchJsonWithTimeout(
     `https://api.openverse.org/v1/images/?q=${encodeURIComponent(
@@ -777,7 +831,8 @@ async function fetchOpenverse(query, extension = '') {
       if (!imgUrl) return false;
       if (
         r.source === 'wikimedia' ||
-        /wikimedia\.org/i.test(imgUrl) ||
+        r.source === 'flickr' ||
+        /wikimedia\.org|staticflickr\.com/i.test(imgUrl) ||
         /wikimedia\.org/i.test(r.foreign_landing_url || '')
       ) {
         return false;
@@ -1040,6 +1095,386 @@ async function fetchFediverseDesignFeed(host, tag, allowStills = false) {
   return results;
 }
 
+/**
+ * Editorial contemporary art, poster, illustration, collage & analog magazines (Colossal, Hi-Fructose, PrintMag).
+ */
+async function fetchWordPressArtFeed(baseUrl, label, page = 1) {
+  const posts = await fetchJsonWithTimeout(
+    `${baseUrl}/wp-json/wp/v2/posts?per_page=8&page=${page}&_embed`,
+    { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; OttraikalBot/2.1)' } },
+    9500
+  );
+  if (!Array.isArray(posts)) return [];
+  const results = [];
+  for (const post of posts) {
+    const title = sanitizeEditorialTitle(
+      String(post.title?.rendered || '').replace(/<[^>]+>/g, ''),
+      label
+    );
+    const author =
+      String(post._embedded?.author?.[0]?.name || label).trim() || label;
+    const postUrl = post.link || baseUrl;
+    const imgSet = new Set();
+    const featured = post._embedded?.['wp:featuredmedia']?.[0]?.source_url;
+    if (featured && /^https?:\/\//i.test(featured) && !/IMG_\d{4}|Screenshot|DSC_/i.test(featured)) {
+      imgSet.add(featured);
+    }
+    const content = String(post.content?.rendered || '');
+    for (const m of content.matchAll(
+      /https?:\/\/[^"'\s<>]+\.(?:jpe?g|png|webp|gif)(?:\?[^"'\s<>]*)?/gi
+    )) {
+      const u = decodeHtmlEntities(m[0]);
+      if (
+        /-\d{2,3}x\d{2,3}\.(?:jpe?g|png|webp)|favicon|logo|avatar|gravatar|author|banner|badge|sponsor|150x150|300x300|IMG_\d{4}|DSC_\d{4}|Screenshot/i.test(
+          u
+        )
+      ) {
+        continue;
+      }
+      imgSet.add(u);
+      if (imgSet.size >= 3) break;
+    }
+
+    for (const imgUrl of imgSet) {
+      const isGif = /\.gif(\?|$)/i.test(imgUrl);
+      results.push({
+        title,
+        creator: author,
+        kind: isGif ? 'motion' : 'still',
+        source: isGif ? 'url' : 'openverse',
+        sourceLabel: label,
+        sourceUrl: postUrl,
+        creditUrl: postUrl,
+        imageUrl: imgUrl,
+        aspectRatio: '3/4',
+        tags: [label.toLowerCase(), isGif ? 'motion' : 'print', 'art'],
+      });
+    }
+  }
+  return results;
+}
+
+/**
+ * FilmGrab — iconic 35mm cinematography frames, moody chiaroscuro, architectural compositions.
+ */
+async function fetchFilmGrab(page = 1) {
+  const posts = await fetchJsonWithTimeout(
+    `https://film-grab.com/wp-json/wp/v2/posts?per_page=8&page=${page}&_embed`,
+    { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; OttraikalBot/2.1)' } },
+    9000
+  );
+  if (!Array.isArray(posts)) return [];
+  const results = [];
+  for (const post of posts) {
+    const filmName = sanitizeEditorialTitle(
+      String(post.title?.rendered || '').replace(/<[^>]+>/g, ''),
+      'Cinema Frame'
+    );
+    const postUrl = post.link || 'https://film-grab.com/';
+    const imgSet = new Set();
+    const featured = post._embedded?.['wp:featuredmedia']?.[0]?.source_url;
+    if (featured && /^https?:\/\//i.test(featured)) imgSet.add(featured);
+    const content = String(post.content?.rendered || '');
+    for (const m of content.matchAll(/https:\/\/film-grab\.com\/wp-content\/uploads\/[^"'\s<>]+\.(?:jpe?g|png|webp)/gi)) {
+      if (!/thumb|-\d{2,3}x\d{2,3}/i.test(m[0])) {
+        imgSet.add(m[0]);
+        if (imgSet.size >= 3) break;
+      }
+    }
+    for (const imgUrl of imgSet) {
+      results.push({
+        title: `${filmName} · Frame`,
+        creator: 'FilmGrab Cinema Archive',
+        kind: 'still',
+        source: 'openverse',
+        sourceLabel: 'FilmGrab',
+        sourceUrl: postUrl,
+        creditUrl: postUrl,
+        imageUrl: imgUrl,
+        aspectRatio: '16/9',
+        tags: ['35mm', 'film', 'shadow'],
+      });
+    }
+  }
+  return results;
+}
+
+/**
+ * Designboom — brutalist architecture, sculpture, installation, collectible objects.
+ */
+async function fetchDesignboomArtFeed(page = 1) {
+  const posts = await fetchJsonWithTimeout(
+    `https://www.designboom.com/wp-json/wp/v2/posts?per_page=8&page=${page}`,
+    { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; OttraikalBot/2.1)' } },
+    8500
+  );
+  if (!Array.isArray(posts)) return [];
+  const results = [];
+  for (const post of posts) {
+    const title = sanitizeEditorialTitle(
+      String(post.title?.rendered || '').replace(/<[^>]+>/g, ''),
+      'Designboom Study'
+    );
+    if (/\b(car|suv|ev|smartphone|sneaker|shoe|tableware|ceramic plates|hotel|resort|yacht|jet)\b/i.test(title)) {
+      continue;
+    }
+    const postUrl = post.link || 'https://www.designboom.com/';
+    const content = String(post.content?.rendered || '');
+    const imgMatch = content.match(
+      /https:\/\/www\.designboom\.com\/wp-content\/uploads\/[^"'\s<>]+\.(?:jpe?g|png|webp)/i
+    );
+    if (!imgMatch) continue;
+    results.push({
+      title,
+      creator: 'Designboom',
+      kind: 'still',
+      source: 'openverse',
+      sourceLabel: 'Designboom',
+      sourceUrl: postUrl,
+      creditUrl: postUrl,
+      imageUrl: imgMatch[0],
+      aspectRatio: '4/3',
+      tags: ['sculpture', 'brutalist', 'architecture'],
+    });
+  }
+  return results;
+}
+
+/**
+ * Creative Boom RSS — graphic design, illustration, photography, zine & print spotlights.
+ */
+async function fetchCreativeBoomRss() {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch('https://www.creativeboom.com/feed/', {
+      signal: controller.signal,
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; OttraikalBot/2.1)' },
+    });
+    if (!res.ok) return [];
+    const xml = await res.text();
+    const results = [];
+    for (const itemMatch of xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)) {
+      const block = itemMatch[1];
+      const rawTitle = block.match(/<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/i)?.[1] || '';
+      const link = block.match(/<link>([^<]+)<\/link>/i)?.[1]?.trim() || 'https://www.creativeboom.com/';
+      const title = sanitizeEditorialTitle(rawTitle, 'Creative Boom Spotlight');
+      const imgs = [
+        ...block.matchAll(/https:\/\/media\.creativeboom\.com\/[^"'\s<>]+\.(?:jpe?g|png|webp|gif)/gi),
+      ].map((m) => m[0]);
+      for (const imgUrl of Array.from(new Set(imgs)).slice(0, 2)) {
+        results.push({
+          title,
+          creator: 'Creative Boom',
+          kind: /\.gif(\?|$)/i.test(imgUrl) ? 'motion' : 'still',
+          source: /\.gif(\?|$)/i.test(imgUrl) ? 'url' : 'openverse',
+          sourceLabel: 'Creative Boom',
+          sourceUrl: link,
+          creditUrl: link,
+          imageUrl: imgUrl,
+          aspectRatio: '3/4',
+          tags: ['illustration', 'graphic', 'poster'],
+        });
+      }
+    }
+    return results;
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Digital Commonwealth (Boston Public Library IIIF) — vintage posters, lithographs, woodcuts.
+ */
+async function fetchDigitalCommonwealth(query) {
+  const json = await fetchJsonWithTimeout(
+    `https://www.digitalcommonwealth.org/search.json?q=${encodeURIComponent(query)}&per_page=10`,
+    { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; OttraikalBot/2.1)' } },
+    8000
+  );
+  return (json?.data || [])
+    .filter((d) => /^commonwealth:[a-z0-9]+$/i.test(d.attributes?.exemplary_image_ssi || ''))
+    .map((d) => {
+      const pid = d.attributes.exemplary_image_ssi;
+      const portal = `https://www.digitalcommonwealth.org/search/${d.id}`;
+      return {
+        title: sanitizeEditorialTitle(d.attributes?.title_info_primary_tsi, query),
+        creator: 'Digital Commonwealth',
+        kind: 'still',
+        source: 'openverse',
+        sourceLabel: 'Digital Commonwealth',
+        sourceUrl: portal,
+        creditUrl: portal,
+        imageUrl: `https://iiif.digitalcommonwealth.org/iiif/2/${pid}/full/800,/0/default.jpg`,
+        aspectRatio: '3/4',
+        tags: ['poster', 'lithograph', 'ephemera'],
+      };
+    });
+}
+
+/**
+ * Booooooom RSS — contemporary illustration, collage, painting, analog 35mm photography spotlights.
+ */
+async function fetchBooooooomRss() {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch('https://www.booooooom.com/feed/', {
+      signal: controller.signal,
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; OttraikalBot/2.1)' },
+    });
+    if (!res.ok) return [];
+    const xml = await res.text();
+    const results = [];
+    for (const itemMatch of xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)) {
+      const block = itemMatch[1];
+      const rawTitle = block.match(/<title>([^<]+)<\/title>/i)?.[1] || '';
+      const link = block.match(/<link>([^<]+)<\/link>/i)?.[1]?.trim() || 'https://www.booooooom.com/';
+      const title = sanitizeEditorialTitle(rawTitle, 'Booooooom Spotlight');
+      const imgs = [
+        ...block.matchAll(/https:\/\/cdn\.booooooom\.com\/wp-content\/uploads\/[^"'\s<>]+\.(?:jpe?g|png|webp|gif)/gi),
+      ].map((m) => m[0]);
+      for (const imgUrl of Array.from(new Set(imgs)).slice(0, 2)) {
+        const isGif = /\.gif(\?|$)/i.test(imgUrl);
+        results.push({
+          title,
+          creator: 'Booooooom',
+          kind: isGif ? 'motion' : 'still',
+          source: isGif ? 'url' : 'openverse',
+          sourceLabel: 'Booooooom',
+          sourceUrl: link,
+          creditUrl: link,
+          imageUrl: imgUrl,
+          aspectRatio: '3/4',
+          tags: ['booooooom', isGif ? 'motion' : 'illustration', 'analog'],
+        });
+      }
+    }
+    return results;
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * The Public Domain Review RSS — strange archival prints, surreal ephemera, woodblocks.
+ */
+async function fetchPublicDomainReviewRss() {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch('https://publicdomainreview.org/rss.xml', {
+      signal: controller.signal,
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; OttraikalBot/2.1)' },
+    });
+    if (!res.ok) return [];
+    const xml = await res.text();
+    const results = [];
+    for (const itemMatch of xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)) {
+      const block = itemMatch[1];
+      const rawTitle = block.match(/<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/i)?.[1] || '';
+      const link =
+        block.match(/<link>([^<]+)<\/link>/i)?.[1]?.trim() || 'https://publicdomainreview.org/';
+      const img = block.match(/https:\/\/pdr-assets\.b-cdn\.net\/\/?[^"'\s<>]+\.(?:jpe?g|png|webp)/i)?.[0];
+      if (!img) continue;
+      results.push({
+        title: sanitizeEditorialTitle(rawTitle, 'Public Domain Review'),
+        creator: 'The Public Domain Review',
+        kind: 'still',
+        source: 'openverse',
+        sourceLabel: 'Public Domain Review',
+        sourceUrl: link,
+        creditUrl: link,
+        imageUrl: img.replace('b-cdn.net//', 'b-cdn.net/'),
+        aspectRatio: '3/4',
+        tags: ['ephemera', 'woodblock', 'surreal'],
+      });
+    }
+    return results;
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Europeana API — European modernist posters, Polish plakaty, Dada, constructivism, woodcuts.
+ */
+async function fetchEuropeana(query) {
+  const json = await fetchJsonWithTimeout(
+    `https://api.europeana.eu/record/v2/search.json?wskey=api2demo&query=${encodeURIComponent(
+      query
+    )}&rows=10&media=true&qf=TYPE:IMAGE`
+  );
+  return (json?.items || [])
+    .filter((it) => it.edmPreview?.[0] && it.title?.[0])
+    .map((it) => {
+      const imgUrl = it.edmPreview[0];
+      const portal = it.guid || imgUrl;
+      return {
+        title: sanitizeEditorialTitle(it.title[0], query),
+        creator: String(it.dcCreator?.[0] || it.dataProvider?.[0] || 'Europeana').trim(),
+        kind: 'still',
+        source: 'openverse',
+        sourceLabel: 'Europeana',
+        sourceUrl: portal,
+        creditUrl: portal,
+        imageUrl: imgUrl,
+        aspectRatio: '3/4',
+        tags: ['poster', 'print', 'plakat'],
+      };
+    });
+}
+
+/**
+ * Sakugabooru safe hand-drawn animation loops (strictly rating:s, with still preview_url for AI Vision).
+ */
+async function fetchSakugabooru() {
+  const [fxPosts, randPosts] = await Promise.all([
+    fetchJsonWithTimeout('https://www.sakugabooru.com/post.json?limit=10&tags=rating:s+effects+order:random'),
+    fetchJsonWithTimeout('https://www.sakugabooru.com/post.json?limit=10&tags=rating:s+order:random'),
+  ]);
+  const combined = [...(Array.isArray(fxPosts) ? fxPosts : []), ...(Array.isArray(randPosts) ? randPosts : [])];
+  const seenIds = new Set();
+  return combined
+    .filter((p) => {
+      if (!p || seenIds.has(p.id)) return false;
+      seenIds.add(p.id);
+      return (
+        p.rating === 's' &&
+        p.file_url &&
+        p.preview_url &&
+        /\.(mp4|gif|webm)(\?|$)/i.test(p.file_url)
+      );
+    })
+    .map((p) => {
+      const tagList = String(p.tags || '').split(/\s+/).filter(Boolean);
+      const cleanTag = tagList.find((t) => !/^(?:animated|artist_unknown|presumed)$/.test(t)) || 'animation';
+      const w = Number(p.width || 0);
+      const h = Number(p.height || 0);
+      return {
+        title: sanitizeEditorialTitle(`Key Animation · ${cleanTag.replace(/_/g, ' ')}`, 'Key Animation Loop'),
+        creator: 'Sakuga Archive',
+        kind: 'motion',
+        source: 'url',
+        sourceLabel: 'Sakuga Motion',
+        sourceUrl: `https://www.sakugabooru.com/post/show/${p.id}`,
+        creditUrl: `https://www.sakugabooru.com/post/show/${p.id}`,
+        imageUrl: p.file_url,
+        previewUrl: p.preview_url,
+        width: w || undefined,
+        height: h || undefined,
+        aspectRatio: w && h ? (w / h >= 1.5 ? '16/9' : w / h >= 1.15 ? '4/3' : '1/1') : '16/9',
+        tags: ['motion', 'kinetic', cleanTag.replace(/_/g, ' ')].slice(0, 3),
+      };
+    });
+}
+
 function toFirestoreValue(val) {
   if (typeof val === 'boolean') return { booleanValue: val };
   if (typeof val === 'number') {
@@ -1289,7 +1724,16 @@ async function main() {
   }
 
   // Strip disallowed, disliked, noisy, or taken-down placeholders from previous runs
-  const candidateExisting = existing.filter((item) => isCleanCandidate(item));
+  // Also cap older V&A Museum clutter at 16 plates so dry archival objects do not crowd the feed
+  let vamSeen = 0;
+  const candidateExisting = existing.filter((item) => {
+    if (!isCleanCandidate(item)) return false;
+    if (/V&A Museum/i.test(item.sourceLabel || '')) {
+      vamSeen += 1;
+      if (vamSeen > 16) return false;
+    }
+    return true;
+  });
   const patternPurgedCount = existing.length - candidateExisting.length;
 
   // Sample up to 24 plates per run for fast link-health checks so actions finish in ~20s
@@ -1419,41 +1863,75 @@ async function main() {
     `2. O Engine pulling multi-source candidates for topics: ${queryTopics.join(', ')}`
   );
 
+  const randomWpPage = Math.floor(Math.random() * 4) + 1;
+  const randomFilmPage = Math.floor(Math.random() * 20) + 1;
+  const europeanaQuery = shuffleArray([
+    'polish poster OR plakat',
+    'constructivism OR dada collage',
+    'woodblock OR screenprint poster',
+    'swiss graphic exhibition poster',
+  ])[0];
+  const digitalCommonwealthQuery = shuffleArray([
+    'poster lithograph',
+    'modern poster graphic',
+    'exhibition poster typography',
+  ])[0];
+
   const [
-    stillBatches,
+    booooooomBatch,
+    colossalBatch,
+    hiFructoseBatch,
+    printMagBatch,
+    creativeBoomBatch,
+    filmGrabBatch,
+    designboomBatch,
+    pdrBatch,
+    europeanaBatch,
+    digitalCommonwealthBatch,
+    sakugaBatch,
+    arenaStillBatches,
+    museumStillBatches,
     arenaMotionBatches,
     openverseGifBatches,
     figureBatches,
     fediverseBatches,
   ] = await Promise.all([
+    fetchBooooooomRss().catch(() => []),
+    fetchWordPressArtFeed('https://www.thisiscolossal.com', 'Colossal', randomWpPage).catch(() => []),
+    fetchWordPressArtFeed('https://hifructose.com', 'Hi-Fructose', randomWpPage).catch(() => []),
+    fetchWordPressArtFeed('https://www.printmag.com', 'PRINT Magazine', randomWpPage).catch(() => []),
+    fetchCreativeBoomRss().catch(() => []),
+    fetchFilmGrab(randomFilmPage).catch(() => []),
+    fetchDesignboomArtFeed(randomWpPage).catch(() => []),
+    fetchPublicDomainReviewRss().catch(() => []),
+    fetchEuropeana(europeanaQuery).catch(() => []),
+    fetchDigitalCommonwealth(digitalCommonwealthQuery).catch(() => []),
+    fetchSakugabooru().catch(() => []),
+    Promise.all(queryTopics.map((topic) => fetchArena(topic).catch(() => []))),
     Promise.all(
-      queryTopics.map(async (topic) => {
-        const [arena, vam, smk, met, cleveland, artic, openverse] = await Promise.all([
-          fetchArena(topic).catch(() => []),
-          fetchVam(topic).catch(() => []),
-          fetchSmk(topic).catch(() => []),
+      queryTopics.slice(0, 2).map(async (topic) => {
+        const [met, artic, smk, openverse] = await Promise.all([
           fetchMet(topic).catch(() => []),
-          fetchCleveland(topic).catch(() => []),
           fetchArtic(topic).catch(() => []),
+          fetchSmk(topic).catch(() => []),
           fetchOpenverse(topic).catch(() => []),
         ]);
-        return [...arena, ...vam, ...smk, ...met, ...cleveland, ...artic, ...openverse];
+        return [...met, ...artic, ...smk, ...openverse];
       })
     ),
     Promise.all(arenaMotionQueries.map((q) => fetchArena(q).catch(() => []))),
     Promise.all(
-      ['kinetic optical', 'experimental collage'].map((q) =>
+      ['kinetic optical', 'experimental collage', 'glitch animation'].map((q) =>
         fetchOpenverse(q, 'gif').catch(() => [])
       )
     ),
     Promise.all(
       figureTopics.map(async (topic) => {
-        const [vam, met, cleveland] = await Promise.all([
-          fetchVam(topic).catch(() => []),
+        const [met, artic] = await Promise.all([
           fetchMet(topic).catch(() => []),
-          fetchCleveland(topic).catch(() => []),
+          fetchArtic(topic).catch(() => []),
         ]);
-        return [...vam, ...met, ...cleveland];
+        return [...met, ...artic];
       })
     ),
     Promise.all(
@@ -1463,17 +1941,35 @@ async function main() {
     ),
   ]);
 
-  const allCandidates = [
-    ...fediverseBatches.flat(),
-    ...arenaMotionBatches.flat(),
-    ...openverseGifBatches.flat(),
-    ...stillBatches.flat(),
-    ...figureBatches.flat(),
+  // Prioritize curated art magazines, FilmGrab, Are.na, Europeana, Digital Commonwealth & motion over dry museum catalogs
+  const prioritizedStillPool = [
+    ...shuffleArray([
+      ...booooooomBatch,
+      ...hiFructoseBatch,
+      ...colossalBatch,
+      ...printMagBatch,
+      ...creativeBoomBatch,
+      ...filmGrabBatch,
+      ...designboomBatch,
+      ...pdrBatch,
+      ...digitalCommonwealthBatch,
+      ...arenaStillBatches.flat(),
+      ...europeanaBatch,
+    ]),
+    ...shuffleArray(museumStillBatches.flat()),
   ];
 
-  const motionPool = shuffleArray(allCandidates.filter((r) => r.kind === 'motion'));
-  const stillPool = shuffleArray(allCandidates.filter((r) => r.kind === 'still'));
-  const figurePool = shuffleArray(allCandidates.filter((r) => r.kind === 'figure'));
+  const prioritizedMotionPool = shuffleArray([
+    ...sakugaBatch,
+    ...arenaMotionBatches.flat(),
+    ...fediverseBatches.flat(),
+    ...openverseGifBatches.flat(),
+    ...prioritizedStillPool.filter((r) => r.kind === 'motion'),
+  ]);
+
+  const motionPool = prioritizedMotionPool.filter((r) => r.kind === 'motion');
+  const stillPool = prioritizedStillPool.filter((r) => r.kind === 'still');
+  const figurePool = shuffleArray(figureBatches.flat().filter((r) => r.kind === 'figure'));
 
   // Keep figures light: 50% motion, ~40-50% still, 0-10% figure
   const existingStillCount = existing.filter((i) => i.kind === 'still').length;
@@ -1487,8 +1983,11 @@ async function main() {
 
   const pickedByKind = { motion: [], still: [], figure: [] };
   const geminiKey = String(process.env.GEMINI_API_KEY || '').trim();
-  let aiEvaluationsUsed = 0;
-  const MAX_AI_EVALUATIONS = 28;
+  const aiUsedByKind = { motion: 0, still: 0, figure: 0 };
+  const MAX_AI_BY_KIND = { motion: 12, still: 16, figure: 3 };
+  console.log(
+    `3. Candidate pools ready (${motionPool.length} motion, ${stillPool.length} still, ${figurePool.length} figure); running AI Vision matching...`
+  );
 
   async function tryPickCandidate(raw) {
     if (!isCleanCandidate(raw)) return null;
@@ -1504,19 +2003,22 @@ async function main() {
     if (probe.contentHash && seenHashes.has(probe.contentHash)) return null;
 
     let feelingScore = computeOEngineMatch(raw, refProfile, probe);
-    if (feelingScore < MIN_FEELING_MATCH - 6) return null;
+    const useAi = Boolean(geminiKey) && !geminiQuotaExhausted && aiUsedByKind[raw.kind === 'motion' || raw.kind === 'figure' ? raw.kind : 'still'] < MAX_AI_BY_KIND[raw.kind === 'motion' || raw.kind === 'figure' ? raw.kind : 'still'];
+    const minBaseline = useAi ? 44 : MIN_FEELING_MATCH;
+    if (feelingScore < minBaseline) return null;
 
     let finalTitle = raw.title;
     let finalTags = raw.tags;
+    const kindKey = raw.kind === 'motion' || raw.kind === 'figure' ? raw.kind : 'still';
 
-    if (geminiKey && aiEvaluationsUsed < MAX_AI_EVALUATIONS) {
-      aiEvaluationsUsed += 1;
+    if (useAi) {
+      aiUsedByKind[kindKey] += 1;
       const verdict = await evaluateCandidateWithGemini(raw, refProfile, geminiKey);
       if (verdict) {
-        if (!verdict.accept || verdict.similarityScore < 75) {
+        if (!verdict.accept || verdict.similarityScore < 76) {
           return null;
         }
-        feelingScore = Math.round((feelingScore + verdict.similarityScore * 2) / 3);
+        feelingScore = verdict.similarityScore;
         if (verdict.title) finalTitle = verdict.title;
         if (verdict.tags?.length) finalTags = verdict.tags;
       } else if (feelingScore < MIN_FEELING_MATCH) {
@@ -1567,11 +2069,12 @@ async function main() {
     };
   }
 
-  async function fillCategory(pool, targetArr, quota) {
+  async function fillCategory(pool, targetArr, quota, maxTry = 42) {
     if (quota <= 0) return;
-    const chunkSize = 4;
-    for (let i = 0; i < pool.length && targetArr.length < quota; i += chunkSize) {
-      const batch = pool.slice(i, i + chunkSize);
+    const cappedPool = pool.slice(0, maxTry);
+    const chunkSize = 6;
+    for (let i = 0; i < cappedPool.length && targetArr.length < quota; i += chunkSize) {
+      const batch = cappedPool.slice(i, i + chunkSize);
       const res = await Promise.all(batch.map((raw) => tryPickCandidate(raw)));
       for (const item of res) {
         if (item && targetArr.length < quota) targetArr.push(item);
@@ -1580,9 +2083,9 @@ async function main() {
   }
 
   await Promise.all([
-    fillCategory(motionPool, pickedByKind.motion, motionTarget),
-    fillCategory(stillPool, pickedByKind.still, stillTarget),
-    fillCategory(figurePool, pickedByKind.figure, figureTarget),
+    fillCategory(motionPool, pickedByKind.motion, motionTarget, 36),
+    fillCategory(stillPool, pickedByKind.still, stillTarget, 54),
+    fillCategory(figurePool, pickedByKind.figure, figureTarget, 12),
   ]);
 
   const additions = [];
@@ -1597,11 +2100,11 @@ async function main() {
     if (pickedByKind.figure[i]) additions.push(pickedByKind.figure[i]);
   }
 
-  // Backfill from motion + stills first (keep figures light)
+  // Backfill from motion + stills first (capped for fast reliable runtime)
   if (additions.length < TARGET_ADDITIONS) {
-    const backfillPool = [...stillPool, ...motionPool];
-    for (let i = 0; i < backfillPool.length && additions.length < TARGET_ADDITIONS; i += 5) {
-      const batch = backfillPool.slice(i, i + 5);
+    const backfillPool = [...stillPool.slice(0, 18), ...motionPool.slice(0, 14)];
+    for (let i = 0; i < backfillPool.length && additions.length < TARGET_ADDITIONS; i += 6) {
+      const batch = backfillPool.slice(i, i + 6);
       const res = await Promise.all(batch.map((raw) => tryPickCandidate(raw)));
       for (const item of res) {
         if (item && additions.length < TARGET_ADDITIONS) additions.push(item);
