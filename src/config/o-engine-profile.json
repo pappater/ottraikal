@@ -1,7 +1,7 @@
 {
   "boardUrl": "https://in.pinterest.com/pratantada/xkiopechirom/",
-  "lastSyncedAt": "2026-12-16T00:31:43.036Z",
-  "totalTrackedPins": 33,
+  "lastSyncedAt": "2026-12-17T11:03:55.184Z",
+  "totalTrackedPins": 34,
   "seenPinKeys": [
     "0f2932558bc6c78f8ea92a79df124e3f",
     "40c1b58d94333e2fdb554c5e73531699",
@@ -35,7 +35,8 @@
     "50fc938402a16076b41f89d4d56ff98a",
     "3742010f6fcdc35664fd561e19d17335",
     "c5f7b85dbff74739027cbe64aa859d34",
-    "b6ba9a91b3aebec61644540330ce327e"
+    "b6ba9a91b3aebec61644540330ce327e",
+    "07738bffa03857c8d3c8af32d4dff580"
   ],
   "boardKeywords": [
     "cubist inspired art",
@@ -87,6 +88,21 @@
     "stock photography"
   ],
   "learnedTopics": [
+    "weathered newsprint collage",
+    "editorial print ephemera",
+    "polish poster design",
+    "torn paper collage",
+    "risograph exhibition poster",
+    "swiss typography ephemera",
+    "japanese woodblock creature print",
+    "folk art mask poster",
+    "coarse halftone screenprint",
+    "red and black poster art",
+    "35mm documentary photography",
+    "poetic window light still life",
+    "underground comix illustration",
+    "cubist inspired art",
+    "frank r. paul retrofuturism",
     "brutalist folk art",
     "retro zine illustration",
     "analog mixed media",
@@ -105,25 +121,11 @@
     "found object assemblage art",
     "linocut printmaking texture",
     "folk art surrealism",
-    "risograph exhibition poster",
     "surreal zine illustration",
     "monochrome halftone print",
     "charcoal archival photography",
     "vintage woodblock poster",
     "folk art mask collage",
-    "polish poster design",
-    "torn paper collage",
-    "swiss typography ephemera",
-    "japanese woodblock creature print",
-    "folk art mask poster",
-    "weathered newsprint collage",
-    "coarse halftone screenprint",
-    "red and black poster art",
-    "35mm documentary photography",
-    "poetic window light still life",
-    "underground comix illustration",
-    "cubist inspired art",
-    "frank r. paul retrofuturism",
     "red black graphic poster",
     "polish school of posters",
     "brutalist sculpture collage",
@@ -133,17 +135,16 @@
     "dark melancholic oil painting",
     "brutalist mixed media art",
     "bold typography poster layout",
-    "35mm chiaroscuro cinema frame",
-    "retro pop art collage"
+    "35mm chiaroscuro cinema frame"
   ],
   "paletteToneCounts": {
-    "aged-paper": 10,
+    "aged-paper": 11,
     "vermilion-oxblood": 5,
     "monochrome-ink": 6,
     "ochre-vellum": 9,
     "cobalt-cyan": 1,
     "olive-emerald": 2
   },
-  "aspectMean": 0.904,
-  "lumaMean": 0.528
+  "aspectMean": 0.899,
+  "lumaMean": 0.536
 }
