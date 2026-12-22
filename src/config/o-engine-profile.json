@@ -1,7 +1,7 @@
 {
   "boardUrl": "https://in.pinterest.com/pratantada/xkiopechirom/",
-  "lastSyncedAt": "2026-12-20T10:15:02.556Z",
-  "totalTrackedPins": 46,
+  "lastSyncedAt": "2026-12-22T11:46:54.914Z",
+  "totalTrackedPins": 48,
   "seenPinKeys": [
     "0f2932558bc6c78f8ea92a79df124e3f",
     "40c1b58d94333e2fdb554c5e73531699",
@@ -48,7 +48,9 @@
     "2d06401b2ccd5c035c4e64cc876e8009",
     "3599fc053b01f60f2eac9d759656576c",
     "0d367618e52b34c34ec5e348f71e16a7",
-    "b542b9c24469ce8f0b311cb10af04974"
+    "b542b9c24469ce8f0b311cb10af04974",
+    "8cde9841b320d0145dcc24f14667ca54",
+    "fda2ea43a5e8f9a9fb17e6baa288713a"
   ],
   "boardKeywords": [
     "cubist inspired art",
@@ -113,6 +115,24 @@
     "stock photography corporate teamwork"
   ],
   "learnedTopics": [
+    "vintage woodblock poster",
+    "folk art mask collage",
+    "red and black screenprint poster",
+    "risograph print design",
+    "polish poster design",
+    "torn paper collage",
+    "risograph exhibition poster",
+    "swiss typography ephemera",
+    "japanese woodblock creature print",
+    "folk art mask poster",
+    "weathered newsprint collage",
+    "coarse halftone screenprint",
+    "red and black poster art",
+    "35mm documentary photography",
+    "poetic window light still life",
+    "underground comix illustration",
+    "cubist inspired art",
+    "frank r. paul retrofuturism",
     "experimental layout design",
     "screenprint illustration poster",
     "industrial hardware assemblage",
@@ -131,23 +151,7 @@
     "retro digital art archive",
     "brutalist wireframe interface",
     "tactical graphic design grid",
-    "vintage woodblock poster",
-    "folk art mask collage",
-    "weathered newsprint collage",
     "editorial print ephemera",
-    "polish poster design",
-    "torn paper collage",
-    "risograph exhibition poster",
-    "swiss typography ephemera",
-    "japanese woodblock creature print",
-    "folk art mask poster",
-    "coarse halftone screenprint",
-    "red and black poster art",
-    "35mm documentary photography",
-    "poetic window light still life",
-    "underground comix illustration",
-    "cubist inspired art",
-    "frank r. paul retrofuturism",
     "surrealist pop print",
     "monochrome noise texture",
     "blueprint wireframe abstract",
@@ -158,18 +162,16 @@
     "archival data visualization",
     "industrial assemblage sculpture",
     "terminal ui text art",
-    "lo-fi pixel art print",
-    "punk zine collage aesthetic",
-    "stippling ink portrait print"
+    "lo-fi pixel art print"
   ],
   "paletteToneCounts": {
     "aged-paper": 12,
-    "vermilion-oxblood": 5,
+    "vermilion-oxblood": 6,
     "monochrome-ink": 12,
-    "ochre-vellum": 12,
+    "ochre-vellum": 13,
     "cobalt-cyan": 2,
     "olive-emerald": 3
   },
-  "aspectMean": 0.86,
-  "lumaMean": 0.476
+  "aspectMean": 0.855,
+  "lumaMean": 0.486
 }
