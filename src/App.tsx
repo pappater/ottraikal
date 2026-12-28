@@ -46,6 +46,105 @@ const THEME_KEY = 'monolith_theme_v1';
 
 type MediaFilter = 'all' | MediaKind | 'matchbox';
 
+const TAB_TO_SEGMENT: Record<MediaFilter, string> = {
+  all: '',
+  still: 'stills',
+  motion: 'motion',
+  figure: 'figures',
+  matchbox: 'matchbox',
+};
+
+function getAppBasePath(): string {
+  if (typeof window === 'undefined') return '';
+  if (window.location.hostname.endsWith('.github.io')) {
+    const first = window.location.pathname.split('/').filter(Boolean)[0];
+    return first ? `/${first}` : '';
+  }
+  return '';
+}
+
+function getRouteSegment(pathname: string): string {
+  const base = getAppBasePath();
+  let rel = pathname;
+  if (base && rel.toLowerCase().startsWith(base.toLowerCase())) {
+    rel = rel.slice(base.length);
+  }
+  return rel.replace(/^\/+|\/+$/g, '').toLowerCase();
+}
+
+function parseMediaFilterFromUrl(pathname: string, search: string): MediaFilter {
+  const seg = getRouteSegment(pathname);
+  if (seg === 'still' || seg === 'stills') return 'still';
+  if (seg === 'motion' || seg === 'gif' || seg === 'gifs') return 'motion';
+  if (seg === 'figure' || seg === 'figures') return 'figure';
+  if (seg === 'matchbox' || seg === 'the-matchbox' || seg === 'matchboxes') {
+    return 'matchbox';
+  }
+  // Gracefully support legacy ?tab= links
+  const params = new URLSearchParams(search);
+  const raw = (params.get('tab') || '').trim().toLowerCase();
+  if (raw === 'still' || raw === 'stills') return 'still';
+  if (raw === 'motion' || raw === 'gif' || raw === 'gifs') return 'motion';
+  if (raw === 'figure' || raw === 'figures') return 'figure';
+  if (raw === 'matchbox' || raw === 'the-matchbox' || raw === 'matchboxes') {
+    return 'matchbox';
+  }
+  return 'all';
+}
+
+function parseViewFromUrl(
+  pathname: string,
+  search: string
+): { view: AppView; tv: boolean } {
+  const seg = getRouteSegment(pathname);
+  if (seg === 'tv') return { view: 'stream', tv: true };
+  if (seg === 'saved') return { view: 'saved', tv: false };
+  // Gracefully support legacy ?view= / ?tab= links
+  const params = new URLSearchParams(search);
+  const rawTab = (params.get('tab') || '').trim().toLowerCase();
+  const rawView = (params.get('view') || '').trim().toLowerCase();
+  if (rawView === 'tv' || rawTab === 'tv') {
+    return { view: 'stream', tv: true };
+  }
+  if (rawView === 'saved' || rawTab === 'saved') {
+    return { view: 'saved', tv: false };
+  }
+  return { view: 'stream', tv: false };
+}
+
+function updateUrlParams(
+  nextTab: MediaFilter,
+  nextView: AppView,
+  nextTv: boolean,
+  mode: 'push' | 'replace' = 'push'
+) {
+  if (typeof window === 'undefined') return;
+  try {
+    const url = new URL(window.location.href);
+    const base = getAppBasePath();
+    let routeSeg = '';
+    if (nextTv) routeSeg = 'tv';
+    else if (nextView === 'saved') routeSeg = 'saved';
+    else routeSeg = TAB_TO_SEGMENT[nextTab];
+
+    const nextPath = routeSeg ? `${base}/${routeSeg}` : base ? `${base}/` : '/';
+    url.searchParams.delete('tab');
+    url.searchParams.delete('view');
+
+    const nextHref = `${nextPath}${url.search}${url.hash}`;
+    const currentHref = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (nextHref === currentHref) return;
+
+    if (mode === 'push') {
+      window.history.pushState(null, '', nextHref);
+    } else {
+      window.history.replaceState(null, '', nextHref);
+    }
+  } catch {
+    // Ignore history errors in restricted frames
+  }
+}
+
 function deduplicatePlates(list: ArchiveItem[]): ArchiveItem[] {
   const seenIds = new Set<string>();
   const seenUrls = new Set<string>();
@@ -106,11 +205,23 @@ export default function App() {
   const [streamRevision, setStreamRevision] = useState(0);
   const [copiedSavedUrls, setCopiedSavedUrls] = useState(false);
 
-  const [activeView, setActiveView] = useState<AppView>('stream');
-  const [mediaFilter, setMediaFilter] = useState<MediaFilter>('all');
+  const [activeView, setActiveView] = useState<AppView>(() =>
+    typeof window !== 'undefined'
+      ? parseViewFromUrl(window.location.pathname, window.location.search).view
+      : 'stream'
+  );
+  const [mediaFilter, setMediaFilter] = useState<MediaFilter>(() =>
+    typeof window !== 'undefined'
+      ? parseMediaFilterFromUrl(window.location.pathname, window.location.search)
+      : 'all'
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [isTvOpen, setIsTvOpen] = useState(false);
+  const [isTvOpen, setIsTvOpen] = useState(() =>
+    typeof window !== 'undefined'
+      ? parseViewFromUrl(window.location.pathname, window.location.search).tv
+      : false
+  );
   const [isScribbleOpen, setIsScribbleOpen] = useState(false);
   const [showBottomScribble, setShowBottomScribble] = useState(false);
   const [isSyncingArchive, setIsSyncingArchive] = useState(false);
@@ -182,6 +293,23 @@ export default function App() {
       setAuthReady(true);
       if (!nextUser) {
         setActiveView('stream');
+        if (typeof window !== 'undefined') {
+          const parsed = parseViewFromUrl(
+            window.location.pathname,
+            window.location.search
+          );
+          if (parsed.view === 'saved') {
+            updateUrlParams(
+              parseMediaFilterFromUrl(
+                window.location.pathname,
+                window.location.search
+              ),
+              'stream',
+              parsed.tv,
+              'replace'
+            );
+          }
+        }
         setItems((prev) =>
           prev.map((it) => (it.saved ? { ...it, saved: false } : it))
         );
@@ -191,6 +319,46 @@ export default function App() {
       }
     });
     return () => unsub();
+  }, []);
+
+  // Keep tabs/views synced with browser Back/Forward navigation and normalize legacy query params
+  useEffect(() => {
+    const normalizeLegacyParams = () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('tab') || params.has('view')) {
+        const nextFilter = parseMediaFilterFromUrl(
+          window.location.pathname,
+          window.location.search
+        );
+        const { view, tv } = parseViewFromUrl(
+          window.location.pathname,
+          window.location.search
+        );
+        updateUrlParams(
+          nextFilter,
+          view === 'saved' && !auth.currentUser ? 'stream' : view,
+          tv,
+          'replace'
+        );
+      }
+    };
+    normalizeLegacyParams();
+
+    const handlePopState = () => {
+      const nextFilter = parseMediaFilterFromUrl(
+        window.location.pathname,
+        window.location.search
+      );
+      const { view, tv } = parseViewFromUrl(
+        window.location.pathname,
+        window.location.search
+      );
+      setMediaFilter(nextFilter);
+      setIsTvOpen(tv);
+      setActiveView(view === 'saved' && !auth.currentUser ? 'stream' : view);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   // Subscribe to the shared, persistent URL-pointer catalog in Firestore (/streamPlates)
@@ -562,7 +730,7 @@ export default function App() {
           fallbackTasks.push(
             fetchFromFallbacks(
               'public/curated-archive.json',
-              './curated-archive.json',
+              `${getAppBasePath()}/curated-archive.json`,
               cacheBucket,
               applyRemoteItems
             )
@@ -573,7 +741,7 @@ export default function App() {
           fallbackTasks.push(
             fetchFromFallbacks(
               'public/matchbox-archive.json',
-              './matchbox-archive.json',
+              `${getAppBasePath()}/matchbox-archive.json`,
               cacheBucket,
               applyRemoteMatchboxItems
             )
@@ -874,9 +1042,14 @@ export default function App() {
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setMediaFilter(tab.id)}
+                onClick={() => {
+                  setMediaFilter(tab.id);
+                  setActiveView('stream');
+                  setIsTvOpen(false);
+                  updateUrlParams(tab.id, 'stream', false, 'push');
+                }}
                 className={`py-1 border-b transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  mediaFilter === tab.id
+                  activeView === 'stream' && mediaFilter === tab.id
                     ? 'text-neutral-950 dark:text-neutral-50 border-neutral-950 dark:border-neutral-50'
                     : 'text-neutral-500 dark:text-neutral-400 border-transparent hover:text-neutral-950 dark:hover:text-neutral-100'
                 }`}
@@ -889,7 +1062,10 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => setIsTvOpen(true)}
+              onClick={() => {
+                setIsTvOpen(true);
+                updateUrlParams(mediaFilter, activeView, true, 'push');
+              }}
               className="py-1 border-b border-transparent whitespace-nowrap shrink-0 text-neutral-500 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-neutral-100 transition-colors cursor-pointer"
             >
               TV
@@ -898,9 +1074,11 @@ export default function App() {
             {user && (
               <button
                 type="button"
-                onClick={() =>
-                  setActiveView((v) => (v === 'saved' ? 'stream' : 'saved'))
-                }
+                onClick={() => {
+                  const nextView: AppView = activeView === 'saved' ? 'stream' : 'saved';
+                  setActiveView(nextView);
+                  updateUrlParams(mediaFilter, nextView, isTvOpen, 'push');
+                }}
                 className={`py-1 border-b whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   activeView === 'saved'
                     ? 'text-rose-600 border-rose-600 font-semibold'
@@ -1064,7 +1242,10 @@ export default function App() {
           items={items}
           isSignedIn={Boolean(user)}
           onRequireSignIn={handleSignIn}
-          onExit={() => setIsTvOpen(false)}
+          onExit={() => {
+            setIsTvOpen(false);
+            updateUrlParams(mediaFilter, activeView, false, 'push');
+          }}
           onToggleSave={handleToggleSave}
           onDeadMediaDetected={handleDeadMediaDetected}
         />

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ஒற்றைக்கல் · Ottraikal</title>
+    <script>
+      (function () {
+        var loc = window.location;
+        var isGithubPages = /\.github\.io$/i.test(loc.hostname);
+        var segments = loc.pathname.split('/').filter(Boolean);
+        var baseSegments = isGithubPages && segments.length > 0 ? [segments[0]] : [];
+        var routeSegments = segments.slice(baseSegments.length);
+        var route = routeSegments.join('/').replace(/\/+$/, '').toLowerCase();
+
+        var knownRoutes = {
+          all: '',
+          still: 'stills',
+          stills: 'stills',
+          motion: 'motion',
+          gif: 'motion',
+          gifs: 'motion',
+          figure: 'figures',
+          figures: 'figures',
+          matchbox: 'matchbox',
+          'the-matchbox': 'matchbox',
+          matchboxes: 'matchbox',
+          tv: 'tv',
+          saved: 'saved',
+        };
+
+        var basePath = baseSegments.length > 0 ? '/' + baseSegments.join('/') + '/' : '/';
+        if (Object.prototype.hasOwnProperty.call(knownRoutes, route)) {
+          var normalized = knownRoutes[route];
+          var extraQuery = loc.search ? loc.search.slice(1) : '';
+          var params = new URLSearchParams(extraQuery);
+          if (normalized) {
+            params.set('__spa_route', '/' + normalized);
+          }
+          var queryStr = params.toString();
+          loc.replace(loc.origin + basePath + (queryStr ? '?' + queryStr : '') + loc.hash);
+        } else {
+          loc.replace(loc.origin + basePath);
+        }
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

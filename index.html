@@ -25,6 +25,22 @@
           if (dark) document.documentElement.classList.add('dark');
           else document.documentElement.classList.remove('dark');
         } catch (e) {}
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var spaRoute = params.get('__spa_route');
+          if (spaRoute) {
+            params.delete('__spa_route');
+            var cleanBase = window.location.pathname.replace(/\/+$/, '');
+            var cleanRoute = '/' + spaRoute.replace(/^\/+|\/+$/g, '');
+            var rest = params.toString();
+            var nextUrl =
+              cleanBase +
+              (cleanRoute === '/' ? '/' : cleanRoute) +
+              (rest ? '?' + rest : '') +
+              window.location.hash;
+            window.history.replaceState(null, '', nextUrl);
+          }
+        } catch (e) {}
       })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
