@@ -36,12 +36,12 @@ jobs:
           TARGET_ADDITIONS: ${{ inputs.target_additions || '8' }}
         run: |
           node scripts/curate.mjs
-          if [ -n "$(git status --porcelain public/curated-archive.json)" ]; then
+          if [ -n "$(git status --porcelain public/curated-archive.json public/matchbox-archive.json)" ]; then
             BRANCH="${GITHUB_REF_NAME:-main}"
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add public/curated-archive.json
-            git commit -m "chore(archive): curate new O Engine plates"
+            git add public/curated-archive.json public/matchbox-archive.json
+            git commit -m "chore(archive): curate new O Engine & Matchbox plates"
             git pull --rebase origin "$BRANCH" || true
             git push origin "HEAD:$BRANCH"
           fi

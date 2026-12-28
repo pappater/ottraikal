@@ -37,13 +37,14 @@ import {
   canonicalMediaKey,
   isDisallowedSourcePlate,
   isIrritatingOrSpamAsset,
+  isMatchboxPlate,
   normalizedTitleKey,
 } from './services/scraper';
 import type { ArchiveItem, MediaKind } from './types/archive';
 
 const THEME_KEY = 'monolith_theme_v1';
 
-type MediaFilter = 'all' | MediaKind;
+type MediaFilter = 'all' | MediaKind | 'matchbox';
 
 function deduplicatePlates(list: ArchiveItem[]): ArchiveItem[] {
   const seenIds = new Set<string>();
@@ -77,7 +78,10 @@ function getSystemDarkPreference(): boolean {
 }
 
 export default function App() {
-  const [items, setItems] = useState<ArchiveItem[]>(() => SEED_ARCHIVE_ITEMS);
+  const [items, setItems] = useState<ArchiveItem[]>(() =>
+    SEED_ARCHIVE_ITEMS.filter((it) => !isMatchboxPlate(it))
+  );
+  const [matchboxItems, setMatchboxItems] = useState<ArchiveItem[]>([]);
   const [isInitialHydrating, setIsInitialHydrating] = useState(true);
 
   const [themePreference, setThemePreference] = useState<ThemePreference>(() => {
@@ -181,6 +185,9 @@ export default function App() {
         setItems((prev) =>
           prev.map((it) => (it.saved ? { ...it, saved: false } : it))
         );
+        setMatchboxItems((prev) =>
+          prev.map((it) => (it.saved ? { ...it, saved: false } : it))
+        );
       }
     });
     return () => unsub();
@@ -191,6 +198,9 @@ export default function App() {
     const unsub = subscribeStreamPlates(
       (cloudStreamPlates) => {
         const cleanPlates = cloudStreamPlates.filter((sp) => {
+          if (isMatchboxPlate(sp)) {
+            return false;
+          }
           if (isDisallowedSourcePlate(sp) || isIrritatingOrSpamAsset(sp)) {
             if (isStreamAdminUser(auth.currentUser)) {
               void deleteStreamPlateFromFirestore(sp.id).catch(() => {});
@@ -245,12 +255,25 @@ export default function App() {
           return true;
         });
         if (cleanSaved.length === 0) return;
-        setItems((prev) => {
-          const map = new Map<string, ArchiveItem>();
-          for (const it of prev) map.set(it.id, it);
-          for (const cp of cleanSaved) map.set(cp.id, cp);
-          return deduplicatePlates(Array.from(map.values()));
-        });
+        const savedStream = cleanSaved.filter((cp) => !isMatchboxPlate(cp));
+        const savedMatchboxes = cleanSaved.filter((cp) => isMatchboxPlate(cp));
+
+        if (savedStream.length > 0) {
+          setItems((prev) => {
+            const map = new Map<string, ArchiveItem>();
+            for (const it of prev) map.set(it.id, it);
+            for (const cp of savedStream) map.set(cp.id, cp);
+            return deduplicatePlates(Array.from(map.values()));
+          });
+        }
+        if (savedMatchboxes.length > 0) {
+          setMatchboxItems((prev) => {
+            const map = new Map<string, ArchiveItem>();
+            for (const it of prev) map.set(it.id, it);
+            for (const cp of savedMatchboxes) map.set(cp.id, cp);
+            return deduplicatePlates(Array.from(map.values()));
+          });
+        }
       },
       (err) => {
         setFirestoreError(err);
@@ -277,8 +300,14 @@ export default function App() {
 
     const rawEnvGist = import.meta.env.VITE_GIST_ID as string | undefined;
     const rawEnvGistFile = import.meta.env.VITE_GIST_FILENAME as string | undefined;
+    const rawEnvMatchboxFile = import.meta.env.VITE_MATCHBOX_FILENAME as string | undefined;
     const gistId = extractGistId(rawEnvGist || gistConfig.gistId);
     const gistFilename = (rawEnvGistFile || gistConfig.filename || 'curated-archive.json').trim();
+    const matchboxFilename = (
+      rawEnvMatchboxFile ||
+      (typeof gistConfig.matchboxFilename === 'string' && gistConfig.matchboxFilename) ||
+      'matchbox-archive.json'
+    ).trim();
 
     const envRepo = import.meta.env.VITE_GITHUB_REPO as string | undefined;
     const envRef = (import.meta.env.VITE_GITHUB_REF as string | undefined) || 'main';
@@ -303,7 +332,10 @@ export default function App() {
 
     const applyRemoteItems = (remoteItems: ArchiveItem[]) => {
       const sanitized = remoteItems.filter(
-        (r) => !isDisallowedSourcePlate(r) && !isIrritatingOrSpamAsset(r)
+        (r) =>
+          !isMatchboxPlate(r) &&
+          !isDisallowedSourcePlate(r) &&
+          !isIrritatingOrSpamAsset(r)
       );
       if (sanitized.length === 0) return false;
 
@@ -325,8 +357,50 @@ export default function App() {
       return true;
     };
 
-    const fetchFromGist = async (forceApi = false): Promise<boolean> => {
-      if (!gistId) return false;
+    const applyRemoteMatchboxItems = (remoteItems: ArchiveItem[]) => {
+      const sanitized = remoteItems.filter(
+        (r) => !isDisallowedSourcePlate(r) && Boolean(r?.imageUrl?.trim())
+      );
+      if (sanitized.length === 0) return false;
+
+      setMatchboxItems((prev) => {
+        const savedIds = new Set(prev.filter((it) => it.saved).map((it) => it.id));
+        const savedKeys = new Set(
+          prev
+            .filter((it) => it.saved)
+            .map((it) => canonicalMediaKey(it.imageUrl))
+            .filter(Boolean)
+        );
+        const normalized = sanitized.map((r) => ({
+          ...r,
+          saved:
+            savedIds.has(r.id) || savedKeys.has(canonicalMediaKey(r.imageUrl)),
+        }));
+        return deduplicatePlates([...normalized, ...prev]);
+      });
+      return true;
+    };
+
+    const readGistFileJson = async (
+      fileObj?: { filename?: string; content?: string; raw_url?: string; truncated?: boolean }
+    ): Promise<ArchiveItem[] | null> => {
+      if (!fileObj) return null;
+      let rawText = fileObj.content || '';
+      if (fileObj.truncated || !rawText) {
+        if (!fileObj.raw_url) return null;
+        const rawRes = await fetch(fileObj.raw_url, { cache: 'no-store' });
+        if (!rawRes.ok) return null;
+        rawText = await rawRes.text();
+      }
+      const parsed = JSON.parse(rawText) as ArchiveItem[] | null;
+      return Array.isArray(parsed) ? parsed : null;
+    };
+
+    const fetchFromGist = async (
+      forceApi = false
+    ): Promise<{ mainLoaded: boolean; matchboxLoaded: boolean }> => {
+      const outcome = { mainLoaded: false, matchboxLoaded: false };
+      if (!gistId) return outcome;
       const now = Date.now();
 
       // 1. Try uncached GitHub Gist API first (unless recently rate-limited)
@@ -349,22 +423,27 @@ export default function App() {
               >;
             };
             const files = gist?.files || {};
-            const fileObj =
+            const mainFileObj =
               files[gistFilename] ||
-              Object.values(files).find((f) => f?.filename?.endsWith('.json'));
-            if (!fileObj) return true;
+              Object.values(files).find(
+                (f) => f?.filename?.endsWith('.json') && f.filename !== matchboxFilename
+              );
+            const matchboxFileObj = files[matchboxFilename];
 
-            let rawText = fileObj.content || '';
-            if (fileObj.truncated || !rawText) {
-              if (!fileObj.raw_url) return true;
-              const rawRes = await fetch(fileObj.raw_url, { cache: 'no-store' });
-              if (!rawRes.ok) return false;
-              rawText = await rawRes.text();
+            if (mainFileObj) {
+              const parsed = await readGistFileJson(mainFileObj);
+              if (cancelled) return outcome;
+              if (parsed && parsed.length > 0) applyRemoteItems(parsed);
+              outcome.mainLoaded = true;
             }
-            const parsed = JSON.parse(rawText) as ArchiveItem[] | null;
-            if (cancelled || !Array.isArray(parsed)) return true;
-            if (parsed.length > 0) applyRemoteItems(parsed);
-            return true;
+            if (matchboxFileObj) {
+              const parsedMb = await readGistFileJson(matchboxFileObj);
+              if (cancelled) return outcome;
+              if (parsedMb && parsedMb.length > 0) {
+                outcome.matchboxLoaded = applyRemoteMatchboxItems(parsedMb);
+              }
+            }
+            return outcome;
           }
         } catch {
           // Fall through to rate-limit-free gist.githubusercontent.com CDN
@@ -373,25 +452,89 @@ export default function App() {
 
       // 2. Fallback to gist.githubusercontent.com (no 60 req/hr API rate limit)
       if (gistOwner) {
-        try {
-          const cdnRes = await fetch(
-            `https://gist.githubusercontent.com/${encodeURIComponent(gistOwner)}/${encodeURIComponent(
-              gistId
-            )}/raw/${encodeURIComponent(gistFilename)}?t=${now}`,
-            { cache: 'no-store' }
-          );
-          if (cdnRes.ok) {
-            const parsed = (await cdnRes.json()) as ArchiveItem[] | null;
-            if (cancelled || !Array.isArray(parsed)) return true;
-            if (parsed.length > 0) applyRemoteItems(parsed);
-            return true;
-          }
-        } catch {
-          // Fall through to repo/local archive
-        }
+        await Promise.all([
+          (async () => {
+            try {
+              const cdnRes = await fetch(
+                `https://gist.githubusercontent.com/${encodeURIComponent(gistOwner)}/${encodeURIComponent(
+                  gistId
+                )}/raw/${encodeURIComponent(gistFilename)}?t=${now}`,
+                { cache: 'no-store' }
+              );
+              if (cdnRes.ok) {
+                const parsed = (await cdnRes.json()) as ArchiveItem[] | null;
+                if (!cancelled && Array.isArray(parsed)) {
+                  if (parsed.length > 0) applyRemoteItems(parsed);
+                  outcome.mainLoaded = true;
+                }
+              }
+            } catch {
+              // Fall through to repo/local archive
+            }
+          })(),
+          (async () => {
+            try {
+              const mbRes = await fetch(
+                `https://gist.githubusercontent.com/${encodeURIComponent(gistOwner)}/${encodeURIComponent(
+                  gistId
+                )}/raw/${encodeURIComponent(matchboxFilename)}?t=${now}`,
+                { cache: 'no-store' }
+              );
+              if (mbRes.ok) {
+                const parsed = (await mbRes.json()) as ArchiveItem[] | null;
+                if (!cancelled && Array.isArray(parsed) && parsed.length > 0) {
+                  outcome.matchboxLoaded = applyRemoteMatchboxItems(parsed);
+                }
+              }
+            } catch {
+              // Fall through to repo/local matchbox archive
+            }
+          })(),
+        ]);
       }
 
-      return false;
+      return outcome;
+    };
+
+    const fetchFromFallbacks = async (
+      repoRelativePath: string,
+      localRelativePath: string,
+      cacheBucket: number,
+      applyFn: (data: ArchiveItem[]) => boolean
+    ) => {
+      const candidates: Array<{ url: string; headers?: Record<string, string> }> = [];
+      if (repoSlug) {
+        candidates.push({
+          url: `https://api.github.com/repos/${repoSlug}/contents/${repoRelativePath}?ref=${encodeURIComponent(
+            envRef
+          )}`,
+          headers: { Accept: 'application/vnd.github.raw+json' },
+        });
+        candidates.push({
+          url: `https://raw.githubusercontent.com/${repoSlug}/${encodeURIComponent(
+            envRef
+          )}/${repoRelativePath}?t=${cacheBucket}`,
+        });
+      }
+      candidates.push({ url: `${localRelativePath}?t=${cacheBucket}` });
+
+      for (const candidate of candidates) {
+        if (cancelled) return;
+        try {
+          const res = await fetch(candidate.url, {
+            cache: 'no-store',
+            headers: candidate.headers,
+          });
+          if (!res.ok) continue;
+          const remoteItems = (await res.json()) as ArchiveItem[] | null;
+          if (cancelled || !Array.isArray(remoteItems) || remoteItems.length === 0) {
+            continue;
+          }
+          if (applyFn(remoteItems)) return;
+        } catch {
+          // Try next fallback URL
+        }
+      }
     };
 
     const fetchLatestArchive = async (force = false) => {
@@ -402,45 +545,43 @@ export default function App() {
       if (force) setIsSyncingArchive(true);
 
       try {
+        let mainLoaded = false;
+        let matchboxLoaded = false;
+
         if (gistId) {
-          const loadedFromGist = await fetchFromGist(force);
-          if (loadedFromGist || cancelled) return;
+          const res = await fetchFromGist(force);
+          mainLoaded = res.mainLoaded;
+          matchboxLoaded = res.matchboxLoaded;
+          if (cancelled) return;
         }
 
         const cacheBucket = force ? now : Math.floor(now / 60000);
-        const candidates: Array<{ url: string; headers?: Record<string, string> }> = [];
+        const fallbackTasks: Array<Promise<void>> = [];
 
-        if (repoSlug) {
-          candidates.push({
-            url: `https://api.github.com/repos/${repoSlug}/contents/public/curated-archive.json?ref=${encodeURIComponent(
-              envRef
-            )}`,
-            headers: { Accept: 'application/vnd.github.raw+json' },
-          });
-          candidates.push({
-            url: `https://raw.githubusercontent.com/${repoSlug}/${encodeURIComponent(
-              envRef
-            )}/public/curated-archive.json?t=${cacheBucket}`,
-          });
+        if (!mainLoaded) {
+          fallbackTasks.push(
+            fetchFromFallbacks(
+              'public/curated-archive.json',
+              './curated-archive.json',
+              cacheBucket,
+              applyRemoteItems
+            )
+          );
         }
-        candidates.push({ url: `./curated-archive.json?t=${cacheBucket}` });
 
-        for (const candidate of candidates) {
-          if (cancelled) return;
-          try {
-            const res = await fetch(candidate.url, {
-              cache: 'no-store',
-              headers: candidate.headers,
-            });
-            if (!res.ok) continue;
-            const remoteItems = (await res.json()) as ArchiveItem[] | null;
-            if (cancelled || !Array.isArray(remoteItems) || remoteItems.length === 0) {
-              continue;
-            }
-            if (applyRemoteItems(remoteItems)) return;
-          } catch {
-            // Try next fallback URL
-          }
+        if (!matchboxLoaded) {
+          fallbackTasks.push(
+            fetchFromFallbacks(
+              'public/matchbox-archive.json',
+              './matchbox-archive.json',
+              cacheBucket,
+              applyRemoteMatchboxItems
+            )
+          );
+        }
+
+        if (fallbackTasks.length > 0) {
+          await Promise.all(fallbackTasks);
         }
       } finally {
         if (force && !cancelled) setIsSyncingArchive(false);
@@ -487,6 +628,7 @@ export default function App() {
     const unsynced = items
       .filter((plate) => {
         if (
+          isMatchboxPlate(plate) ||
           isDisallowedSourcePlate(plate) ||
           isIrritatingOrSpamAsset(plate) ||
           !canStoreUrlInStreamCatalog(plate)
@@ -509,13 +651,24 @@ export default function App() {
     }
   }, [authReady, user, items, streamRevision]);
 
+  const activePool = useMemo(
+    () => (mediaFilter === 'matchbox' ? matchboxItems : items),
+    [mediaFilter, matchboxItems, items]
+  );
+
   const visibleItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const base = items.filter((item) => {
+    const base = activePool.filter((item) => {
       if (activeView === 'saved') {
         if (!user || !item.saved) return false;
       }
-      if (mediaFilter !== 'all' && item.kind !== mediaFilter) return false;
+      if (
+        mediaFilter !== 'all' &&
+        mediaFilter !== 'matchbox' &&
+        item.kind !== mediaFilter
+      ) {
+        return false;
+      }
       if (!q) return true;
       return (
         item.title.toLowerCase().includes(q) ||
@@ -532,11 +685,14 @@ export default function App() {
       if (b.indexNumber !== a.indexNumber) return b.indexNumber - a.indexNumber;
       return a.id.localeCompare(b.id);
     });
-  }, [items, activeView, user, mediaFilter, searchQuery]);
+  }, [activePool, activeView, user, mediaFilter, searchQuery]);
 
   const selectedItem = useMemo(
-    () => items.find((i) => i.id === selectedId) ?? null,
-    [items, selectedId]
+    () =>
+      items.find((i) => i.id === selectedId) ??
+      matchboxItems.find((i) => i.id === selectedId) ??
+      null,
+    [items, matchboxItems, selectedId]
   );
 
   const handleSignIn = async () => {
@@ -565,15 +721,26 @@ export default function App() {
       return;
     }
 
-    const target = items.find((i) => i.id === id);
+    const isMb = matchboxItems.some((i) => i.id === id);
+    const target = isMb
+      ? matchboxItems.find((i) => i.id === id)
+      : items.find((i) => i.id === id);
     if (!target) return;
     const nextSaved = !target.saved;
 
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, saved: nextSaved } : item
-      )
-    );
+    if (isMb) {
+      setMatchboxItems((prev) =>
+        prev.map((item) =>
+          item.id === id ? { ...item, saved: nextSaved } : item
+        )
+      );
+    } else {
+      setItems((prev) =>
+        prev.map((item) =>
+          item.id === id ? { ...item, saved: nextSaved } : item
+        )
+      );
+    }
 
     void updatePlateSavedInFirestore(user.uid, id, nextSaved).catch(() => {
       void createPlateInFirestore(user.uid, { ...target, saved: nextSaved });
@@ -584,10 +751,15 @@ export default function App() {
 
   const handleRemoveItem = (id: string) => {
     if (!isAdmin || !user) return;
-    setItems((prev) => prev.filter((item) => item.id !== id));
-    void deleteStreamPlateFromFirestore(id).catch((err) => {
-      setFirestoreError(err instanceof Error ? err : new Error(String(err)));
-    });
+    const isMb = matchboxItems.some((i) => i.id === id);
+    if (isMb) {
+      setMatchboxItems((prev) => prev.filter((item) => item.id !== id));
+    } else {
+      setItems((prev) => prev.filter((item) => item.id !== id));
+      void deleteStreamPlateFromFirestore(id).catch((err) => {
+        setFirestoreError(err instanceof Error ? err : new Error(String(err)));
+      });
+    }
     void deletePlateFromFirestore(user.uid, id).catch(() => {
       // Ignore if not in admin's personal Saved vault
     });
@@ -696,6 +868,7 @@ export default function App() {
                 { id: 'still', label: 'Stills' },
                 { id: 'motion', label: 'Motion' },
                 { id: 'figure', label: 'Figures' },
+                { id: 'matchbox', label: 'The Matchbox' },
               ] as const
             ).map((tab) => (
               <button
@@ -741,10 +914,10 @@ export default function App() {
 
           <div className="flex items-center gap-3 ml-auto">
             <span className="text-xs font-mono text-neutral-500 dark:text-neutral-400 tabular-nums whitespace-nowrap">
-              {visibleItems.length !== items.length
-                ? `${visibleItems.length} / ${items.length}`
-                : items.length}{' '}
-              {items.length === 1 ? 'plate' : 'plates'}
+              {visibleItems.length !== activePool.length
+                ? `${visibleItems.length} / ${activePool.length}`
+                : activePool.length}{' '}
+              {activePool.length === 1 ? 'plate' : 'plates'}
             </span>
 
             <span className="h-3.5 w-px bg-neutral-300 dark:bg-neutral-800 hidden sm:inline-block" />

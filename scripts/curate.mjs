@@ -20,6 +20,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 const ARCHIVE_PATH = path.resolve(process.cwd(), 'public', 'curated-archive.json');
+const MATCHBOX_ARCHIVE_PATH = path.resolve(process.cwd(), 'public', 'matchbox-archive.json');
 const GIST_CONFIG_PATH = path.resolve(process.cwd(), 'src', 'config', 'gist-config.json');
 const O_ENGINE_PROFILE_PATH = path.resolve(process.cwd(), 'src', 'config', 'o-engine-profile.json');
 const FIREBASE_CONFIG_PATH = path.resolve(process.cwd(), 'firebase-applet-config.json');
@@ -29,6 +30,19 @@ const TARGET_ADDITIONS = Math.max(
   1,
   Math.min(25, Number(process.env.TARGET_ADDITIONS) || 8)
 );
+const MATCHBOX_TARGET_ADDITIONS = Math.max(
+  1,
+  Math.min(6, Number(process.env.MATCHBOX_TARGET_ADDITIONS) || 2)
+);
+const MATCHBOX_ARENA_CHANNELS = [
+  'matchboxes-anqmrswcqxq',
+  'matchboxes-bri6uipkfhs',
+  'eastern-european-matchboxes',
+  'matchbox-labels',
+  'digital-matchbook-collection',
+  'vintage-matchboxes',
+  'matchbox-inspo',
+];
 
 // Tuned from attached reference visuals + pratantada/xkiopechirom Pinterest board
 const O_ENGINE_TOPICS = [
@@ -225,12 +239,20 @@ function isDisallowedSource(item = {}) {
   );
 }
 
+function isMatchboxItem(item = {}) {
+  if (/^matchbox-/i.test(item.id || '')) return true;
+  if (/^matchbox\b/i.test(item.sourceLabel || '')) return true;
+  if ((item.tags || []).some((t) => /^matchbox$/i.test(String(t).trim()))) return true;
+  return false;
+}
+
 function isCleanCandidate(item = {}) {
   if (!item.imageUrl || !/^https?:\/\//i.test(item.imageUrl)) return false;
   if (TAKEN_DOWN_URL_PATTERN.test(item.imageUrl)) return false;
   if (DISLIKED_MEDIA_HASH_PATTERN.test(item.imageUrl)) return false;
   if (REJECTED_URL_PATTERNS.test(item.imageUrl)) return false;
   if (isDisallowedSource(item)) return false;
+  if (isMatchboxItem(item)) return false;
   const textHaystack = `${item.title || ''} ${item.creator || ''} ${(item.tags || []).join(' ')}`;
   if (REJECTED_PATTERNS.test(textHaystack)) return false;
   return true;
@@ -1811,11 +1833,14 @@ async function resolveGistSettings() {
   const gistFilename = String(
     process.env.GIST_FILENAME || cfg.filename || 'curated-archive.json'
   ).trim();
+  const matchboxFilename = String(
+    process.env.MATCHBOX_FILENAME || cfg.matchboxFilename || 'matchbox-archive.json'
+  ).trim();
   const gistToken = String(process.env.GIST_TOKEN || '').trim();
-  return { gistId, gistFilename, gistToken };
+  return { gistId, gistFilename, matchboxFilename, gistToken };
 }
 
-async function readExistingFromGist(gistId, gistFilename, gistToken) {
+async function readExistingFromGist(gistId, gistFilename, gistToken, strictFilename = false) {
   const headers = {
     Accept: 'application/vnd.github+json',
     'User-Agent': 'ottraikal-o-engine',
@@ -1830,13 +1855,14 @@ async function readExistingFromGist(gistId, gistFilename, gistToken) {
   }
   const gist = await res.json();
   const files = gist?.files || {};
-  const fileObj =
-    files[gistFilename] || Object.values(files).find((f) => f?.filename?.endsWith('.json'));
-  if (!fileObj) return [];
+  const fileObj = strictFilename
+    ? files[gistFilename]
+    : files[gistFilename] || Object.values(files).find((f) => f?.filename?.endsWith('.json'));
+  if (!fileObj) return strictFilename ? null : [];
 
   let rawText = fileObj.content || '';
   if (fileObj.truncated || !rawText) {
-    if (!fileObj.raw_url) return [];
+    if (!fileObj.raw_url) return strictFilename ? null : [];
     const rawRes = await fetch(fileObj.raw_url, {
       headers: { 'User-Agent': 'ottraikal-o-engine' },
     });
@@ -1848,9 +1874,9 @@ async function readExistingFromGist(gistId, gistFilename, gistToken) {
 
   try {
     const parsed = JSON.parse(rawText);
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed) ? parsed : strictFilename ? null : [];
   } catch {
-    return [];
+    return strictFilename ? null : [];
   }
 }
 
@@ -1877,8 +1903,392 @@ async function writeArchiveToGist(gistId, gistFilename, gistToken, merged) {
   }
 }
 
+async function fetchMatchboxEuropeana() {
+  const queries = shuffleArray([
+    'tändsticksetikett',
+    'matchbox label',
+    'tändsticksask',
+  ]).slice(0, 2);
+  const batches = await Promise.all(
+    queries.map((q) => {
+      const start = Math.floor(Math.random() * 40) + 1;
+      return fetchJsonWithTimeout(
+        `https://api.europeana.eu/record/v2/search.json?wskey=api2demo&query=${encodeURIComponent(
+          q
+        )}&rows=24&start=${start}&media=true&qf=TYPE:IMAGE`,
+        {},
+        9000
+      );
+    })
+  );
+
+  const results = [];
+  for (const json of batches) {
+    for (const it of json?.items || []) {
+      const provider = String(it.dataProvider?.[0] || '').trim();
+      const titleRaw = String(it.title?.[0] || '').trim();
+      const haystack = `${provider} ${titleRaw} ${(it.dcDescription || []).join(' ')}`;
+      if (
+        !/lithograph|litografiska|snus|match|tändstick|vänern|etikett|fosfor|fósforo|phosphor/i.test(
+          haystack
+        )
+      ) {
+        continue;
+      }
+      const imgUrl = it.edmIsShownBy?.[0] || it.edmPreview?.[0] || '';
+      const portal = it.guid || it.edmIsShownAt?.[0] || imgUrl;
+      if (!imgUrl || !/^https?:\/\//i.test(imgUrl)) continue;
+      if (/archive\.org|wikimedia\.org/i.test(`${imgUrl} ${portal}`)) continue;
+      if (/\b(car|toy|truck|diecast|playset)\b/i.test(titleRaw)) continue;
+
+      const countryRaw = String(it.country?.[0] || '').trim();
+      const country = countryRaw
+        ? countryRaw.charAt(0).toUpperCase() + countryRaw.slice(1).toLowerCase()
+        : 'Europe';
+
+      results.push({
+        title: sanitizeEditorialTitle(titleRaw, 'Vintage Matchbox Label'),
+        creator: provider || 'Matchbox Archive',
+        kind: 'still',
+        source: 'openverse',
+        sourceLabel: `Matchbox · ${country}`,
+        sourceUrl: portal,
+        creditUrl: portal,
+        imageUrl: imgUrl,
+        aspectRatio: '4/3',
+        tags: ['matchbox', country.toLowerCase(), 'label'],
+      });
+    }
+  }
+  return results;
+}
+
+async function fetchMatchboxArena() {
+  const picked = shuffleArray(MATCHBOX_ARENA_CHANNELS).slice(0, 4);
+  const results = [];
+
+  await Promise.all(
+    picked.map(async (slug) => {
+      const page = Math.floor(Math.random() * 2) + 1;
+      const json = await fetchJsonWithTimeout(
+        `https://api.are.na/v2/channels/${encodeURIComponent(slug)}/contents?per=30&page=${page}`,
+        {},
+        9000
+      );
+      const blocks = json?.contents || [];
+      for (const b of blocks) {
+        const imgUrl = b?.image?.display?.url || b?.image?.original?.url || '';
+        if (!imgUrl || !/^https?:\/\//i.test(imgUrl)) continue;
+        if (/archive\.org|wikimedia\.org/i.test(imgUrl)) continue;
+
+        const blockUrl = `https://www.are.na/block/${b.id}`;
+        const ownerSlug = json?.owner_slug || b?.user?.slug || '';
+        const channelUrl = ownerSlug ? `https://www.are.na/${ownerSlug}/${slug}` : blockUrl;
+        const isMatchbook = /matchbook/i.test(slug);
+        const regionTag = /eastern-european/i.test(slug)
+          ? 'Eastern Europe'
+          : isMatchbook
+          ? 'Matchbook'
+          : 'World';
+        const rawTitle = b.title || b.generated_title || '';
+        const title = sanitizeEditorialTitle(
+          rawTitle,
+          isMatchbook ? 'Vintage Matchbook Cover' : 'Vintage Matchbox Cover'
+        );
+
+        results.push({
+          title,
+          creator: String(b.user?.username || b.user?.full_name || 'Matchbox Collector').trim(),
+          kind: 'still',
+          source: 'openverse',
+          sourceLabel: `Matchbox · ${regionTag}`,
+          sourceUrl: blockUrl,
+          creditUrl: channelUrl,
+          imageUrl: imgUrl,
+          aspectRatio: '4/3',
+          tags: ['matchbox', isMatchbook ? 'matchbook' : 'cover', regionTag.toLowerCase()],
+        });
+      }
+    })
+  );
+
+  return results;
+}
+
+async function fetchMatchboxVam() {
+  const page = Math.floor(Math.random() * 3) + 1;
+  const json = await fetchJsonWithTimeout(
+    `https://api.vam.ac.uk/v2/objects/search?q=matchbox&images_exist=1&page_size=14&page=${page}`,
+    {},
+    9000
+  );
+  return (json?.records || [])
+    .filter((rec) => {
+      if (!rec._primaryImageId) return false;
+      const objType = String(rec.objectType || '');
+      const title = String(rec._primaryTitle || '');
+      if (!/match\s*box|matchbox|matchbook|match\s*label/i.test(`${objType} ${title}`)) return false;
+      if (/\b(toy|playset|car|truck|diecast|vehicle)\b/i.test(`${objType} ${title}`)) return false;
+      return true;
+    })
+    .map((rec) => {
+      const imgUrl = `https://framemark.vam.ac.uk/collections/${rec._primaryImageId}/full/!900,900/0/default.jpg`;
+      const pageUrl = rec.systemNumber
+        ? `https://collections.vam.ac.uk/item/${rec.systemNumber}`
+        : imgUrl;
+      return {
+        title: sanitizeEditorialTitle(rec._primaryTitle || rec.objectType, 'Matchbox Cover'),
+        creator: String(rec._primaryMaker?.name || 'Victoria & Albert Museum').trim(),
+        kind: 'still',
+        source: 'openverse',
+        sourceLabel: 'Matchbox · United Kingdom',
+        sourceUrl: pageUrl,
+        creditUrl: pageUrl,
+        imageUrl: imgUrl,
+        aspectRatio: '4/3',
+        tags: ['matchbox', 'uk', 'box'],
+      };
+    });
+}
+
+async function evaluateMatchboxWithGemini(raw, apiKey) {
+  if (!apiKey || geminiQuotaExhausted) return null;
+  const imgSample = await fetchVisualSampleForAi(raw.imageUrl);
+  if (!imgSample) return null;
+
+  const prompt =
+    'You are the curator of "The Matchbox", an international gallery of matchbox covers, matchbox labels, matchbooks, and slide boxes across the world.\n' +
+    'Reference benchmark aesthetic: bold rectangular/square framed matchbox designs with crisp borders, flat graphic inks, expressive emblems, botanicals, animals, architecture, and regional or bilingual typography (English, Devanagari, Japanese, Cyrillic, Polish, Swedish, etc.).\n' +
+    'ACCEPT (accept=true, score 75-98) if this image clearly shows a real matchbox cover, matchbox label, matchbook cover, or physical matchbox with appealing graphic design.\n' +
+    'REJECT (accept=false, score <45) if it is a toy car, unrelated photo, blank box back, blurry/unreadable snapshot, UI screenshot, watermarked stock image, or non-matchbox ephemera.\n' +
+    `Candidate metadata — title: "${raw.title}", source: "${raw.sourceLabel}".\n` +
+    'Return strictly valid JSON: { "accept": boolean, "similarityScore": number (0-100), "title": string (concise 2-6 word archival title), "country": string (country or region if recognizable, else "World"), "tags": string[] (2-3 short lowercase tags like "label", "matchbook", "typography", "japan", "india") }.';
+
+  const parts = [
+    { text: prompt },
+    { inline_data: { mime_type: imgSample.mimeType, data: imgSample.data } },
+  ];
+
+  return runGeminiPaced(async () => {
+    const models = ['gemini-3.5-flash-lite', 'gemini-4-hydrogen'];
+    for (let i = 0; i < models.length; i += 1) {
+      if (geminiQuotaExhausted) return null;
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 9000);
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${models[i]}:generateContent`,
+          {
+            method: 'POST',
+            signal: controller.signal,
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey,
+              'User-Agent': 'aistudio-build',
+            },
+            body: JSON.stringify({
+              contents: [{ parts }],
+              generationConfig: { responseMimeType: 'application/json' },
+            }),
+          }
+        ).finally(() => clearTimeout(timer));
+
+        if (res.status === 429) {
+          gemini429Streak += 1;
+          const errTxt = await res.text().catch(() => '');
+          if (/exceeded your current quota|quota/i.test(errTxt) || gemini429Streak >= 5) {
+            geminiQuotaExhausted = true;
+            return null;
+          }
+          await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+          continue;
+        }
+        if (res.status === 503) {
+          await new Promise((r) => setTimeout(r, 700 * (i + 1)));
+          continue;
+        }
+        if (!res.ok) continue;
+        gemini429Streak = 0;
+        const j = await res.json();
+        const txt = j?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!txt) continue;
+        const parsed = JSON.parse(txt);
+        if (parsed && typeof parsed === 'object') {
+          return {
+            accept: Boolean(parsed.accept),
+            similarityScore: Number(parsed.similarityScore || 0),
+            title:
+              typeof parsed.title === 'string' && parsed.title.trim().length >= 2
+                ? parsed.title.trim().slice(0, 72)
+                : raw.title,
+            country:
+              typeof parsed.country === 'string' && parsed.country.trim().length >= 2
+                ? parsed.country.trim().slice(0, 32)
+                : '',
+            tags: Array.isArray(parsed.tags)
+              ? parsed.tags.map((t) => String(t).trim().toLowerCase()).filter(Boolean).slice(0, 3)
+              : [],
+          };
+        }
+      } catch {
+        // Try fallback model
+      }
+    }
+    return null;
+  });
+}
+
+async function curateMatchboxes({ gistId, gistToken, matchboxFilename, geminiKey }) {
+  console.log('--- The Matchbox: autonomous separate curation pipeline ---');
+  let existing = null;
+  if (gistId) {
+    try {
+      existing = await readExistingFromGist(gistId, matchboxFilename, gistToken, true);
+      if (existing) {
+        console.log(`Loaded ${existing.length} existing matchbox plate(s) from Gist (${matchboxFilename}).`);
+      }
+    } catch (err) {
+      console.warn(String(err instanceof Error ? err.message : err));
+    }
+  }
+  if (!existing) {
+    try {
+      const localRaw = await fs.readFile(MATCHBOX_ARCHIVE_PATH, 'utf8');
+      const parsed = JSON.parse(localRaw);
+      existing = Array.isArray(parsed) ? parsed : [];
+      console.log(`Seeded ${existing.length} matchbox plate(s) from ${MATCHBOX_ARCHIVE_PATH}.`);
+    } catch {
+      existing = [];
+    }
+  }
+
+  // Filter out disallowed URLs / archive.org leaks and deduplicate
+  const seenUrls = new Set();
+  const seenTitles = new Set();
+  const seenHashes = new Set();
+  const cleanExisting = [];
+  for (const item of existing) {
+    if (!item?.imageUrl || !/^https?:\/\//i.test(item.imageUrl)) continue;
+    if (/archive\.org|wikimedia\.org/i.test(`${item.imageUrl} ${item.sourceUrl || ''} ${item.creditUrl || ''}`)) {
+      continue;
+    }
+    const urlKey = canonicalUrlKey(item.imageUrl);
+    const titleKey = normalizedTitleKey(item.title);
+    if (!urlKey || seenUrls.has(urlKey)) continue;
+    if (titleKey && seenTitles.has(titleKey)) continue;
+    seenUrls.add(urlKey);
+    if (titleKey) seenTitles.add(titleKey);
+    if (item.contentHash) seenHashes.add(item.contentHash);
+    cleanExisting.push(item);
+  }
+
+  let nextIdx = cleanExisting.reduce((max, item) => Math.max(max, item.indexNumber || 0), 0) + 1;
+
+  const [europeanaMb, arenaMb, vamMb] = await Promise.all([
+    fetchMatchboxEuropeana().catch(() => []),
+    fetchMatchboxArena().catch(() => []),
+    fetchMatchboxVam().catch(() => []),
+  ]);
+
+  const pool = shuffleArray([...europeanaMb, ...arenaMb, ...vamMb]).slice(0, 36);
+  console.log(
+    `Matchbox candidate pool: ${pool.length} (Europeana ${europeanaMb.length}, Are.na ${arenaMb.length}, V&A ${vamMb.length})`
+  );
+
+  const additions = [];
+  for (const raw of pool) {
+    if (additions.length >= MATCHBOX_TARGET_ADDITIONS) break;
+    if (/archive\.org|wikimedia\.org/i.test(`${raw.imageUrl} ${raw.sourceUrl || ''}`)) continue;
+    const urlKey = canonicalUrlKey(raw.imageUrl);
+    const titleKey = normalizedTitleKey(raw.title);
+    if (!urlKey || seenUrls.has(urlKey) || (titleKey && seenTitles.has(titleKey))) continue;
+
+    const probe = await inspectRemoteImage(raw.imageUrl, 'still');
+    if (!probe.ok) continue;
+    if (probe.contentHash && seenHashes.has(probe.contentHash)) continue;
+
+    let finalTitle = raw.title;
+    let finalSourceLabel = raw.sourceLabel;
+    let finalTags = Array.from(new Set(['matchbox', ...(raw.tags || [])])).slice(0, 4);
+    const metrics = deterministicScore(`matchbox:${raw.title}:${raw.imageUrl}`, 'still');
+    let score = Math.max(82, metrics.score);
+
+    const aiAvailable = Boolean(geminiKey) && !geminiQuotaExhausted;
+    if (aiAvailable) {
+      const verdict = await evaluateMatchboxWithGemini(raw, geminiKey);
+      if (verdict) {
+        if (!verdict.accept || verdict.similarityScore < 72) continue;
+        score = Math.max(score, verdict.similarityScore);
+        if (verdict.title) finalTitle = verdict.title;
+        if (verdict.country && verdict.country !== 'World') {
+          finalSourceLabel = `Matchbox · ${verdict.country}`;
+        }
+        if (verdict.tags?.length) {
+          finalTags = Array.from(new Set(['matchbox', ...verdict.tags])).slice(0, 4);
+        }
+      } else if (!geminiQuotaExhausted) {
+        continue;
+      }
+    }
+
+    seenUrls.add(urlKey);
+    if (titleKey) seenTitles.add(titleKey);
+    if (probe.contentHash) seenHashes.add(probe.contentHash);
+
+    const w = probe.width || raw.width;
+    const h = probe.height || raw.height;
+    const aspectRatio =
+      w && h
+        ? w / h >= 1.55
+          ? '16/9'
+          : w / h >= 1.15
+          ? '4/3'
+          : w / h >= 0.85
+          ? '1/1'
+          : '3/4'
+        : raw.aspectRatio || '4/3';
+
+    const slugPart = normalizedTitleKey(finalTitle).replace(/\s+/g, '-').slice(0, 28) || 'cover';
+    additions.push({
+      id: `matchbox-${slugPart}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      indexNumber: nextIdx++,
+      title: finalTitle,
+      creator: raw.creator,
+      kind: 'still',
+      source: 'openverse',
+      sourceLabel: finalSourceLabel,
+      sourceUrl: raw.sourceUrl,
+      creditUrl: raw.creditUrl || raw.sourceUrl,
+      imageUrl: raw.imageUrl,
+      contentHash: probe.contentHash,
+      aspectRatio,
+      width: w,
+      height: h,
+      palette: ['#18181B', '#EAB308', '#DC2626', '#F5F0E6', '#16A34A'],
+      metrics: { ...metrics, score },
+      tags: finalTags,
+      curatedAt: new Date().toISOString(),
+      saved: false,
+    });
+  }
+
+  const merged = [...additions, ...cleanExisting];
+  if (gistId && gistToken) {
+    await writeArchiveToGist(gistId, matchboxFilename, gistToken, merged);
+    console.log(
+      `The Matchbox saved ${additions.length} new plate(s) (total ${merged.length}) to Gist ${gistId} (${matchboxFilename})`
+    );
+  } else {
+    await fs.mkdir(path.dirname(MATCHBOX_ARCHIVE_PATH), { recursive: true });
+    await fs.writeFile(MATCHBOX_ARCHIVE_PATH, `${JSON.stringify(merged, null, 2)}\n`, 'utf8');
+    console.log(
+      `The Matchbox saved ${additions.length} new plate(s) (total ${merged.length}) to ${MATCHBOX_ARCHIVE_PATH}`
+    );
+  }
+}
+
 async function main() {
-  const { gistId, gistFilename, gistToken } = await resolveGistSettings();
+  const { gistId, gistFilename, matchboxFilename, gistToken } = await resolveGistSettings();
   let existing = [];
   if (gistId) {
     try {
@@ -2324,6 +2734,12 @@ async function main() {
 
   const syncBatch = [...additions, ...existing.slice(0, 24)];
   await syncPlatesToFirestore(syncBatch);
+
+  try {
+    await curateMatchboxes({ gistId, gistToken, matchboxFilename, geminiKey });
+  } catch (err) {
+    console.warn('Matchbox curation skipped due to error:', err instanceof Error ? err.message : err);
+  }
 }
 
 main().catch((err) => {

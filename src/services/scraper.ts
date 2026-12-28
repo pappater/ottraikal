@@ -275,6 +275,17 @@ export function isDisallowedSourcePlate(item: {
   );
 }
 
+export function isMatchboxPlate(item: {
+  id?: string;
+  sourceLabel?: string;
+  tags?: string[];
+}): boolean {
+  if (/^matchbox-/i.test(item.id || '')) return true;
+  if (/^matchbox\b/i.test(item.sourceLabel || '')) return true;
+  if ((item.tags || []).some((t) => /^matchbox$/i.test(String(t).trim()))) return true;
+  return false;
+}
+
 const ARCHILLECT_CORE_FEELING_TERMS = [
   'brutal',
   'minimal',
