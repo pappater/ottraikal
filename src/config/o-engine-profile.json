@@ -1,7 +1,7 @@
 {
   "boardUrl": "https://in.pinterest.com/pratantada/xkiopechirom/",
-  "lastSyncedAt": "2026-12-29T12:48:08.706Z",
-  "totalTrackedPins": 64,
+  "lastSyncedAt": "2026-12-30T11:59:25.602Z",
+  "totalTrackedPins": 66,
   "seenPinKeys": [
     "0f2932558bc6c78f8ea92a79df124e3f",
     "40c1b58d94333e2fdb554c5e73531699",
@@ -66,7 +66,9 @@
     "8cdcd7db1cc1c629bb4706c8e7840151",
     "cc722bf3e889e3036abf1da57e4f1bde",
     "6c679afabcd15cbd6776639e6d89f153",
-    "0f3e604e02dd58be2018971e6e9974fc"
+    "0f3e604e02dd58be2018971e6e9974fc",
+    "03ddcaca8934112f38750adbf27f66dc",
+    "8957e9d6740e825843c7d1958bbf4fb6"
   ],
   "boardKeywords": [
     "cubist inspired art",
@@ -131,6 +133,23 @@
     "stock photography corporate teamwork"
   ],
   "learnedTopics": [
+    "weathered newsprint collage",
+    "editorial print ephemera",
+    "red and black screenprint poster",
+    "risograph print design",
+    "polish poster design",
+    "torn paper collage",
+    "risograph exhibition poster",
+    "swiss typography ephemera",
+    "japanese woodblock creature print",
+    "folk art mask poster",
+    "coarse halftone screenprint",
+    "red and black poster art",
+    "35mm documentary photography",
+    "poetic window light still life",
+    "underground comix illustration",
+    "cubist inspired art",
+    "frank r. paul retrofuturism",
     "raw brutalist earthenware",
     "satirical tattoo flash art",
     "found material sculpture art",
@@ -151,43 +170,26 @@
     "outsider art sculpture archive",
     "vintage woodblock poster",
     "folk art mask collage",
-    "weathered newsprint collage",
-    "editorial print ephemera",
     "monochrome halftone print",
     "charcoal archival photography",
     "japanese woodblock print",
     "two color risograph print",
-    "polish poster design",
-    "torn paper collage",
-    "risograph exhibition poster",
-    "swiss typography ephemera",
-    "japanese woodblock creature print",
-    "folk art mask poster",
-    "coarse halftone screenprint",
-    "red and black poster art",
-    "35mm documentary photography",
-    "poetic window light still life",
-    "underground comix illustration",
-    "cubist inspired art",
-    "frank r. paul retrofuturism",
     "monochrome photography grain",
     "subversive street art",
     "dark industrial art",
     "brutalist editorial layout",
     "analog halftone print",
     "tactile zine design",
-    "retro cyberpunk ui",
-    "minimalist protest poster",
-    "rough linocut print"
+    "retro cyberpunk ui"
   ],
   "paletteToneCounts": {
-    "aged-paper": 17,
-    "vermilion-oxblood": 8,
+    "aged-paper": 18,
+    "vermilion-oxblood": 9,
     "monochrome-ink": 15,
     "ochre-vellum": 17,
     "cobalt-cyan": 4,
     "olive-emerald": 3
   },
-  "aspectMean": 0.816,
-  "lumaMean": 0.494
+  "aspectMean": 0.821,
+  "lumaMean": 0.492
 }
