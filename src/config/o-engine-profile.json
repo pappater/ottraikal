@@ -1,7 +1,7 @@
 {
   "boardUrl": "https://in.pinterest.com/pratantada/xkiopechirom/",
-  "lastSyncedAt": "2026-12-30T11:59:25.602Z",
-  "totalTrackedPins": 66,
+  "lastSyncedAt": "2026-12-31T12:29:33.406Z",
+  "totalTrackedPins": 67,
   "seenPinKeys": [
     "0f2932558bc6c78f8ea92a79df124e3f",
     "40c1b58d94333e2fdb554c5e73531699",
@@ -68,14 +68,15 @@
     "6c679afabcd15cbd6776639e6d89f153",
     "0f3e604e02dd58be2018971e6e9974fc",
     "03ddcaca8934112f38750adbf27f66dc",
-    "8957e9d6740e825843c7d1958bbf4fb6"
+    "8957e9d6740e825843c7d1958bbf4fb6",
+    "cf7dcc9d4b49b9daff4b30eb821b997b"
   ],
   "boardKeywords": [
     "cubist inspired art",
     "bali mask scary",
     "frank r. paul illustrations"
   ],
-  "aestheticSummary": "This collection embraces a raw, eclectic mix of vernacular humor, tactile found-object sculpture, and gritty DIY illustration. It merges gritty outsider art sensibilities with deadpan pop-culture irony, tactile ceramic textures, and high-contrast analogue print aesthetics.",
+  "aestheticSummary": "The curated collection blends raw, tactile street-level photography and vernacular crafts with grit and irony, juxtaposing warm analog tones against stark digital typography. It captures a nostalgic yet cynical visual language spanning folk art, found objects, and gritty cinematic realism with high-contrast graphic overlays.",
   "coreTerms": [
     "risograph",
     "assemblage",
@@ -133,10 +134,26 @@
     "stock photography corporate teamwork"
   ],
   "learnedTopics": [
+    "retro counterculture graphics",
+    "lo-fi editorial photography",
+    "ironic contemporary sculpture",
+    "minimalist dark grid design",
+    "candid street life photography",
+    "tactile sculptural assemblage",
+    "typographic poster layout",
+    "dystopian cinematic aesthetics",
+    "folk art mixed media",
+    "analog film grain photography",
+    "subversive pop culture tattoo",
+    "industrial hardware art objects",
+    "handmade ceramic sculpture art",
+    "raw documentary film stills",
+    "brutalist graphic design poster",
+    "found object art installation",
+    "vernacular craft assemblage sculpture",
+    "gritty street photography 1970s",
     "weathered newsprint collage",
     "editorial print ephemera",
-    "red and black screenprint poster",
-    "risograph print design",
     "polish poster design",
     "torn paper collage",
     "risograph exhibition poster",
@@ -150,6 +167,8 @@
     "underground comix illustration",
     "cubist inspired art",
     "frank r. paul retrofuturism",
+    "red and black screenprint poster",
+    "risograph print design",
     "raw brutalist earthenware",
     "satirical tattoo flash art",
     "found material sculpture art",
@@ -162,34 +181,16 @@
     "vernacular photography archive",
     "subversive street sign art",
     "deadpan humor photography",
-    "folk art assemblage sculpture",
-    "gritty black and letterpress",
-    "riso print graphic art",
-    "found object animal sculpture",
-    "brutalist ceramic face mug",
-    "outsider art sculpture archive",
-    "vintage woodblock poster",
-    "folk art mask collage",
-    "monochrome halftone print",
-    "charcoal archival photography",
-    "japanese woodblock print",
-    "two color risograph print",
-    "monochrome photography grain",
-    "subversive street art",
-    "dark industrial art",
-    "brutalist editorial layout",
-    "analog halftone print",
-    "tactile zine design",
-    "retro cyberpunk ui"
+    "folk art assemblage sculpture"
   ],
   "paletteToneCounts": {
-    "aged-paper": 18,
+    "aged-paper": 19,
     "vermilion-oxblood": 9,
     "monochrome-ink": 15,
     "ochre-vellum": 17,
     "cobalt-cyan": 4,
     "olive-emerald": 3
   },
-  "aspectMean": 0.821,
-  "lumaMean": 0.492
+  "aspectMean": 0.819,
+  "lumaMean": 0.491
 }
